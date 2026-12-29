@@ -4,6 +4,10 @@
 
 The map `f(x) = c * exp(x) * ln|x|` switches abruptly between chaos and a stable fixed point near `c = 0.2073`. This repository contains a short note that explains why, with proofs, and the code to check it.
 
+![Bifurcation diagram of the map: the chaotic band ends where it meets the unstable 2-cycle at c* = 0.2073](crisis_figure.png)
+
+*(a) Long-term behaviour of the critical orbit. The chaos ends where its edge (blue) meets the unstable 2-cycle (orange). (b) The second iterate at `c*`. (c) How long the chaos lasts just below `c*`.*
+
 **Status:** draft, not peer reviewed. The proofs were produced with the AI system Claude (Anthropic). The results on the fixed point, the 2-cycle and the crisis are checked by Lean 4; the entropy result is not. No human expert has reviewed the note yet. Corrections are welcome: please open an issue.
 
 ## Main results
@@ -24,7 +28,7 @@ I came across this function a few years ago while playing with iterated maps, an
 | File | Content |
 |---|---|
 | `crisis.pdf`, `crisis.tex` | the note |
-| `crisis_figure.pdf` | its figure |
+| `crisis_figure.pdf`, `crisis_figure.png` | its figure |
 | `lean/Crisis.lean` | formal proofs in Lean 4 with Mathlib; the header lists what is and is not covered |
 | `certify.py` | proves the printed digits of the constants with interval arithmetic |
 | `verify.py` | recomputes the constants and tests the lemmas |
@@ -51,3 +55,8 @@ lake build
 ```
 
 The workflow in `.github/workflows/lean.yml` does the same on every push.
+
+## License
+
+- Code (`*.py`, everything in `lean/` and `.github/`): [MIT](LICENSE)
+- Note, figure and this README: [CC BY 4.0](LICENSE-CC-BY-4.0)
