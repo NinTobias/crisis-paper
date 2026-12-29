@@ -6,96 +6,72 @@ The map
 
 $$f_c(x) = c e^x \ln\lvert x\rvert$$
 
-switches abruptly between chaos and a stable fixed point near $c = 0.2073$. This repository contains a [short note](paper/crisis.pdf) that explains why, with proofs, and the code to check it.
+switches abruptly between chaos and a stable fixed point near $c = 0.2073$. The note **[crisis.pdf](paper/crisis.pdf)** explains why, with proofs. All of its theorems are checked in Lean 4.
 
 ![Bifurcation diagram of the map: the chaotic band ends where it meets the unstable 2-cycle at c* = 0.2073](paper/crisis_figure.png)
 
-*(a) Long-term behaviour of the critical orbit. The chaos ends where its edge (blue) meets the unstable 2-cycle (orange). (b) The second iterate at `c*`. (c) How long the chaos lasts just below `c*`.*
+**(a)** Long-term behaviour of the critical orbit. The chaos ends where its edge (blue) meets the unstable 2-cycle (orange). **(b)** The second iterate at the crisis. **(c)** How long the chaos lasts just below the crisis.
 
-**Status:** draft, not peer reviewed. The proofs were produced with the AI system Claude (Anthropic). All theorems of the note and the digits of $c^{\ast}$ are checked by Lean 4. The numerical observations in Section 7 are not proved. No human expert has reviewed the note yet. Corrections are welcome: please open an issue.
+> [!NOTE]
+> This is a draft without peer review, and no human expert has checked it yet. The proofs, the Lean code and the text were produced by the AI system Claude (Anthropic), see [Background](#background). If you find a mistake or know of earlier work on this map, please open an issue.
 
-## Main results
+## Results
 
-- **Fixed point.** The fixed point in $(-1,0)$ is attracting exactly for $c < c_1 = t_0(1-t_0)e^{t_0} \approx 0.248872$, where $(1-t_0)\ln(1/t_0) = 1$.
-- **2-cycle.** For each such $c$ there is exactly one 2-cycle in $(-1,0)$. It is always repelling.
-- **Crisis.** The critical orbit lands on this 2-cycle at exactly one parameter, $c^{\ast} = 0.207331423184843\ldots$
-- **Entropy.** At $c^{\ast}$ the map, extended to a compact interval, has topological entropy $\frac12\ln 3$ on an explicit invariant set.
-- **Attractor.** At $c^{\ast}$ this set is a chaotic attractor: it carries an ergodic, absolutely continuous invariant measure with positive Lyapunov exponent.
-- **Below the crisis.** For $c < c^{\ast}$ almost every orbit converges to the fixed point or tends to $+\infty$. The mean lifetime of the chaotic transients is of exact order $(c^{\ast}-c)^{-1/2}$.
+- **Fixed point and 2-cycle.** For $c < c_1 \approx 0.248872$ the map has an attracting fixed point in $(-1,0)$ and exactly one 2-cycle there, which is repelling.
+- **The crisis.** The critical orbit lands on this 2-cycle at exactly one parameter, $c^{\ast} = 0.207331423184843\ldots$
+- **At the crisis.** There is a chaotic attractor. It carries an ergodic, absolutely continuous invariant measure with positive Lyapunov exponent, and its topological entropy is $\frac12\ln 3$.
+- **Below the crisis.** Almost every orbit converges to the fixed point or tends to $+\infty$. The mean lifetime of the chaotic transients is of exact order $(c^{\ast}-c)^{-1/2}$.
 
-We are not aware of earlier work on this family. If you know of any, please open an issue.
+## Lean proofs
 
-## Background
+A good place to start is `main` at the end of [`Crisis.lean`](lean/Crisis.lean). The names link to the files.
 
-I came across this function a few years ago while playing with iterated maps, and it stuck with me. The parameter $c$, the proofs, the Lean code and the text were produced by Claude (Anthropic) in a conversation that started from my script.
+| Result in the note | Lean |
+|:---|:---|
+| Theorem 1 (fixed point) | [`existsUnique_fixed`, `IsFixed.hasDerivAt`, `IsFixed.attracting_iff`](lean/Crisis.lean) |
+| Lemmas 2 and 3 | [`R_strictMonoOn`, `multiplier_gt_one`](lean/Crisis.lean) |
+| Theorem 4 (2-cycle) | [`exists_cycle`, `IsCycle.unique`, `IsCycle.repelling`, `no_cycle`](lean/Crisis.lean) |
+| Theorem 4 (the function $b(c)$) | [`continuousOn_b`, `IsB.strictAntiOn`, `tendsto_b_zero`, `tendsto_b_c1`](lean/Crisis.lean) |
+| Corollary 5 (basin) | [`tendsto_fixed_all`](lean/Crisis.lean) |
+| Theorem 6 (crisis) | [`existsUnique_crisis`, `K_invariant`, `K_not_tendsto`, `not_K_invariant`, `crit_tendsto`](lean/Crisis.lean) |
+| Theorem 7 (entropy) | [`entropy_crisis`, `entropy_below`, `entropy_between`](lean/CrisisEntropy.lean) |
+| Proposition 9 (expansion) | [`expansion`](lean/Dynamics/Expansion.lean) |
+| Lemma 10 (Lasota–Yorke) | [`lasota_yorke`](lean/Dynamics/Transfer.lean), [`uniform`](lean/Dynamics/Uniform.lean) |
+| Lemma 11 (spreading) | [`minor`, `escape_cone`](lean/Dynamics/Holes.lean) |
+| Theorem 12 (attractor) | [`attractor`](lean/Dynamics/Attractor.lean) |
+| Theorem 13 (below the crisis) | [`below_crisis`, `existsUnique_q`](lean/Dynamics/BelowCrisis.lean) |
+| Theorem 14 (lifetimes) | [`lifetime_bounds`](lean/Dynamics/Lifetime.lean) |
+| Table 1 (digits) | [`crisis_digits`, `t0_digits`, `c1_digits`, `crit_digits`](lean/CrisisDigits.lean) |
 
-## Where to find each result in Lean
+[`Dynamics.lean`](lean/Dynamics.lean) explains how the files behind Section 6 fit together. [`CheckAxioms.lean`](lean/CheckAxioms.lean) lists the axioms behind each result; only the three standard ones appear.
 
-Start with `main` in [`Crisis.lean`](lean/Crisis.lean): it states the crisis theorem with all constants included.
+To check the proofs yourself, install [elan](https://github.com/leanprover/elan) and run:
 
-| Paper | Lean name | File |
-|---|---|---|
-| Theorem 1 (fixed point) | `existsUnique_fixed`, `IsFixed.hasDerivAt`, `IsFixed.attracting_iff` | `Crisis.lean` |
-| Lemma 2 | `R_strictMonoOn` | `Crisis.lean` |
-| Lemma 3 | `multiplier_gt_one` | `Crisis.lean` |
-| Theorem 4 (2-cycle) | `exists_cycle`, `IsCycle.unique`, `IsCycle.repelling`, `no_cycle` | `Crisis.lean` |
-| Theorem 4 (continuity, limits) | `continuousOn_b`, `tendsto_b_zero`, `tendsto_b_c1` | `CrisisMore.lean` |
-| Corollary 5 | `tendsto_fixed_all` | `CrisisMore.lean` |
-| Theorem 6 (crisis) | `main`, `existsUnique_crisis`, `K_invariant` | `Crisis.lean` |
-| Theorem 6, $f(K) \not\subset K$ | `not_K_invariant` | `CrisisMore.lean` |
-| Theorem 7 (entropy) | `entropy_crisis`, `entropy_below`, `entropy_between` | `CrisisEntropy.lean` |
-| Proposition 9 (expansion) | `expansion` | `Dynamics/Expansion.lean` |
-| Lemma 10 (Lasota–Yorke estimate; constants uniform in $c$) | `lasota_yorke`, `uniform` | `Dynamics/Transfer.lean`, `Dynamics/Uniform.lean` |
-| Lemma 11 (spreading of mass) | `minor`, `escape_cone` | `Dynamics/Holes.lean` |
-| Theorem 12 (attractor at the crisis) | `attractor` | `Dynamics/Attractor.lean` |
-| Theorem 13 (below the crisis) | `below_crisis`, `existsUnique_q` | `Dynamics/BelowCrisis.lean` |
-| Theorem 14 (lifetimes) | `lifetime_bounds` | `Dynamics/Lifetime.lean` |
-| Table 1 (digits) | `crisis_digits`, `t0_digits`, `c1_digits`, `crit_digits` | `CrisisDigits.lean` |
-
-[`CheckAxioms.lean`](lean/CheckAxioms.lean) lists the axioms behind each of these. Only the three standard ones appear.
-
-## Repository
-
-| Path | Content |
-|---|---|
-| `paper/` | the note (`crisis.pdf`, `crisis.tex`) and its figures |
-| `lean/` | the Lean 4 project; `EntropyTools.lean` holds two general entropy estimates, `Dynamics.lean` explains the files behind Section 6 |
-| `scripts/certify.py` | independent check of the digits with interval arithmetic |
-| `scripts/certify_expansion.py` | certifies the inequalities in Appendix A with interval arithmetic |
-| `scripts/verify.py` | recomputes the constants and tests the lemmas numerically |
-| `scripts/numerics.py` | simulations: random starting points and the Lyapunov exponent |
-| `scripts/make_figure.py` | draws the figures |
-| `scripts/generate_digits.py` | writes the numerical part of `CrisisDigits.lean` |
-
-## Run
-
-Check the Lean proofs (needs [elan](https://github.com/leanprover/elan)). The workflow in `.github/workflows/lean.yml` does the same on every push.
-
-```
+```sh
 cd lean
 lake exe cache get
 lake build
 ```
 
-Run the scripts:
+## Scripts
 
-```
+```sh
 pip install -r requirements.txt
 python scripts/certify.py
-python scripts/certify_expansion.py
-python scripts/verify.py
-python scripts/numerics.py       # takes a few minutes
-python scripts/make_figure.py
 ```
 
-Build the note:
+| Script | Purpose |
+|:---|:---|
+| [`certify.py`](scripts/certify.py) | encloses the constants of the note with interval arithmetic, independently of Lean |
+| [`certify_expansion.py`](scripts/certify_expansion.py) | does the same for the inequalities in Appendix A |
+| [`lyapunov.py`](scripts/lyapunov.py) | estimates the Lyapunov exponent at the crisis |
+| [`make_figure.py`](scripts/make_figure.py) | draws the figures and fits the lifetimes |
+| [`generate_digits.py`](scripts/generate_digits.py) | writes the numerical part of `CrisisDigits.lean` |
 
-```
-cd paper
-latexmk -pdf crisis.tex
-```
+## Background
+
+I came across this function a few years ago while playing with iterated maps, and it stuck with me. The parameter $c$, the proofs, the Lean code and the text were produced by Claude in a conversation that started from my script.
 
 ## License
 
-- Code (`scripts/`, `lean/`, `.github/`): [MIT](LICENSE)
-- Note and figures (`paper/`) and this README: [CC BY 4.0](LICENSE-CC-BY-4.0)
+Code (`scripts/`, `lean/`, `.github/`) is under the [MIT license](LICENSE). The note, its figures and this README are under [CC BY 4.0](LICENSE-CC-BY-4.0).

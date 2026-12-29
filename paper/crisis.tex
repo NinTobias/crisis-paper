@@ -26,7 +26,8 @@
 
 \title[A boundary crisis of $c\,e^{x}\ln|x|$]{An exactly located boundary crisis\\ in the family $c\,e^{x}\ln|x|$}
 \author{Tobias Hellmann}
-\dedicatory{Proofs, Lean formalisation and text by Claude (Anthropic)}
+\thanks{The proofs, the Lean code and the text were produced by the AI system Claude (Anthropic) in dialogue
+with the author; see ``Code and disclosure'' on page~\pageref{sec:disclosure}.}
 \date{Draft of 29 December 2026. Not peer reviewed.}
 
 \begin{document}
@@ -658,10 +659,10 @@ there as well: Birkhoff's pointwise ergodic theorem, and the part of the theorem
 Szlenk that is needed for \cref{thm:entropy}.
 
 Not formalised are the remark on the variational principle, the decimal values of $a$, $b$ and
-$A(a)A(b)$ at $\cstar$, and the observations in \cref{sec:numerics}. In Mathlib $\ln 0=0$, so in the Lean
+$A(a)A(b)$ at $\cstar$ (enclosed by \texttt{certify.py}), and the observations in \cref{sec:numerics}. In Mathlib $\ln 0=0$, so in the Lean
 files $f_c(0)=0$; orbits that hit the singularity are recorded by the value $0$.
 
-\section*{Code and disclosure}
+\section*{Code and disclosure}\label{sec:disclosure}
 
 The Python scripts are in the directory \texttt{scripts} and are described in \texttt{README.md}. The author
 came across the map $e^{x}\ln|x|$ some years ago while experimenting with iterated functions, and

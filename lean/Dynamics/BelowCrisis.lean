@@ -167,19 +167,11 @@ lemma bad_left (W : IsOmega w) (T0 : IsT0 t₀) (hcs : cs ∈ Ioo 0 (c1 t₀)) (
   have hF : ∀ k, ∀ y ∈ Ioo (0 : ℝ) 1, Fm i (S.σ k y) = y := fun k y hy => R.fwd k y hy
   have h0 := G.mass_tendsto_zero hη hP hh
   set N : Set ℝ := ⋂ n, Surv S (Fm i) n with hN
-  have hNv : volume N = 0 := by
-    have h1 : Tendsto (fun n => volume (Surv S (Fm i) n)) atTop (𝓝 0) := by
-      simp only [G.volume_surv (measurable_Fm i) hF]
-      have := (ENNReal.continuous_ofReal.tendsto 0).comp h0
-      simpa [Function.comp_def] using this
-    exact le_antisymm (ge_of_tendsto' h1 fun n => measure_mono (iInter_subset _ n)) bot_le
+  have hNv : volume N = 0 := G.volume_iInter_surv (measurable_Fm i) hF h0
   have hN' := null_xi i hNv ((iInter_subset _ 0))
   -- a null set of points that meet `-1` or `-b`
-  have hE : volume {x | ∃ n, (f c)^[n] x ∈ ({-1, -b} : Set ℝ)} = 0 := by
-    have : {x | ∃ n, (f c)^[n] x ∈ ({-1, -b} : Set ℝ)} = ⋃ n, (f c)^[n] ⁻¹' {-1, -b} := by
-      ext x; simp
-    rw [this]
-    exact measure_iUnion_null fun n => preimage_iterate_null W hc ((Set.toFinite _).measure_zero _) n
+  have hE : volume {x | ∃ n, (f c)^[n] x ∈ ({-1, -b} : Set ℝ)} = 0 :=
+    hits_null W hc ((Set.toFinite _).measure_zero _)
   refine measure_mono_null ?_ (measure_union_null hN' hE)
   rintro x ⟨hx, hxb⟩
   have hxb' : x < -b := hxb
@@ -193,13 +185,7 @@ lemma bad_left (W : IsOmega w) (T0 : IsT0 t₀) (hcs : cs ∈ Ioo 0 (c1 t₀)) (
   have hxy : -xi b y = x := by rw [hy, xi_eta hb (by linarith), neg_neg]
   have hyN : y ∉ N := fun h => k1 ⟨y, h, hxy⟩
   -- the time of the exit
-  obtain ⟨n, hn, hn'⟩ : ∃ n, y ∈ Surv S (Fm i) n ∧ y ∉ Surv S (Fm i) (n + 1) := by
-    by_contra h
-    push Not at h
-    refine hyN (mem_iInter.mpr fun n => ?_)
-    induction n with
-    | zero => exact hy01
-    | succ n ih => exact h n ih
+  obtain ⟨n, hn, hn'⟩ := exists_exit hy01 hyN
   have h1 := R.exit hn hn' (by
     change (f c)^[2 * n] (-xi b y) ≠ -1
     rw [hxy]; exact (k2' _).1)

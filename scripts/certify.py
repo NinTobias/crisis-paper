@@ -71,7 +71,14 @@ def H(c):
     return h(a) - h(beta)
 
 
-enclose(H, 207331423184843, 15)
-print("c* in 0.207331423184843 + [0, 1e-15]")
-enclose(H, 2073314231848433764952324, 25)
+cstar = enclose(H, 2073314231848433764952324, 25)
 print("c* in 0.2073314231848433764952324 + [0, 1e-25]")
+
+# the 2-cycle {-a, -b} at c*, where b = beta(c*), and its multiplier A(a) A(b)
+b = cstar * iv.exp(kappa * cstar) * L(kappa * cstar)
+a = cstar * iv.exp(-b) * L(b)
+mult = (a + one / L(a)) * (b + one / L(b))
+assert a.a > mpf("0.0173682734") and a.b < mpf("0.0173682735")
+assert b.a > mpf("0.8258678978") and b.b < mpf("0.8258678979")
+assert mult.a > mpf("1.598472") and mult.b < mpf("1.598473")
+print("a  in 0.0173682734 + [0, 1e-10], b in 0.8258678978 + [0, 1e-10], A(a)A(b) in 1.598472 + [0, 1e-6]")

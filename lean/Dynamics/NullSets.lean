@@ -79,4 +79,11 @@ theorem preimage_iterate_null (W : IsOmega w) (hc : 0 < c) {s : Set ℝ} (hs : v
     rw [Function.iterate_succ, preimage_comp]
     exact preimage_null W hc (preimage_iterate_null W hc hs n)
 
+/-- Almost no orbit meets a given null set. -/
+lemma hits_null (W : IsOmega w) (hc : 0 < c) {s : Set ℝ} (hs : volume s = 0) :
+    volume {x | ∃ n, (f c)^[n] x ∈ s} = 0 := by
+  have : {x | ∃ n, (f c)^[n] x ∈ s} = ⋃ n, (f c)^[n] ⁻¹' s := by ext x; simp
+  rw [this]
+  exact measure_iUnion_null fun n => preimage_iterate_null W hc hs n
+
 end Crisis

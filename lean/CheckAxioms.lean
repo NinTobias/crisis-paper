@@ -22,6 +22,7 @@ open Crisis
 #print axioms IsCycle.repelling
 #print axioms no_cycle
 #print axioms continuousOn_b
+#print axioms IsB.strictAntiOn
 #print axioms tendsto_b_zero
 #print axioms tendsto_b_c1
 #print axioms tendsto_fixed_all
@@ -29,7 +30,9 @@ open Crisis
 #print axioms main
 #print axioms existsUnique_crisis
 #print axioms K_invariant
+#print axioms K_not_tendsto
 #print axioms not_K_invariant
+#print axioms crit_tendsto
 #print axioms crit_iff
 -- Theorem 7
 #print axioms continuous_fhat

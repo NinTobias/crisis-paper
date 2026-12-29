@@ -11,15 +11,14 @@ Formal proofs for the note `paper/crisis.tex`. Correspondence with the paper:
 
 * Theorem 1: `existsUnique_fixed`, `IsFixed.hasDerivAt`, `IsFixed.attracting_iff`
 * Lemma 2: `R_strictMonoOn`; Lemma 3: `multiplier_gt_one`
-* Theorem 4: `exists_cycle`, `IsCycle.unique`, `IsCycle.repelling`, `IsCycle.anti`, `no_cycle`
-* Corollary 5: `tendsto_fixed` (for starting points in `(-b, -s)`, the case used in Theorem 6)
-* Theorem 6: `existsUnique_crisis`, `K_invariant`, `K_not_tendsto`, `crit_tendsto`, `main`
+* Theorem 4: `exists_cycle`, `IsCycle.unique`, `IsCycle.repelling`, `no_cycle`, and `continuousOn_b`,
+  `IsB.strictAntiOn`, `tendsto_b_zero`, `tendsto_b_c1` for the function `b(c)`
+* Corollary 5: `tendsto_fixed_all`
+* Theorem 6: `existsUnique_crisis`, `K_invariant`, `K_not_tendsto`, `not_K_invariant`, `crit_tendsto`;
+  `main` collects the central statements with all constants quantified inside
 
-The remaining statements of the paper are in the other files of this directory:
-
-* `CrisisMore.lean`: the rest of Theorem 4, Corollary 5 and Theorem 6
-* `EntropyTools.lean`, `CrisisEntropy.lean`: Theorem 7
-* `CrisisDigits.lean`: the digits in Table 1 and the formulas for the second 2-cycle
+Theorem 7 is in `CrisisEntropy.lean`, the digits of Table 1 are in `CrisisDigits.lean`, and Section 6
+is in the directory `Dynamics`.
 
 Convention: in Mathlib `Real.log 0 = 0`, so `f c 0 = 0`. Orbits that hit the singularity `0`
 therefore stay at `0`; the paper leaves them out.
@@ -96,6 +95,13 @@ lemma hasDerivAt_h (h0 : 0 < t) (h1 : t < 1) : HasDerivAt h (r t * (1 - A t)) t 
   simp only [id]; field_simp; ring
 
 /-- `t * L t ^ 2 ≤ 4 e⁻² < 0.5414`. -/
+lemma exp_neg_two_lt : exp (-2 : ℝ) < 0.13535 := by
+  have e1 := exp_one_gt_d9
+  have : exp (-2 : ℝ) = 1 / (exp 1 * exp 1) := by
+    rw [← exp_add, exp_neg, one_div]; norm_num
+  rw [this, div_lt_iff₀ (by positivity)]
+  nlinarith
+
 lemma t_mul_L_sq (h0 : 0 < t) (h1 : t < 1) : t * L t ^ 2 < 0.5414 := by
   have hL := L_pos h0 h1
   have h2 : L t / 2 ≤ exp (L t / 2 - 1) := by linarith [add_one_le_exp (L t / 2 - 1)]
@@ -104,12 +110,7 @@ lemma t_mul_L_sq (h0 : 0 < t) (h1 : t < 1) : t * L t ^ 2 < 0.5414 := by
     rw [← exp_nat_mul, ← exp_add]; congr 1; push_cast; ring
   have h5 : exp (L t) = 1 / t := by
     unfold L; rw [exp_neg, exp_log h0, one_div]
-  have h6 : exp (-2 : ℝ) < 0.13535 := by
-    have e1 := exp_one_gt_d9
-    have : exp (-2 : ℝ) = 1 / (exp 1 * exp 1) := by
-      rw [← exp_add, exp_neg, one_div]; norm_num
-    rw [this, div_lt_iff₀ (by positivity)]
-    nlinarith
+  have h6 := exp_neg_two_lt
   rw [h4, h5] at h3
   have h7 : t * (L t / 2) ^ 2 ≤ exp (-2) := by
     calc t * (L t / 2) ^ 2 ≤ t * (1 / t * exp (-2)) := by gcongr
@@ -663,32 +664,6 @@ theorem no_cycle (ht : IsT0 t₀) (hc1 : c1 t₀ ≤ c) : ¬ ∃ a b, IsCycle c 
   · have := F_c1_pos ht hbt H.b_lt_one
     rw [h, H.zero] at this; exact lt_irrefl _ this
 
-/-- The multiplier of the 2-cycle is `A a * A b`, and it exceeds `1`. -/
-theorem IsCycle.repelling (ht : IsT0 t₀) (H : IsCycle c a b) :
-    HasDerivAt (fun x => f c (f c x)) (A a * A b) (-b) ∧ 1 < A a * A b := by
-  have hb0 := H.a_pos.trans H.a_lt_b
-  have ha1 := H.a_lt_b.trans H.b_lt_one
-  refine ⟨?_, multiplier_gt_one H.a_pos (H.around ht).1 (H.around ht).2 H.b_lt_one ht.A_eq H.h_eq⟩
-  have key : ∀ {t : ℝ}, 0 < t → t < 1 → HasDerivAt (f c) (-(c * r t * A t / t)) (-t) := by
-    intro t h0 h1
-    have e : f c = fun x => -(c * r (-x)) := by
-      funext x; have := f_neg c (-x); rwa [neg_neg] at this
-    rw [e]
-    have d1 : HasDerivAt r (-(r t * A t / t)) (- -t) := by rw [neg_neg]; exact hasDerivAt_r h0 h1
-    have := ((d1.comp (-t) (hasDerivAt_neg (-t))).const_mul c).neg
-    refine HasDerivAt.congr_deriv this ?_
-    ring
-  have d1 := key hb0 H.b_lt_one
-  have d2 := key H.a_pos ha1
-  rw [← H.map_b] at d2
-  have := d2.comp (-b) d1
-  refine HasDerivAt.congr_deriv this ?_
-  rw [H.eq_a, H.eq_b]
-  have := H.a_pos.ne'
-  field_simp
-
-/-! ### The fixed point (Theorem 1) -/
-
 lemma hasDerivAt_f (c : ℝ) (h0 : 0 < t) (h1 : t < 1) :
     HasDerivAt (f c) (-(c * r t * A t / t)) (-t) := by
   have e : f c = fun x => -(c * r (-x)) := by
@@ -698,6 +673,23 @@ lemma hasDerivAt_f (c : ℝ) (h0 : 0 < t) (h1 : t < 1) :
   have := ((d1.comp (-t) (hasDerivAt_neg (-t))).const_mul c).neg
   refine HasDerivAt.congr_deriv this ?_
   ring
+
+/-- The multiplier of the 2-cycle is `A a * A b`, and it exceeds `1`. -/
+theorem IsCycle.repelling (ht : IsT0 t₀) (H : IsCycle c a b) :
+    HasDerivAt (fun x => f c (f c x)) (A a * A b) (-b) ∧ 1 < A a * A b := by
+  have hb0 := H.a_pos.trans H.a_lt_b
+  have ha1 := H.a_lt_b.trans H.b_lt_one
+  refine ⟨?_, multiplier_gt_one H.a_pos (H.around ht).1 (H.around ht).2 H.b_lt_one ht.A_eq H.h_eq⟩
+  have d1 := hasDerivAt_f c hb0 H.b_lt_one
+  have d2 := hasDerivAt_f c H.a_pos ha1
+  rw [← H.map_b] at d2
+  have := d2.comp (-b) d1
+  refine HasDerivAt.congr_deriv this ?_
+  rw [H.eq_a, H.eq_b]
+  have := H.a_pos.ne'
+  field_simp
+
+/-! ### The fixed point (Theorem 1) -/
 
 /-- `-s` is a fixed point of `f c` in `(-1, 0)`. -/
 structure IsFixed (c s : ℝ) : Prop where
@@ -880,6 +872,148 @@ theorem tendsto_fixed (ht : IsT0 t₀) (hc : 0 < c) (hc1 : c < c1 t₀) {s : ℝ
   · exact h1 k (by omega)
   · exact h2 k (by omega)
 
+/-- **Corollary 5**: every orbit starting in `(-b, -a)` converges to the fixed point. -/
+theorem tendsto_fixed_all (ht : IsT0 t₀) (hc : 0 < c) (hc1 : c < c1 t₀) {s : ℝ}
+    (S : IsFixed c s) (H : IsCycle c a b) {x : ℝ} (hx : x ∈ Ioo (-b) (-a)) :
+    Tendsto (fun n => (f c)^[n] x) atTop (𝓝 (-s)) := by
+  have hs := S.between hc H
+  rcases lt_trichotomy x (-s) with h | h | h
+  · have := tendsto_fixed ht hc hc1 S H (x := -x) ⟨by linarith, by linarith [hx.1]⟩
+    rwa [neg_neg] at this
+  · subst h
+    have : ∀ n, (f c)^[n] (-s) = -s := fun n => Function.iterate_fixed S.map n
+    simp only [this]; exact tendsto_const_nhds
+  · have ha : a < -x := by linarith [hx.2]
+    have hxs : -x < s := by linarith
+    have h0 := H.a_pos.trans ha
+    have e : f c x = -(c * r (-x)) := by have := f_neg c (-x); rwa [neg_neg] at this
+    have h1 : s < c * r (-x) := by
+      have := mul_lt_mul_of_pos_left (r_strictAnti h0 hxs S.lt_one) hc
+      rwa [S.eq] at this
+    have h2 : c * r (-x) < b := by
+      have := mul_lt_mul_of_pos_left (r_strictAnti H.a_pos ha (hxs.trans S.lt_one)) hc
+      rwa [H.eq_b] at this
+    have := tendsto_fixed ht hc hc1 S H (x := c * r (-x)) ⟨h1, h2⟩
+    rw [← tendsto_add_atTop_iff_nat 1]
+    refine this.congr fun n => ?_
+    rw [Function.iterate_succ_apply, e]
+
+/-! ### Continuity and limits of `b(c)` -/
+
+/-- Every `y ∈ (t₀, 1)` is the outer point of a 2-cycle for some `c ∈ (0, c₁)`. -/
+lemma exists_c_of_b (ht : IsT0 t₀) {y : ℝ} (hy : t₀ < y) (hy1 : y < 1) :
+    ∃ c ∈ Ioo 0 (c1 t₀), ∃ a, IsCycle c a y := by
+  have hy0 := ht.pos.trans hy
+  have hr := r_pos hy0 hy1
+  have h0 : h 0 = 0 := by simp [h]
+  obtain ⟨a, ha, hay⟩ := intermediate_value_Icc ht.pos.le (continuous_h.continuousOn (s := Icc 0 t₀))
+    (show h y ∈ Icc (h 0) (h t₀) from
+      ⟨by rw [h0]; exact (h_pos hy0 hy1).le, (h_anti_right ht le_rfl hy hy1).le⟩)
+  have ha0 : 0 < a := lt_of_le_of_ne ha.1 (by
+    rintro rfl; rw [h0] at hay; linarith [h_pos hy0 hy1])
+  have hat : a < t₀ := lt_of_le_of_ne ha.2 (by
+    rintro rfl; linarith [h_anti_right ht le_rfl hy hy1])
+  have hc : 0 < a / r y := by positivity
+  have e : a / r y * r y = a := by field_simp
+  have H := isCycle_of_zero ht hc hy hy1 (by rw [e]; exact hat)
+    (by unfold F; rw [e, hay]; ring)
+  refine ⟨a / r y, ⟨hc, ?_⟩, _, H⟩
+  by_contra hcon
+  exact no_cycle ht (not_lt.mp hcon) ⟨_, _, H⟩
+
+/-- `B` assigns to every `c ∈ (0, c₁)` the outer point `b(c)` of its 2-cycle. -/
+def IsB (t₀ : ℝ) (B : ℝ → ℝ) : Prop := ∀ c ∈ Ioo 0 (c1 t₀), ∃ a, IsCycle c a (B c)
+
+/-- Such a function exists, so the following statements are not vacuous. -/
+lemma exists_isB (ht : IsT0 t₀) : ∃ B, IsB t₀ B := by
+  have : ∀ c, ∃ b, c ∈ Ioo 0 (c1 t₀) → ∃ a, IsCycle c a b := by
+    intro c
+    by_cases hc : c ∈ Ioo 0 (c1 t₀)
+    · obtain ⟨a, b, H⟩ := exists_cycle ht hc.1 hc.2
+      exact ⟨b, fun _ => ⟨a, H⟩⟩
+    · exact ⟨0, fun h => absurd h hc⟩
+  choose B hB using this
+  exact ⟨B, hB⟩
+
+variable {B : ℝ → ℝ}
+
+lemma IsB.strictAntiOn (ht : IsT0 t₀) (hB : IsB t₀ B) : StrictAntiOn B (Ioo 0 (c1 t₀)) := by
+  intro x hx y hy hxy
+  obtain ⟨a, H⟩ := hB x hx
+  obtain ⟨a', H'⟩ := hB y hy
+  exact H.anti ht hx.1 hxy H'
+
+lemma IsB.surj (ht : IsT0 t₀) (hB : IsB t₀ B) {y : ℝ} (hy : t₀ < y) (hy1 : y < 1) :
+    ∃ c ∈ Ioo 0 (c1 t₀), B c = y := by
+  obtain ⟨c, hc, a, H⟩ := exists_c_of_b ht hy hy1
+  obtain ⟨a', H'⟩ := hB c hc
+  exact ⟨c, hc, (H'.unique ht hc.1 H).2⟩
+
+lemma IsB.mem (ht : IsT0 t₀) (hB : IsB t₀ B) (hc : c ∈ Ioo 0 (c1 t₀)) : B c ∈ Ioo t₀ 1 := by
+  obtain ⟨a, H⟩ := hB c hc
+  exact ⟨(H.around ht).2, H.b_lt_one⟩
+
+/-- **Theorem 4**: `b(c)` is continuous. -/
+theorem continuousOn_b (ht : IsT0 t₀) (hB : IsB t₀ B) : ContinuousOn B (Ioo 0 (c1 t₀)) := by
+  intro c hc
+  refine ContinuousAt.continuousWithinAt ?_
+  have hm := hB.mem ht hc
+  have anti := hB.strictAntiOn ht
+  rw [ContinuousAt, tendsto_order]
+  constructor
+  · intro u hu
+    obtain ⟨y, hy1, hy2⟩ := exists_between (max_lt hu hm.1)
+    obtain ⟨d, hd, e⟩ := hB.surj ht ((le_max_right _ _).trans_lt hy1) (hy2.trans hm.2)
+    have hcd : c < d := by
+      by_contra hcon
+      have := anti.antitoneOn hd hc (not_lt.mp hcon); rw [e] at this; linarith
+    filter_upwards [Ioo_mem_nhds hc.1 hcd] with x hx
+    have := anti ⟨hx.1, hx.2.trans hd.2⟩ hd hx.2
+    rw [e] at this
+    exact ((le_max_left _ _).trans_lt hy1).trans this
+  · intro u hu
+    obtain ⟨y, hy1, hy2⟩ := exists_between (lt_min hu hm.2)
+    obtain ⟨d, hd, e⟩ := hB.surj ht (hm.1.trans hy1) (hy2.trans_le (min_le_right _ _))
+    have hdc : d < c := by
+      by_contra hcon
+      have := anti.antitoneOn hc hd (not_lt.mp hcon); rw [e] at this; linarith
+    filter_upwards [Ioo_mem_nhds hdc hc.2] with x hx
+    have := anti hd ⟨hd.1.trans hx.1, hx.2⟩ hx.1
+    rw [e] at this
+    exact this.trans (hy2.trans_le (min_le_left _ _))
+
+/-- **Theorem 4**: `b(c) → 1` as `c → 0`. -/
+theorem tendsto_b_zero (ht : IsT0 t₀) (hB : IsB t₀ B) : Tendsto B (𝓝[>] 0) (𝓝 1) := by
+  have h01 : Ioo 0 (c1 t₀) ∈ 𝓝[>] (0 : ℝ) := Ioo_mem_nhdsGT (c1_pos ht)
+  rw [tendsto_order]
+  constructor
+  · intro u hu
+    obtain ⟨y, hy1, hy2⟩ := exists_between (max_lt hu ht.lt_one)
+    obtain ⟨d, hd, e⟩ := hB.surj ht ((le_max_right _ _).trans_lt hy1) hy2
+    filter_upwards [Ioo_mem_nhdsGT hd.1] with x hx
+    have := hB.strictAntiOn ht ⟨hx.1, hx.2.trans hd.2⟩ hd hx.2
+    rw [e] at this
+    exact ((le_max_left _ _).trans_lt hy1).trans this
+  · intro u hu
+    filter_upwards [h01] with x hx
+    exact (hB.mem ht hx).2.trans hu
+
+/-- **Theorem 4**: `b(c) → t₀` as `c → c₁`. -/
+theorem tendsto_b_c1 (ht : IsT0 t₀) (hB : IsB t₀ B) : Tendsto B (𝓝[<] (c1 t₀)) (𝓝 t₀) := by
+  have h01 : Ioo 0 (c1 t₀) ∈ 𝓝[<] (c1 t₀) := Ioo_mem_nhdsLT (c1_pos ht)
+  rw [tendsto_order]
+  constructor
+  · intro u hu
+    filter_upwards [h01] with x hx
+    exact hu.trans (hB.mem ht hx).1
+  · intro u hu
+    obtain ⟨y, hy1, hy2⟩ := exists_between (lt_min hu ht.lt_one)
+    obtain ⟨d, hd, e⟩ := hB.surj ht hy1 (hy2.trans_le (min_le_right _ _))
+    filter_upwards [Ioo_mem_nhdsLT hd.2] with x hx
+    have := hB.strictAntiOn ht hd ⟨hd.1.trans hx.1, hx.2⟩ hx.1
+    rw [e] at this
+    exact this.trans (hy2.trans_le (min_le_left _ _))
+
 /-! ### The critical orbit -/
 
 /-- `w` is the omega constant: `w eʷ = 1`. -/
@@ -894,11 +1028,33 @@ def kap (w : ℝ) : ℝ := w * exp (-(1 / w))
 
 def beta (w c : ℝ) : ℝ := c * exp (kap w * c) * L (kap w * c)
 
+theorem exists_omega : ∃! w, IsOmega w := by
+  have hc : Continuous fun x : ℝ => x * exp x := by fun_prop
+  obtain ⟨w, hw, e⟩ := intermediate_value_Icc zero_le_one hc.continuousOn
+    (show (1 : ℝ) ∈ Icc (0 * exp 0) (1 * exp 1) from ⟨by simp, by linarith [exp_one_gt_two]⟩)
+  simp only at e
+  have hw0 : 0 < w := lt_of_le_of_ne hw.1 (by rintro rfl; simp at e)
+  refine ⟨w, ⟨hw0, e⟩, ?_⟩
+  intro w' H
+  have key : ∀ {x y : ℝ}, IsOmega x → IsOmega y → ¬ x < y := by
+    intro x y X Y hxy
+    have h1 : exp x < exp y := exp_lt_exp.mpr hxy
+    have h2 : x * exp x < y * exp y := mul_lt_mul hxy h1.le (exp_pos _) Y.pos.le
+    rw [X.eq, Y.eq] at h2; exact lt_irrefl _ h2
+  exact le_antisymm (not_lt.mp (key ⟨hw0, e⟩ H)) (not_lt.mp (key H ⟨hw0, e⟩))
+
+lemma IsOmega.unique {x y : ℝ} (X : IsOmega x) (Y : IsOmega y) : x = y := by
+  obtain ⟨z, -, hz⟩ := exists_omega
+  rw [hz x X, hz y Y]
+
 lemma IsOmega.lt_one (W : IsOmega w) : w < 1 := by
   by_contra hcon; push Not at hcon
   have h1 : exp 1 ≤ exp w := exp_le_exp.mpr hcon
   have := W.eq
   nlinarith [exp_one_gt_two]
+
+lemma one_lt_winv (W : IsOmega w) : 1 < 1 / w := by
+  rw [lt_div_iff₀ W.pos]; linarith [W.lt_one]
 
 lemma IsOmega.log_eq (W : IsOmega w) : log w = -w := by
   have h1 := congrArg log W.eq
@@ -920,13 +1076,7 @@ lemma two_le_L_kap (W : IsOmega w) : 2 ≤ L (kap w) := by
 lemma kap_lt (W : IsOmega w) : kap w < 0.13535 := by
   have h1 : kap w = exp (-(L (kap w))) := by unfold L; rw [neg_neg, exp_log (kap_pos W)]
   have h2 : exp (-(L (kap w))) ≤ exp (-2) := exp_le_exp.mpr (by linarith [two_le_L_kap W])
-  have h6 : exp (-2 : ℝ) < 0.13535 := by
-    have e1 := exp_one_gt_d9
-    have : exp (-2 : ℝ) = 1 / (exp 1 * exp 1) := by
-      rw [← exp_add, exp_neg, one_div]; norm_num
-    rw [this, div_lt_iff₀ (by positivity)]
-    nlinarith
-  rw [h1]; exact h2.trans_lt h6
+  rw [h1]; exact h2.trans_lt exp_neg_two_lt
 
 /-- The critical value. -/
 lemma f_crit (W : IsOmega w) (c : ℝ) : f c (-(1 / w)) = kap w * c := by
@@ -934,17 +1084,38 @@ lemma f_crit (W : IsOmega w) (c : ℝ) : f c (-(1 / w)) = kap w * c := by
   unfold f kap
   rw [abs_neg, abs_of_pos (by positivity), one_div, log_inv, W.log_eq]; ring
 
-/-- `-1/w` is a critical point. -/
-theorem hasDerivAt_crit (W : IsOmega w) (c : ℝ) : HasDerivAt (f c) 0 (-(1 / w)) := by
-  have hw := W.pos
-  have hx : -(1 / w) ≠ 0 := by
-    have : 0 < 1 / w := by positivity
-    linarith [this] |> fun (h : -(1 / w) < 0) => h.ne
+lemma hasDerivAt_f_ne (c : ℝ) {x : ℝ} (hx : x ≠ 0) :
+    HasDerivAt (f c) (c * exp x * (log |x| + 1 / x)) x := by
   have e : f c = fun x => c * exp x * log x := by funext x; simp [f, log_abs]
   rw [e]
   refine HasDerivAt.congr_deriv
-    (((hasDerivAt_exp (-(1 / w))).const_mul c).mul (hasDerivAt_log hx)) ?_
-  rw [log_neg_eq_log, one_div, log_inv, W.log_eq, inv_neg, inv_inv]; ring
+    (((hasDerivAt_exp x).const_mul c).mul (hasDerivAt_log hx)) ?_
+  rw [log_abs]; ring
+
+/-- `-1/w` is the only critical point. -/
+theorem crit_iff (W : IsOmega w) (hc : 0 < c) {x : ℝ} (hx : x ≠ 0) :
+    deriv (f c) x = 0 ↔ x = -(1 / w) := by
+  constructor
+  · intro h
+    rw [(hasDerivAt_f_ne c hx).deriv] at h
+    have hp : c * exp x ≠ 0 := by have := exp_pos x; positivity
+    have h1 : log |x| + 1 / x = 0 := (mul_eq_zero.mp h).resolve_left hp
+    rcases lt_or_gt_of_ne hx with hneg | hpos
+    · rw [abs_of_neg hneg] at h1
+      have hy : 0 < -x := by linarith
+      have h2 : log (-x) = 1 / (-x) := by rw [one_div_neg_eq_neg_one_div]; linarith
+      have hI : IsOmega (1 / (-x)) := by
+        refine ⟨by positivity, ?_⟩
+        rw [← h2, exp_log hy, h2]; field_simp
+      have := hI.unique W
+      rw [← this]; field_simp
+    · rw [abs_of_pos hpos] at h1
+      have h2 := log_le_sub_one_of_pos (show 0 < 1 / x by positivity)
+      rw [one_div, log_inv, ← one_div] at h2
+      linarith
+  · rintro rfl
+    rw [(hasDerivAt_f_ne c hx).deriv, abs_neg, abs_of_pos (one_div_pos.mpr W.pos), one_div, log_inv,
+      W.log_eq, one_div, inv_neg, inv_inv]; ring
 
 /-- On `(-∞, -1)` the map takes values in `(0, κ c]`. -/
 lemma f_left (W : IsOmega w) (hc : 0 < c) {x : ℝ} (hx : x < -1) :
@@ -1184,6 +1355,57 @@ theorem existsUnique_crisis (W : IsOmega w) (ht : IsT0 t₀) :
   rintro c' ⟨hc', C'⟩
   exact le_antisymm (not_lt.mp (key ⟨hcp, hgt⟩ hc' C C')) (not_lt.mp (key hc' ⟨hcp, hgt⟩ C' C))
 
+lemma beta_lt_b (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : cs < c1 t₀) (C : IsCrisis w cs)
+    (hc : 0 < c) (hlt : c < cs) (H : IsCycle c a b) : beta w c < b := by
+  obtain ⟨a', b', H'⟩ := exists_cycle ht (hc.trans hlt) hcs
+  have h1 := C.cycle_eq W ht (hc.trans hlt) H'
+  have h2 := H.anti ht hc hlt H'
+  have h3 := beta_strictMono W hc.le hlt (by linarith [c1_lt ht])
+  linarith
+
+lemma b_le_beta (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : 0 < cs) (C : IsCrisis w cs)
+    (hle : cs ≤ c) (hc1 : c < c1 t₀) (H : IsCycle c a b) : b ≤ beta w c := by
+  rcases hle.lt_or_eq with h | h
+  · obtain ⟨a', b', H'⟩ := exists_cycle ht hcs (h.trans hc1)
+    have h1 := C.cycle_eq W ht hcs H'
+    have h2 := H'.anti ht hcs h H
+    have h3 := beta_strictMono W hcs.le h (by linarith [c1_lt ht])
+    linarith
+  · subst h; exact (C.cycle_eq W ht hcs H).ge
+
+lemma fixed_lt_beta (W : IsOmega w) (ht : IsT0 t₀) (hc : 0 < c) (hc1 : c < c1 t₀) {s : ℝ}
+    (S : IsFixed c s) : s < beta w c := by
+  have hk := kap_pos W
+  have hk2 := kap_lt W
+  have hst : s < t₀ := (S.lt_t0_iff ht hc).mpr hc1
+  have h1 : 1 ≤ r t₀ := by
+    have e := c1_mul_r ht
+    have h2 : c1 t₀ ≤ t₀ := by
+      unfold c1
+      have h3 : (1 - t₀) * exp t₀ ≤ 1 := by
+        calc (1 - t₀) * exp t₀ ≤ exp (-t₀) * exp t₀ := by
+              gcongr; exact one_sub_le_exp_neg t₀
+          _ = 1 := by rw [← exp_add]; simp
+      have := ht.pos
+      nlinarith
+    have h3 := c1_pos ht
+    by_contra hcon; push Not at hcon
+    nlinarith
+  have h2 : r t₀ < r s := r_strictAnti S.pos hst ht.lt_one
+  have h3 : kap w * c < s := by rw [← S.eq]; nlinarith
+  have h4 : L s < L (kap w * c) := by
+    unfold L; linarith [log_lt_log (by positivity : 0 < kap w * c) h3]
+  have hLs := L_pos S.pos S.lt_one
+  have h5 : 1 ≤ exp (kap w * c) := one_le_exp (by positivity)
+  have h6 : exp (-s) ≤ 1 := exp_le_one_iff.mpr (by linarith [S.pos])
+  calc s = c * (exp (-s) * L s) := S.eq.symm
+    _ ≤ c * (1 * L s) := by gcongr
+    _ < c * (1 * L (kap w * c)) := by gcongr
+    _ ≤ c * (exp (kap w * c) * L (kap w * c)) := by
+        have : 0 < L (kap w * c) := hLs.trans h4
+        gcongr
+    _ = beta w c := by unfold beta; ring
+
 /-- The set `K` of the paper. -/
 def K (w c a b : ℝ) : Set ℝ := Iic (-b) ∪ Ico (-a) 0 ∪ Ioc 0 (kap w * c)
 
@@ -1213,14 +1435,7 @@ theorem K_invariant (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : 0 < cs) (
   have hk2 := kap_lt W
   have hc4 := c1_lt ht
   have hb0 := H.a_pos.trans H.a_lt_b
-  have hbeta : b ≤ beta w c := by
-    rcases hle.lt_or_eq with h | h
-    · obtain ⟨a', b', H'⟩ := exists_cycle ht hcs (h.trans hc1)
-      have h1 := C.cycle_eq W ht hcs H'
-      have h2 := H'.anti ht hcs h H
-      have h3 := beta_strictMono W hcs.le h (by linarith)
-      linarith
-    · subst h; exact (C.cycle_eq W ht hcs H).ge
+  have hbeta := b_le_beta W ht hcs C hle hc1 H
   rcases hx with (hx | hx) | hx
   · rcases lt_trichotomy x (-1) with h | h | h
     · left; right; exact f_left W hc h
@@ -1286,52 +1501,33 @@ theorem crit_tendsto (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : cs < c1 
     (C : IsCrisis w cs) (hc : 0 < c) (hlt : c < cs) {s : ℝ} (S : IsFixed c s) :
     Tendsto (fun n => (f c)^[n] (-(1 / w))) atTop (𝓝 (-s)) := by
   have hc1 := hlt.trans hcs
-  have hk := kap_pos W
-  have hk2 := kap_lt W
-  have hc4 := c1_lt ht
   obtain ⟨a, b, H⟩ := exists_cycle ht hc hc1
-  obtain ⟨a', b', H'⟩ := exists_cycle ht (hc.trans hlt) hcs
-  have hb : beta w c < b := by
-    have h1 := C.cycle_eq W ht (hc.trans hlt) H'
-    have h2 := H.anti ht hc hlt H'
-    have h3 := beta_strictMono W hc.le hlt (by linarith)
-    linarith
-  have hst : s < t₀ := (S.lt_t0_iff ht hc).mpr hc1
-  have hs : s < beta w c := by
-    have h1 : 1 ≤ r t₀ := by
-      have e := c1_mul_r ht
-      have h2 : c1 t₀ ≤ t₀ := by
-        unfold c1
-        have h3 : (1 - t₀) * exp t₀ ≤ 1 := by
-          calc (1 - t₀) * exp t₀ ≤ exp (-t₀) * exp t₀ := by
-                gcongr; exact one_sub_le_exp_neg t₀
-            _ = 1 := by rw [← exp_add]; simp
-        have := ht.pos
-        nlinarith
-      have h3 := c1_pos ht
-      by_contra hcon; push Not at hcon
-      nlinarith
-    have h2 : r t₀ < r s := r_strictAnti S.pos hst ht.lt_one
-    have h3 : kap w * c < s := by
-      rw [← S.eq]; nlinarith
-    have h4 : L s < L (kap w * c) := by
-      unfold L; linarith [log_lt_log (by positivity : 0 < kap w * c) h3]
-    have hLs := L_pos S.pos S.lt_one
-    have h5 : 1 ≤ exp (kap w * c) := one_le_exp (by positivity)
-    have h6 : exp (-s) ≤ 1 := exp_le_one_iff.mpr (by linarith [S.pos])
-    calc s = c * (exp (-s) * L s) := S.eq.symm
-      _ ≤ c * (1 * L s) := by gcongr
-      _ < c * (1 * L (kap w * c)) := by gcongr
-      _ ≤ c * (exp (kap w * c) * L (kap w * c)) := by
-          have : 0 < L (kap w * c) := hLs.trans h4
-          gcongr
-      _ = beta w c := by unfold beta; ring
-  have key := tendsto_fixed ht hc hc1 S H (x := beta w c) ⟨hs, hb⟩
+  have key := tendsto_fixed ht hc hc1 S H (x := beta w c)
+    ⟨fixed_lt_beta W ht hc hc1 S, beta_lt_b W ht hcs C hc hlt H⟩
   rw [← tendsto_add_atTop_iff_nat 2]
   refine key.congr fun n => ?_
   rw [Function.iterate_add_apply, ← f_f_crit W hc]; rfl
 
-/-! ### Existence of the constants -/
+/-- **Theorem 6 (2)**: for `c < c*` the set `K` is not invariant: the critical value `κ c ∈ K`
+is mapped to `-β(c) ∈ (-b, -s)`. -/
+theorem not_K_invariant (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : cs < c1 t₀)
+    (C : IsCrisis w cs) (hc : 0 < c) (hlt : c < cs) (H : IsCycle c a b) :
+    ∃ x ∈ K w c a b, f c x ∉ K w c a b ∧ f c x ≠ 0 := by
+  obtain ⟨s, S, -⟩ := existsUnique_fixed hc
+  have h1 := beta_lt_b W ht hcs C hc hlt H
+  have h2 := fixed_lt_beta W ht hc (hlt.trans hcs) S
+  have h3 := S.between hc H
+  have h4 := S.pos
+  have hk := kap_pos W
+  refine ⟨kap w * c, Or.inr ⟨by positivity, le_rfl⟩, ?_, ?_⟩
+  · rw [f_kap W hc]
+    rintro ((h | h) | h)
+    · linarith [mem_Iic.mp h]
+    · linarith [h.1]
+    · linarith [h.1]
+  · rw [f_kap W hc]; linarith
+
+/-! ### Existence of `t₀` and the main result -/
 
 theorem exists_t0 : ∃! t₀, IsT0 t₀ := by
   have hd : ContinuousOn A (Icc 0.1 0.5) := fun x hx =>
@@ -1361,21 +1557,6 @@ theorem exists_t0 : ∃! t₀, IsT0 t₀ := by
   intro t' H
   exact A_strictMonoOn.injOn ⟨H.pos, H.lt_one⟩ ⟨by linarith [ht.1], by linarith [ht.2]⟩
     (by rw [H.A_eq, e])
-
-theorem exists_omega : ∃! w, IsOmega w := by
-  have hc : Continuous fun x : ℝ => x * exp x := by fun_prop
-  obtain ⟨w, hw, e⟩ := intermediate_value_Icc zero_le_one hc.continuousOn
-    (show (1 : ℝ) ∈ Icc (0 * exp 0) (1 * exp 1) from ⟨by simp, by linarith [exp_one_gt_two]⟩)
-  simp only at e
-  have hw0 : 0 < w := lt_of_le_of_ne hw.1 (by rintro rfl; simp at e)
-  refine ⟨w, ⟨hw0, e⟩, ?_⟩
-  intro w' H
-  have key : ∀ {x y : ℝ}, IsOmega x → IsOmega y → ¬ x < y := by
-    intro x y X Y hxy
-    have h1 : exp x < exp y := exp_lt_exp.mpr hxy
-    have h2 : x * exp x < y * exp y := mul_lt_mul hxy h1.le (exp_pos _) Y.pos.le
-    rw [X.eq, Y.eq] at h2; exact lt_irrefl _ h2
-  exact le_antisymm (not_lt.mp (key ⟨hw0, e⟩ H)) (not_lt.mp (key H ⟨hw0, e⟩))
 
 /-- **Main result**, with all constants quantified inside. -/
 theorem main : ∃ t₀ w cs : ℝ, IsT0 t₀ ∧ IsOmega w ∧ cs ∈ Ioo 0 (c1 t₀) ∧ IsCrisis w cs ∧

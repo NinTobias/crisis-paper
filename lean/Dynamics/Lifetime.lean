@@ -226,19 +226,10 @@ theorem lifetime_bounds (W : IsOmega w) (T0 : IsT0 t₀) (hcs : cs ∈ Ioo 0 (c1
   have hbm1 : b < m₁ := by linarith
   have hsum : ∫⁻ x in Icc (-m₂) (-m₁), hit c a b x =
       2 * ∑' k, volume (Icc (-m₂) (-m₁) ∩ Pk k) := by
-    have hNv : volume (⋂ n, Surv S (Fm i) n) = 0 := by
-      have h1 : Tendsto (fun n => volume (Surv S (Fm i) n)) atTop (𝓝 0) := by
-        simp only [G.volume_surv hFm hF]
-        have := (ENNReal.continuous_ofReal.tendsto 0).comp sum1.tendsto_atTop_zero
-        simpa [Function.comp_def] using this
-      exact le_antisymm (ge_of_tendsto' h1 fun n => measure_mono (iInter_subset _ n)) bot_le
+    have hNv := G.volume_iInter_surv hFm hF sum1.tendsto_atTop_zero
     have hN' := null_xi i hNv ((iInter_subset _ 0))
-    have hE : volume {x | ∃ n, (f c)^[n] x ∈ ({-1, -b} : Set ℝ)} = 0 := by
-      have : {x | ∃ n, (f c)^[n] x ∈ ({-1, -b} : Set ℝ)} = ⋃ n, (f c)^[n] ⁻¹' {-1, -b} := by
-        ext x; simp
-      rw [this]
-      exact measure_iUnion_null fun n =>
-        preimage_iterate_null W hc0 ((Set.toFinite _).measure_zero _) n
+    have hE : volume {x | ∃ n, (f c)^[n] x ∈ ({-1, -b} : Set ℝ)} = 0 :=
+      hits_null W hc0 ((Set.toFinite _).measure_zero _)
     have hae : ∀ᵐ x ∂(volume.restrict (Icc (-m₂) (-m₁))), hit c a b x =
         2 * ∑' k, (Pk k).indicator (fun _ => (1 : ℝ≥0∞)) x := by
       rw [ae_restrict_iff' measurableSet_Icc]
@@ -250,14 +241,7 @@ theorem lifetime_bounds (W : IsOmega w) (T0 : IsT0 t₀) (hcs : cs ∈ Ioo 0 (c1
       have hy01 : eta b (-x) ∈ Ioo (0 : ℝ) 1 := eta_memO hb0 hxb
       have hxy : -xi b (eta b (-x)) = x := by rw [xi_eta hb0 hxb.le, neg_neg]
       have hyN : eta b (-x) ∉ ⋂ n, Surv S (Fm i) n := fun h => k1 ⟨_, h, hxy⟩
-      obtain ⟨n, hn, hn'⟩ : ∃ n, eta b (-x) ∈ Surv S (Fm i) n ∧
-          eta b (-x) ∉ Surv S (Fm i) (n + 1) := by
-        by_contra h
-        push Not at h
-        refine hyN (mem_iInter.mpr fun n => ?_)
-        induction n with
-        | zero => exact hy01
-        | succ n ih => exact h n ih
+      obtain ⟨n, hn, hn'⟩ := exists_exit hy01 hyN
       have h1 := R.hit_eq G hn hn' (by
         intro n; change (f c)^[n] (-xi b (eta b (-x))) ≠ -1; rw [hxy]; exact (k2' n).1) (by
         intro n; change (f c)^[n] (-xi b (eta b (-x))) ≠ -b; rw [hxy]; exact (k2' n).2)

@@ -26,6 +26,16 @@ lemma measurableSet_surv (hF : Measurable F) : ∀ n, MeasurableSet (Surv S F n)
   | 0 => measurableSet_Ioo
   | n + 1 => measurableSet_dom.inter (hF (measurableSet_surv hF n))
 
+/-- The time at which a point leaves the branches. -/
+lemma exists_exit {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) (h : y ∉ ⋂ n, Surv S F n) :
+    ∃ n, y ∈ Surv S F n ∧ y ∉ Surv S F (n + 1) := by
+  by_contra hcon
+  push Not at hcon
+  refine h (mem_iInter.mpr fun n => ?_)
+  induction n with
+  | zero => exact hy
+  | succ n ih => exact hcon n ih
+
 namespace Good
 
 variable (G : Good S r θ ρ)
@@ -111,6 +121,16 @@ lemma volume_surv (hFm : Measurable F) (hF : ∀ i, ∀ y ∈ Ioo (0 : ℝ) 1, F
   rw [G.mass_surv hFm hF n _ (Nice.const 1), setIntegral_const, smul_eq_mul, mul_one, Measure.real,
     ENNReal.ofReal_toReal]
   exact ((measure_mono (G.surv_sub n)).trans_lt (by simp)).ne
+
+/-- If the mass tends to zero, almost every point leaves the branches. -/
+lemma volume_iInter_surv (hFm : Measurable F) (hF : ∀ i, ∀ y ∈ Ioo (0 : ℝ) 1, F (S.σ i y) = y)
+    (h0 : Tendsto (fun n => mass (S.P^[n] fun _ => 1)) atTop (𝓝 0)) :
+    volume (⋂ n, Surv S F n) = 0 := by
+  have h1 : Tendsto (fun n => volume (Surv S F n)) atTop (𝓝 0) := by
+    simp only [G.volume_surv hFm hF]
+    have := (ENNReal.continuous_ofReal.tendsto 0).comp h0
+    simpa [Function.comp_def] using this
+  exact le_antisymm (ge_of_tendsto' h1 fun n => measure_mono (iInter_subset _ n)) bot_le
 
 end Good
 

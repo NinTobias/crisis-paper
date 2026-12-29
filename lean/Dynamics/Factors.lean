@@ -18,8 +18,6 @@ def Mt (t : ℝ) : ℝ := t - log (log t)
 
 lemma Mt_eq (w t : ℝ) : Mt t = Dt w t + (w + 1 / w) := by unfold Mt Dt; ring
 
-lemma one_lt_winv (W : IsOmega w) : 1 < 1 / w := lt_trans (by norm_num) (winv_lo W)
-
 lemma hasDerivAt_p (ht : 1 < t) : HasDerivAt (fun t => 1 / log t) (-((1 / log t) ^ 2 / t)) t := by
   have hl := log_pos ht
   have h := (hasDerivAt_log (by linarith : t ≠ 0)).inv hl.ne'

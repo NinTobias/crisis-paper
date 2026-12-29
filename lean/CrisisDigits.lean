@@ -1,4 +1,4 @@
-import CrisisMore
+import Crisis
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!

@@ -1,4 +1,4 @@
-import CrisisMore
+import Crisis
 import EntropyTools
 import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Topology.UniformSpace.OfCompactT2
@@ -198,12 +198,9 @@ lemma real_of_mem {x : EReal} {u v : ℝ} (hx : x ∈ Icc (u : EReal) v) :
   | top => exact absurd hx.2 (not_le.mpr (EReal.coe_lt_top v))
   | coe y => exact ⟨y, rfl, EReal.coe_le_coe_iff.mp hx.1, EReal.coe_le_coe_iff.mp hx.2⟩
 
-lemma one_lt_inv (W : IsOmega w) : 1 < 1 / w := by
-  rw [lt_div_iff₀ W.pos]; linarith [W.lt_one]
-
 lemma fhat_mono1 (W : IsOmega w) (hc : 0 < c) :
     StrictMonoOn (fhat c) (Icc ⊥ ((-(1 / w) : ℝ) : EReal)) := by
-  have hw := one_lt_inv W
+  have hw := one_lt_winv W
   intro x hx y hy hxy
   induction y with
   | bot => exact absurd hxy (not_lt.mpr bot_le)
@@ -278,7 +275,7 @@ lemma v_pos (S : Setup w c a b) : 0 < kap w * c := mul_pos (kap_pos S.W) S.hc
 
 lemma val_crit (S : Setup w c a b) :
     fhat c ((-(1 / w) : ℝ) : EReal) = ((kap w * c : ℝ) : EReal) := by
-  have := one_lt_inv S.W
+  have := one_lt_winv S.W
   rw [fhat_coe (by linarith), f_crit S.W]
 
 lemma val_neg_one (_ : Setup w c a b) : fhat c ((-1 : ℝ) : EReal) = ((0 : ℝ) : EReal) := by
@@ -321,7 +318,7 @@ lemma maps1 (S : Setup w c a b) : MapsTo (fhat c) (lap w b 0)
 
 lemma maps2 (S : Setup w c a b) : MapsTo (fhat c) (lap w b 1)
     (Icc ((0 : ℝ) : EReal) ((kap w * c : ℝ) : EReal)) := by
-  have hw := one_lt_inv S.W
+  have hw := one_lt_winv S.W
   intro x hx
   have m := (fhat_anti2 S.W S.hc).antitoneOn
   have h1 : ((-(1 / w) : ℝ) : EReal) ≤ ((-1 : ℝ) : EReal) := EReal.coe_le_coe_iff.mpr (by linarith)
@@ -333,7 +330,7 @@ lemma maps2 (S : Setup w c a b) : MapsTo (fhat c) (lap w b 1)
 
 lemma maps3 (S : Setup w c a b) : MapsTo (fhat c) (lap w b 2)
     (Icc ((-a : ℝ) : EReal) ((0 : ℝ) : EReal)) := by
-  have hw := one_lt_inv S.W
+  have hw := one_lt_winv S.W
   have hb := S.b_pos
   intro x hx
   have m := (fhat_anti2 S.W S.hc).antitoneOn
@@ -347,7 +344,7 @@ lemma maps3 (S : Setup w c a b) : MapsTo (fhat c) (lap w b 2)
 
 lemma neg_a_mem (S : Setup w c a b) :
     Icc ((-a : ℝ) : EReal) ((0 : ℝ) : EReal) ⊆ Icc ((-(1 / w) : ℝ) : EReal) ((0 : ℝ) : EReal) := by
-  have hw := one_lt_inv S.W
+  have hw := one_lt_winv S.W
   refine Icc_subset_Icc_left ?_
   exact EReal.coe_le_coe_iff.mpr (by linarith [S.H.a_lt_b, S.H.b_lt_one])
 
@@ -377,7 +374,7 @@ lemma onto1 (S : Setup w c a b) :
 
 lemma onto2 (S : Setup w c a b) :
     Icc ((0 : ℝ) : EReal) ((kap w * c : ℝ) : EReal) ⊆ fhat c '' (lap w b 1) := by
-  have hw := one_lt_inv S.W
+  have hw := one_lt_winv S.W
   have h1 : ((-(1 / w) : ℝ) : EReal) ≤ ((-1 : ℝ) : EReal) := EReal.coe_le_coe_iff.mpr (by linarith)
   have := intermediate_value_Icc' h1 (continuous_fhat S.hc).continuousOn
   rwa [S.val_neg_one, S.val_crit] at this
@@ -416,7 +413,7 @@ lemma T_onto (S : Setup w c a b) (hβ : beta w c ≤ b) (i : Fin 3) : XX b ⊆ T
     exact ⟨x, hx, rfl⟩
 
 lemma lap_subset (S : Setup w c a b) (i : Fin 3) : lap w b i ⊆ XX b := by
-  have hw := one_lt_inv S.W
+  have hw := one_lt_winv S.W
   have hb := S.H.b_lt_one
   intro x hx
   refine ⟨bot_le, ?_⟩
@@ -436,7 +433,7 @@ lemma cover_laps (_ : Setup w c a b) : XX b ⊆ ⋃ i, lap w b i := by
 /-- Two different laps meet only in `x*` or `-1`. -/
 lemma lap_inter (S : Setup w c a b) {i j : Fin 3} (hij : i ≠ j) {x : EReal} (hi : x ∈ lap w b i)
     (hj : x ∈ lap w b j) : x = ((-(1 / w) : ℝ) : EReal) ∨ x = ((-1 : ℝ) : EReal) := by
-  have hw := one_lt_inv S.W
+  have hw := one_lt_winv S.W
   have h1 : ((-(1 / w) : ℝ) : EReal) < ((-1 : ℝ) : EReal) := EReal.coe_lt_coe_iff.mpr (by linarith)
   fin_cases i <;> fin_cases j <;> simp only [ne_eq, not_true_eq_false] at hij
   · exact Or.inl (le_antisymm hi.2 hj.1)
@@ -522,7 +519,7 @@ lemma stuck (S : Setup w c a b) (hβ : beta w c ≤ b) {x : EReal} {i n : ℕ} (
 
 theorem entropy_lower (S : Setup w c a b) (hβ : beta w c ≤ b) :
     ((Real.log 3 / 2 : ℝ) : EReal) ≤ coverEntropy (fhat c) (XX b) := by
-  have hw := one_lt_inv S.W
+  have hw := one_lt_winv S.W
   have key : ∀ k : ℕ, ((Real.log ((3 : ℝ) ^ k) / (2 * (k + 1) : ℕ) : ℝ) : EReal)
       ≤ coverEntropy (fhat c) (XX b) := by
     intro k
@@ -578,7 +575,7 @@ lemma T_maps (S : Setup w c a b) (hβ : b ≤ beta w c) : MapsTo (TT c) (XX b) (
   · exact S.maps4 (S.maps3 hi)
 
 lemma inj_T (S : Setup w c a b) : InjPieces (TT c) (XX b) 3 := by
-  have hw := one_lt_inv S.W
+  have hw := one_lt_winv S.W
   have hb := S.b_pos
   have s1 : lap w b 1 ⊆ Icc ((-(1 / w) : ℝ) : EReal) ((0 : ℝ) : EReal) :=
     Icc_subset_Icc_right (EReal.coe_le_coe_iff.mpr (by norm_num))
@@ -721,7 +718,7 @@ theorem entropy_two (W : IsOmega w) (ht : IsT0 t₀) (hc : 0 < c) (hc1 : c < c1 
     ((Real.log 2 / 2 : ℝ) : EReal) ≤ coverEntropy (fhat c) (Icc ⊥ ((-1 : ℝ) : EReal)) := by
   obtain ⟨a, b, H⟩ := exists_cycle ht hc hc1
   have S : Setup w c a b := ⟨W, hc, H⟩
-  have hw := one_lt_inv W
+  have hw := one_lt_winv W
   have hβ : beta w c < 1 := beta_lt_one W hc (hc1.trans (c1_lt ht))
   have hcont := S.continuous_TT
   have hle : ((-(1 / w) : ℝ) : EReal) ≤ ((-1 : ℝ) : EReal) := EReal.coe_le_coe_iff.mpr (by linarith)
