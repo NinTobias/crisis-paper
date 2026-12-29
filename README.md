@@ -1,5 +1,7 @@
 # A boundary crisis of c·eˣ·ln|x|
 
+[![Lean](https://github.com/NinTobias/crisis-paper/actions/workflows/lean.yml/badge.svg)](https://github.com/NinTobias/crisis-paper/actions/workflows/lean.yml)
+
 The map `f(x) = c * exp(x) * ln|x|` switches abruptly between chaos and a stable fixed point near `c = 0.2073`. This repository contains a short note that explains why, with proofs, and the code to check it.
 
 **Status:** draft, not peer reviewed. The proofs were produced with the AI system Claude (Anthropic). The results on the fixed point, the 2-cycle and the crisis are checked by Lean 4; the entropy result is not. No human expert has reviewed the note yet. Corrections are welcome: please open an issue.
@@ -12,6 +14,10 @@ The map `f(x) = c * exp(x) * ln|x|` switches abruptly between chaos and a stable
 - At `c*` the map, extended to a compact interval, has topological entropy `½·ln 3` on an explicit invariant set.
 
 We are not aware of earlier work on this family. If you know of any, please open an issue.
+
+## Background
+
+I came across this function a few years ago while playing with iterated maps, and it stuck with me. The parameter `c`, the proofs, the Lean code and the text were produced by Claude (Anthropic) in a conversation that started from my script.
 
 ## Files
 
