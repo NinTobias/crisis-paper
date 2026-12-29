@@ -1,5 +1,6 @@
 import CrisisEntropy
 import CrisisDigits
+import Dynamics
 
 /-!
 Lists the axioms behind every main theorem. Only the standard axioms `propext`,
@@ -42,3 +43,20 @@ open Crisis
 #print axioms c1_digits
 #print axioms crit_digits
 #print axioms other_cycle
+-- Proposition 9
+#print axioms expansion
+-- Lemmas 10 and 11
+#print axioms Transfer.Good.lasota_yorke
+#print axioms uniform
+#print axioms Transfer.Good.near_cyl
+#print axioms Transfer.Good.escape
+-- Theorem 12
+#print axioms attractor
+-- Theorem 13
+#print axioms existsUnique_q
+#print axioms below_crisis
+-- Theorem 14
+#print axioms lifetime_bounds
+-- Proposition 15
+#print axioms entropy_two
+#print axioms entropy_between

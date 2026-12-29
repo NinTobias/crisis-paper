@@ -16,6 +16,7 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -39,10 +40,12 @@ one parameter $\cstar=0.207331423184843\ldots$ at which the critical orbit lands
 $\cstar\le c<c_1$ an explicit set is forward invariant and disjoint from the basin of the fixed
 point; for $c<\cstar$ the critical orbit converges to the fixed point. At $\cstar$ the
 map, extended continuously to a compactification of this set, has topological entropy
-$\tfrac12\ln 3$. Numerically, chaotic transients below
-$\cstar$ have mean lifetime close to $(\cstar-c)^{-1/2}$, which matches the square-root width of
-the gap that opens at the critical point.
-All theorems of this note, including the digits of $\cstar$, are formalised in Lean~4.
+$\tfrac12\ln 3$. In a suitable coordinate the second iterate is uniformly expanding for all
+$0<c\le\cstar$. We deduce that at $\cstar$ there is a chaotic attractor carrying an absolutely
+continuous invariant measure with positive Lyapunov exponent, that for $c<\cstar$ almost every orbit
+converges to the fixed point or to $+\infty$, and that the mean lifetime of the chaotic transients
+is of exact order $(\cstar-c)^{-1/2}$. All theorems and the digits of $\cstar$ are formalised in
+Lean~4.
 \end{abstract}
 
 \maketitle
@@ -61,10 +64,12 @@ collision between the critical orbit and a repelling $2$-cycle, and we locate it
 Collisions of this kind are called \emph{crises} and were described by Grebogi, Ott and
 Yorke~\cite{GOY83}, who also studied the lifetime of the transients that such a collision leaves
 behind~\cite{GOY86}. In their terminology a \emph{boundary crisis} is the collision of a chaotic
-attractor with an unstable periodic orbit on the boundary of its basin. We use the term because
-the numerical picture is of this kind. What we prove is the collision of the critical orbit with
-the $2$-cycle that bounds the immediate basin of the fixed point, and positive topological entropy. We do
-not prove that a chaotic attractor exists for $c\ge\cstar$.
+attractor with an unstable periodic orbit on the boundary of its basin. \Cref{thm:attractor} shows
+that this is what happens at $\cstar$: there $\overline K$ is a chaotic attractor, and it contains
+the $2$-cycle that bounds the immediate basin of the fixed point. For $c<\cstar$ the attractor is
+gone (\cref{thm:ae}) and leaves chaotic transients. For one-dimensional maps with a quadratic
+maximum, a heuristic argument in~\cite[Section~2]{GOY83} gives a mean lifetime proportional to
+$|c-\cstar|^{-1/2}$. \Cref{thm:lifetime} proves this order of growth for the present family.
 
 Chaos in the logarithmic map $\ln(a|x|)$ was studied by Kawabe and
 Kondo~\cite{KK91}, singular maps $b-|x|^{z}$ by Cosenza and Alvarez-Llamoza~\cite{CA08}, and the
@@ -76,7 +81,8 @@ measure. We are not aware of earlier work on~\eqref{eq:family}.
 The family is related to the logarithmic map by a change of scale. With $y=x/c$, the map
 $c\ln|x|$ becomes $\ln(c|y|)$, which is the map of~\cite{KK91}, and~\eqref{eq:family} becomes
 $e^{cy}\ln(c|y|)$. The factor $e^{x}$ creates the critical point on which everything below depends:
-the map $c\ln|x|$ has none.
+the map $c\ln|x|$ has none. As for the logarithmic map~\cite{KK91}, the Schwarzian derivative is
+positive near the singularity, so results for maps with negative Schwarzian derivative do not apply.
 
 Throughout, orbits that hit $0$ exactly are left out; only countably many starting points are
 affected.
@@ -337,36 +343,302 @@ either lives on the cycle $\{-\infty,0\}$, where the entropy is $0$, or gives ma
 points whose orbits hit $0$ or $-\infty$, and is then an invariant measure of $f$ itself.
 \end{remark}
 
+\section{An expanding coordinate and its consequences}\label{sec:expansion}
+
+Throughout this section $0<c\le\cstar$, and $a$, $b$ belong to the $2$-cycle of \cref{thm:cycle}. As
+before, $X=[-\infty,-b]$, $T=\hat f^{\,2}$, and $X_1,X_2,X_3$ are the pieces of $X$ from the proof of
+\cref{thm:entropy}. Points of $X$ are described by the coordinate
+\[
+  y=\eta(x)=\sqrt{1-b/|x|}\in J=[0,1],\qquad \eta(-b)=0,\quad \eta(-\infty)=1 .
+\]
+Let $H=\{y\in J: T(\eta^{-1}(y))>-b\}$ and $S=\eta\circ T\circ\eta^{-1}$ on $J\setminus H$. For
+$c=\cstar$ the set $H$ is empty. For $c<\cstar$ we have $\beta<b$, and $H$ is an open interval around
+$y_*=\eta(\xcrit)$, the \emph{hole}: its points are mapped into $(-b,-\beta]\subset(-b,-a)$, and by
+\cref{cor:basin} their orbits converge to $-s$. Put $y_1=\eta(-1)$. Then
+$J\setminus H$ consists of three closed intervals: $I_3=[0,y_1]$, an interval $I_2$ that starts at
+$y_1$, and an interval $I_1$ that ends at $1$. They have disjoint interiors, and
+$S$ maps each of them homeomorphically onto $J$. Moreover $S(0)=0$, $S(1)=S(y_1)=1$, and $S=0$ at the
+end points of $H$, or at $y_*$ if $c=\cstar$.
+
+\begin{proposition}\label{prop:expansion}
+For $0<c\le\cstar$ we have $|S'|>1.019$ on $J\setminus H$, where the value $\infty$ is allowed at $y_1$
+and at the end points of $H$. For $c=\cstar$ the one-sided derivatives at $y_*$ satisfy $|S'|>2$.
+\end{proposition}
+
+\begin{proof}
+Let $t=|x|$, $u=f(x)$, $\Lambda=\ln(1/|u|)$ and $\tau=|T(x)|=c\,e^{u}\Lambda$. From
+$u=c\,e^{-t}\ln t$ we get
+\[
+  \Bigl|\frac{d\tau}{dt}\Bigr|=\tau\Bigl(\frac1\Lambda-u\Bigr)\Bigl|1-\frac{1}{t\ln t}\Bigr|,
+  \qquad
+  \frac{dy}{dt}=\frac{b}{2\,t^{3/2}(t-b)^{1/2}},
+\]
+and therefore
+\begin{equation}\label{eq:Sprime}
+  |S'|^{2}=\Bigl(\frac1\Lambda-u\Bigr)^{2}\Bigl(t-\frac1{\ln t}\Bigr)^{2}
+  \frac{t\,(t-b)}{\tau\,(\tau-b)} .
+\end{equation}
+
+\emph{The case $t>1$.} Write $t_*=|\xcrit|$, $v=\kappa c$, $\Lambda_*=\ln(1/v)$ and
+$D(t)=t-\ln\ln t-(t_*+\ln t_*)$. Since $\ln\ln t_*=-\ln t_*$, we have $\Lambda=\Lambda_*+D(t)$, and
+$D\ge0$ because $0<u\le v$. The function $u\ln(1/u)$ increases on $(0,1/e)$, so
+$\frac1\Lambda-u\ge(1-v\Lambda_*)/\Lambda$. From $b\ge\beta=c\,e^{v}\Lambda_*$ we get
+$\tau-b\le c\,e^{v}D$, and $\tau\le c\,e^{v}\Lambda$. With $t-b>t-1$ this gives
+\[
+  |S'|^{2}\ge\frac{(1-v\Lambda_*)^{2}}{e^{2v}}\cdot
+  \frac{(t-1/\ln t)^{2}\,t\,(t-1)}{c^{2}(\Lambda_*+D)^{3}D} .
+\]
+As $c$ increases, $v\Lambda_*$ increases, and so does
+$c^{2}(\Lambda_*+D)^{3}$, whose derivative with respect to $\ln c$ has the sign of
+$2(\Lambda_*+D)-3$. So the bound is smallest at $c=\cstar$, where it depends on $t$ alone. Interval
+arithmetic shows that it is larger than $1.0406$ for all $t>1$. At $t=t_*$, where numerator and
+denominator both vanish to second order, and at the ends $t\to1$ and $t\to\infty$ the certificate uses
+Taylor's formula and elementary estimates.
+
+\emph{The case $b<t<1$.} Now $u=-U$ with $U=\varphi(t)\in(0,a)$ and $\tau=\varphi(U)$. Put
+$P=\frac{d\ln\tau}{d\ln t}=A(U)A(t)$ and $K=\frac{d\ln P}{d\ln t}$. We have
+\[
+  K=\frac{E(t)}{A(t)}-A(t)\frac{E(U)}{A(U)} .
+\]
+With $Z=1/L(t)$ we have $E(t)/A(t)^{2}>(Z/(1+Z))^{2}$ and, since $a\le a(\cstar)<1/e$,
+$E(U)/A(U)\le U\ln\frac1U+1/\ln\frac1U\le a\ln\frac1a+1/\ln\frac1a$. Both bounds are worst at
+$c=\cstar$, and there the first exceeds the second. Hence $K>0$, so $P$ increases, and
+$P\ge P(b)=A(a)A(b)>1$ by \cref{lem:multiplier}. In particular $\tau\ge t$.
+
+Let $\Phi(t)=t^{3}(t-b)$. Then $|S'|^{2}=\tau'(t)^{2}\,\Phi(t)/\Phi(\tau(t))$. Numerator and
+denominator vanish at $t=b$, so by Cauchy's mean value theorem there is $\xi\in(b,t)$ with
+\[
+  |S'|^{2}=\frac{2\tau''\Phi+\tau'\Phi'}{\Phi'(\tau)}\Big|_{\xi}
+  \ge\frac{\tau'\Phi'}{\Phi'(\tau)}\Big|_{\xi}
+  =\frac{P\,\xi\,(4\xi-3b)}{\tau\,(4\tau-3b)}\ge\frac{P\,\xi^{2}}{\tau\,(4\tau-3\xi)} .
+\]
+Here we used $\tau''=\tau P(P-1+K)/t^{2}>0$, and in the last step that the quotient decreases in $b$
+and that $b\le\xi$. Now let $Z=1/L(\xi)$, so $\xi=e^{-1/Z}$ and $Z\ge Z_b:=1/L(b)$. The
+equations~\eqref{eq:cab} give $\ln\frac1a=b\,e^{a}/c$ and
+\[
+  \ln Z_b-\ln\frac1c=\frac{b\,e^{a}}{c}-b-2\ln\frac1c\ge b(\cstar)\Bigl(\frac1c-1\Bigr)-2\ln\frac1c>0 .
+\]
+Hence $\Lambda=\xi+\ln\frac1c+\ln Z\le1+2\ln Z$, and
+$P\ge A(\xi)/\Lambda\ge(\xi+Z)/(1+2\ln Z)$. Also
+$\tau\le c\,(1+\ln\frac1c+\ln Z)$, which increases in $c$. Inserting these bounds with $c=\cstar$
+leaves a function of $Z\ge Z_b(\cstar)$ alone, and interval arithmetic shows that it is larger than
+$1.06$.
+
+\emph{The critical point.} At $c=\cstar$ we have $\tau=b$ at $t=t_*$, and~\eqref{eq:Sprime} gives the
+limit
+\[
+  |S'(y_*)|^{2}=2\Bigl(\frac1{\Lambda_*}-v\Bigr)(1+t_*)\,\frac{(t_*-b)\,t_*^{2}}{b^{2}}=5.572\ldots
+  \qedhere
+\]
+\end{proof}
+
+Let $g=1/|S'|$ on $J\setminus H$, with $g=0$ where $|S'|=\infty$, and let $S_i=S|_{I_i}$. For integrable
+$\varphi$ on $J$ put
+\[
+  \mathcal P\varphi(y)=\sum_{i=1}^{3}(g\varphi)\bigl(S_i^{-1}(y)\bigr) .
+\]
+This is the density of the image under $S$ of the part of $\varphi\,dy$ outside the hole. So
+$\int_J\mathcal P\varphi=\int_{J\setminus H}\varphi$. We write $\|\varphi\|$ for the $L^{1}$ norm and
+$\operatorname{Var}$ for the variation on $J$. The next estimate is of the type introduced by Lasota
+and Yorke~\cite{LY73}.
+
+\begin{lemma}\label{lem:LY}
+For every $c\in(0,\cstar]$ there are $\theta<1$ and $C$ with
+$\operatorname{Var}(\mathcal P\varphi)\le\theta\operatorname{Var}\varphi+C\|\varphi\|$ for all
+$\varphi$ of bounded variation. There is $c_0<\cstar$ such that the same $\theta$ and $C$ serve for all
+$c\in[c_0,\cstar]$.
+\end{lemma}
+
+\begin{proof}
+On each $I_i$ the function $g$ is continuous and of bounded variation. In the interior of the
+branches it is analytic. By~\eqref{eq:Sprime} it has, as a function of $t$, an integrable derivative at the
+ends: near $t=1$ the derivative is $O(\ln^{2}|t-1|)$, as $t\to\infty$ it is $O(t^{-2}\ln t)$, and near an
+end point $e$ of the hole $g$ is $|t-e|^{1/2}$ times an analytic function. At $t=b$, and at $t=t_*$ if
+$c=\cstar$, $g$ extends analytically from each side.
+
+Let $\mathcal Q$ be a partition of the $I_i$ into closed intervals $Q$. Since each $S_i$ maps $I_i$
+monotonically onto all of $J$, no boundary terms occur, and
+\[
+  \operatorname{Var}(\mathcal P\varphi)\le\sum_{Q}\operatorname{Var}_Q(g\varphi)
+  \le\sum_{Q}\Bigl(\sup_Q g\,\operatorname{Var}_Q\varphi
+  +\operatorname{Var}_Q g\,\bigl(\operatorname{Var}_Q\varphi+\tfrac1{|Q|}\textstyle\int_Q|\varphi|\bigr)\Bigr).
+\]
+So $\theta=\max_Q(\sup_Q g+\operatorname{Var}_Q g)$ and $C=\max_Q\operatorname{Var}_Q g/|Q|$ are
+admissible. By \cref{prop:expansion} $\sup g\le1/1.019$. The variation of a continuous function of
+bounded variation over a short interval is small, so a fine partition gives $\theta<1$.
+
+For the uniform statement let $c\uparrow\cstar$. Away from $y_*$ the functions $g$ converge together
+with their variation, by the bounds just given, which are uniform in $c$. Near $y_*$ put $r=t-t_*$ and
+$\delta=b-\beta$. Then $\tau-b=r^{2}\psi-\delta$ and $g=\omega\,(\psi-\delta/r^{2})^{1/2}$, where $\psi$ and
+$\omega$ are positive and analytic in $(t,c)$. On an interval between the hole and $|r|=\rho$ this function
+rises from $0$, and it can decrease only where $|r|^{3}\ge\mathrm{const}\cdot\delta$, where the root is
+bounded below. Hence its supremum and its variation are both at most
+$1/|S_{\cstar}'(y_*)|+O(\rho)+o(1)$ as $c\uparrow\cstar$. By \cref{prop:expansion},
+$2/|S_{\cstar}'(y_*)|<1$. So for a small fixed $\rho$ and a fixed fine partition elsewhere, $\theta$ and
+$C$ can be chosen independently of $c$ close to $\cstar$.
+\end{proof}
+
+\begin{lemma}\label{lem:cover}
+Let $I\subset J$ be an interval of positive length. If $c=\cstar$, then $S^{n}(I)=J$ for some $n$. If
+$c<\cstar$, then $S^{n}(I)$ meets $H$ for some $n$, where $I,\dots,S^{n-1}(I)$ do not meet $H$.
+\end{lemma}
+
+\begin{proof}
+As long as the images do not meet $H$ and contain neither $y_1$ nor, if $c=\cstar$, $y_*$ in their
+interior, they are intervals whose length grows by the factor $1.019$ at each step. So one of these
+events occurs. If $S^{k}(I)$ contains $y_1$ in its interior, then $S^{k+1}(I)$ contains an interval
+$[1-\varepsilon,1]$. Since $S(1)=1$, its images contain $[1-1.019^{j}\varepsilon,1]$ until they contain
+$I_1$, and the next image is $J$. If $c=\cstar$ and $S^{k}(I)$ contains $y_*$ in its interior, then
+$S^{k+1}(I)$ contains some $[0,\varepsilon]$, and the same argument with $S(0)=0$ and $I_3$ applies.
+\end{proof}
+
+\begin{theorem}[The attractor at $\cstar$]\label{thm:attractor}
+Let $c=\cstar$.
+\begin{enumerate}
+  \item $f$ has exactly one absolutely continuous invariant probability measure $\nu$ on $K$. It is
+        ergodic, and its density is positive almost everywhere on $K$.
+  \item For every $\nu$-integrable $\psi$ and Lebesgue-almost every $x\in K$ the averages
+        $\frac1n\sum_{k<n}\psi(f^{k}(x))$ converge to $\int\psi\,d\nu$. For Lebesgue-almost every
+        $x\in K$ the orbit of $x$ is dense in $K$ and $\lim_n\frac1n\ln|(f^{n})'(x)|=\lambda$, where
+        $0<\lambda<\infty$ does not depend on $x$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Averages.} For integrable $\varphi$ let $\mathcal A_n\varphi=\frac1n\sum_{k<n}\mathcal P^{k}\varphi$.
+If $\varphi$ has bounded variation, \cref{lem:LY} gives
+$\operatorname{Var}(\mathcal P^{k}\varphi)\le\theta^{k}\operatorname{Var}\varphi+\frac{C}{1-\theta}\|\varphi\|$,
+and by Helly's theorem $(\mathcal A_n\varphi)$ is relatively compact in $L^{1}$. As $\mathcal P$ does not
+increase the $L^{1}$ norm, this holds for all $\varphi\in L^{1}$. Every limit $h$ satisfies
+$\mathcal Ph=h$ and has a version with $\operatorname{Var}h\le\frac{C}{1-\theta}\|\varphi\|$, first for
+$\varphi$ of bounded variation and then, by approximation, for all $\varphi\in L^{1}$.
+
+\emph{Ergodicity.} Let $E\subset J$ be measurable with $S^{-1}(E)=E$ up to null sets and $|E|>0$. All
+$\mathcal P^{k}1_E$ vanish almost everywhere outside $E$ and have integral $|E|$. So a limit $h$ of
+$\mathcal A_n1_E$ vanishes outside $E$, is not zero, and has bounded variation. Hence $h$ is bounded
+below by a positive constant on some interval $I$, and $I\subset E$ up to a null set. By
+\cref{lem:cover} $S^{n}(I)=J$ for some $n$. Since $S$ maps null sets to null sets, $E$ has full measure.
+
+\emph{The measure.} Let $h$ be a limit of $\mathcal A_n1$. Then $h\,dy$ is an invariant probability
+measure. The set $\{h>0\}$ contains an interval up to a null set, and $S$ maps it into itself up to a
+null set, because $h(S(y))\ge g(y)h(y)$. By \cref{lem:cover} it has full measure. By ergodicity $h\,dy$ is
+the only absolutely continuous invariant probability measure of $S$. Let $\mu$ be the corresponding
+measure of $T$ on $X$. Then $\nu=\frac12(\mu+f_*\mu)$ is $f$-invariant, because $T_*\mu=\mu$. Since $f$
+exchanges $X$ and $Y$ and is piecewise a diffeomorphism, $\nu$ has the properties in~(1).
+
+\emph{Integrability.} The density $h$ is bounded. For large $R$ let $m(R)=\mu(\{|x|>R\})$. If
+$|T(x)|>R$, then either $|x|>2R$ or $|x+1|\le C'e^{-R/(2c)}$, because $\tau=c\,e^{u}\Lambda$ is at most
+$|x|/2$ for large $|x|$ and is of order $c\ln(1/|x+1|)$ near $-1$. So $m(R)\le m(2R)+C''e^{-R/(2c)}$, and
+$m(R)$ decays exponentially. Hence also
+$f_*\mu(\{|x|<r\})$ is at most of the order of a positive power of $r$. As $|\ln|f'(x)||$ grows only
+linearly at $-\infty$ and has at most logarithmic singularities elsewhere, it is $\nu$-integrable. The functions $\ln|S'|$ and $\ln\eta'$ are
+$\mu$-integrable in the same way.
+
+\emph{Conclusion.} By Birkhoff's theorem the averages of a $\nu$-integrable function converge to its
+integral for $\nu$-almost every $x$, and $\nu$-almost every orbit has the Lyapunov exponent
+$\lambda=\int\ln|f'|\,d\nu=\frac12\int\ln|T'|\,d\mu$. By~(1), $\nu$-almost every
+means Lebesgue-almost every point of $K$, and the orbits are dense. Since
+$\ln|T'|=\ln|S'|\circ\eta+\ln\eta'-\ln\eta'\circ T$ and $\mu$ is invariant,
+\[
+  \lambda=\tfrac12\int\ln|S'|\circ\eta\,d\mu\ge\tfrac12\ln1.019>0 .\qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Below the crisis]\label{thm:ae}
+Let $0<c<\cstar$, and let $q$ be the only fixed point of $f$ in $(1,\infty)$. For Lebesgue-almost every
+$x<q$ the orbit of $x$ converges to $-s$. For $x>q$ it tends to $+\infty$.
+\end{theorem}
+
+\begin{proof}
+For $x>1$ the equation $f(x)=x$ reads $\ln c+x+\ln\ln x-\ln x=0$. The left-hand side increases from
+$-\infty$ to $\infty$. So $q$ is unique, $f(x)>x$ for $x>q$, and $f(x)<x$ for $1<x<q$. This proves the last
+claim, and it shows that orbits starting in $(1,q)$ reach $(0,1]$. A point of $(0,1)$ is mapped to a
+negative number, and a point of $[-a,0)$ is mapped into $X$. Points of $(-b,-a)$ converge to $-s$ by
+\cref{cor:basin}. Since $f$ is analytic and not constant on both sides of $0$, preimages of null sets are
+null sets. So it remains to show that the set $W\subset J$ of points whose $S$-orbits never enter $H$ is a
+null set.
+
+Suppose $|W|>0$. We have $S(W)\subset W$ and $W\cap H=\emptyset$. So all $\mathcal P^{k}1_W$ vanish almost
+everywhere outside $W$ and have integral $|W|$. As in the proof of \cref{thm:attractor}, a limit of
+$\mathcal A_n1_W$ is bounded below by a positive constant on some interval $I$, and $I\subset W$ up to a
+null set. By \cref{lem:cover} some $S^{n}(I)$ meets the open set $H$. Then a nonempty open subset of $I$ is
+disjoint from $W$, a contradiction.
+\end{proof}
+
+Expanding maps that lose mass through a small set were studied by Pianigiani and Yorke~\cite{PY79}.
+Here a direct argument gives the order of the lifetime.
+
+\begin{theorem}[Lifetime of the transients]\label{thm:lifetime}
+Let $M\subset(-\infty,-b(\cstar))$ be a compact interval of positive length, and let $x$ be uniformly
+distributed in $M$. For $c<\cstar$ let $N$ be the first $n\ge0$ with $f^{n}(x)\in(-b,-a)$. There are
+constants $C_1,C_2>0$ and $c_0<\cstar$ with
+\[
+  C_1(\cstar-c)^{-1/2}\le\mathbb E\,N\le C_2(\cstar-c)^{-1/2}\qquad(c_0\le c<\cstar).
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{The hole.} The multiplier in \cref{thm:cycle} is not $1$, so $b$ is a differentiable function of
+$c$, and $b'\le0<\beta'$. Hence $b-\beta$ has the exact order $\cstar-c$. The function $T$ has a nondegenerate
+maximum with value $-\beta$ at $\xcrit$, because $f''(\xcrit)\ne0$ and $f'(v)>0$. So $|H|$ has the exact
+order $(\cstar-c)^{1/2}$. It suffices to compare $\mathbb E\,N$ with $1/|H|$.
+
+\emph{The mass.} For $c$ close to $\cstar$ we have $M\subset X$. Let $\varphi_0$ be the density of $\eta(x)$.
+Its variation is bounded uniformly in $c$. As $f(X)\subset Y$, the first entrance into $(-b,-a)$ occurs
+at an even time $N=2k$, and $k>n$ with probability $m_n=\int_J\varphi_n$, where
+$\varphi_n=\mathcal P^{n}\varphi_0$. So $\mathbb E\,N=2\sum_{n\ge0}m_n$. With $\theta$ and $C$ from
+\cref{lem:LY} choose $B>\frac{C}{1-\theta}$ so large that $\operatorname{Var}\varphi_0\le B$. If
+$\operatorname{Var}\varphi_n\le Bm_n$, then $\sup\varphi_n\le(B+1)m_n$, so
+$m_{n+1}\ge(1-(B+1)|H|)\,m_n$ and
+\[
+  \operatorname{Var}\varphi_{n+1}\le(\theta B+C)\,m_n\le\frac{\theta B+C}{1-(B+1)|H|}\,m_{n+1}\le B\,m_{n+1},
+\]
+if $|H|$ is small enough. So $\operatorname{Var}\varphi_n\le Bm_n$ for all $n$, and
+$\mathbb E\,N\ge2/((B+1)|H|)$.
+
+\emph{Upper bound.} Divide $J$ into $\ell>2B$ intervals of equal length. On at least one of them
+$\varphi_n\ge\frac12m_n$, since otherwise $m_n<\frac12m_n+\frac1\ell\operatorname{Var}\varphi_n\le m_n$. For
+each of these finitely many intervals $I$, \cref{lem:cover} at $c=\cstar$, applied to a smaller interval inside $I$, gives an interior point $z$ of $I$
+and $n_I$ with $S_{\cstar}^{n_I}(z)=y_*$. The orbit of $z$ meets none of $0$, $1$, $y_1$ before time $n_I$, and
+not $y_*$ either, because these points are mapped to the fixed points $0$ and $1$. So $S_{\cstar}^{n_I}$ is a
+diffeomorphism near $z$, and near $z$ the maps $S_c^{n_I}$ converge to it with their derivatives as
+$c\to\cstar$. So for $c$ close to $\cstar$ the points of $I$ that $S_c^{n_I}$ maps into $H$ form a set of
+measure at least $\kappa_0|H|$ with $\kappa_0>0$ independent of $c$. With $n_0=1+\max_In_I$ we get
+$m_{n+n_0}\le(1-\frac12\kappa_0|H|)\,m_n$ for all $n$, and therefore
+$\mathbb E\,N\le4n_0/(\kappa_0|H|)$.
+\end{proof}
+
+Finally we look at the other side of the crisis.
+
+\begin{proposition}\label{cor:above}
+For $0<c<c_1$ the map $\hat f$ has topological entropy at least $\frac12\ln2$. For $\cstar\le c<c_1$ the
+entropy of $\hat f$ on $\overline K$ lies between $\frac12\ln2$ and $\frac12\ln3$.
+\end{proposition}
+
+\begin{proof}
+Let $c<c_1$. Then $\beta<1$ by the proof of \cref{thm:crisis}. Put $Z=[-\infty,-1]$. On each of the
+intervals $X_1=[-\infty,\xcrit]$ and $X_2=[\xcrit,-1]$ the map $T$ takes all values between $-\infty$ and
+$-\beta$, and $-\beta>-1$. So $T(X_1)$ and $T(X_2)$ contain $Z=X_1\cup X_2$. The sets
+$X_i\cap T^{-1}(Z)$ are closed and are mapped onto $Z$, and they are disjoint because the only common
+point $\xcrit$ of $X_1$ and $X_2$ has the image $-\beta\notin Z$. Hence $T$ has entropy at least $\ln2$
+and $\hat f$ at least $\frac12\ln2$, already on orbits that start in $Z$. If $c\ge\cstar$, then
+$Z\subset\overline K$ and $T$ maps $X$ into itself. It has three monotone pieces there, so $T^{n}|_X$ has
+at most $3^{n}$. By~\cite{MS80} its entropy is at most $\ln3$.
+\end{proof}
+
 \section{Numerical observations}\label{sec:numerics}
 
-The statements in this section are not proved.
-
 \begin{itemize}
-  \item \emph{Almost all orbits.} For six values of $c$ between $0.05$ and $0.2072$, all of
-        $150\,000$ random starting points in $K$ eventually entered the basin of $-s$. This
-        suggests that for $c<\cstar$ the set of exceptional points in \cref{thm:entropy}(2) has
-        measure zero.
-  \item \emph{Lifetime of transients.} For $c<\cstar$ the mean number of steps before an orbit
-        enters $(-b,-a)$ grows approximately like $(\cstar-c)^{-1/2}$ (\cref{fig:crisis}c). A
-        least-squares fit over $\cstar-c\le10^{-5}$ gives the exponent $-0.505$; farther from
-        $\cstar$ the decay is steeper. \cref{rem:gap} gives a heuristic explanation of the exponent.
-  \item \emph{Lyapunov exponent.} At $\cstar$ the estimated Lyapunov exponent of $f$ on $K$ is
-        $0.338$ per step.
+  \item \emph{Lifetime of transients.} A least-squares fit to the simulated mean lifetimes with
+        $\cstar-c\le10^{-5}$ gives the exponent $-0.505$ (\cref{fig:crisis}c), in agreement with
+        \cref{thm:lifetime}.
+  \item \emph{Lyapunov exponent.} Simulations at $\cstar$ give $\lambda\approx0.338$ for the constant
+        in \cref{thm:attractor}.
   \item \emph{Above the crisis.} For $\cstar<c<c_1$ chaotic behaviour alternates with windows of
-        stable cycles. We prove neither that $f$ has a chaotic attractor at $\cstar$ nor that chaos
-        occurs for a set of parameters of positive measure.
+        stable cycles. It would be interesting to know whether the parameters $c>\cstar$ with an
+        absolutely continuous invariant measure on $K$ have positive measure, as in the setting
+        of~\cite{TW12}. By \cref{cor:above} the entropy is positive for all of them.
 \end{itemize}
-
-\begin{remark}\label{rem:gap}
-The theory of~\cite{GOY86} is developed for two-dimensional maps. Here the exponent $-\frac12$ has
-an elementary heuristic explanation. The map $T=f^{2}$ has a nondegenerate local maximum at
-$\xcrit$ with value $-\beta(c)$, because $f''(\xcrit)\ne0$ and $f'(v)>0$. For $c<\cstar$ this value
-exceeds $-b(c)$, and to first order $b-\beta$ is proportional to $\cstar-c$. Hence the points near
-$\xcrit$ that $T$ maps into $(-b,-a)$ form an interval whose length is asymptotically proportional to
-$(\cstar-c)^{1/2}$. If orbits visit a neighbourhood of $\xcrit$ with a bounded positive density,
-the probability of escape per step is proportional to this length, and the mean lifetime to
-$(\cstar-c)^{-1/2}$. We do not prove the assumption on the density.
-\end{remark}
 
 \begin{remark}\label{rem:other}
 A second $2$-cycle $\{p,-N\}$ with $0<p<1<N$ satisfies
@@ -413,7 +685,7 @@ is generated by the script \texttt{generate\_digits.py}. The script
 
 \section*{Formal verification}
 
-All lemmas, theorems and corollaries of this note are proved formally in the directory
+All lemmas, propositions, theorems and corollaries of this note are proved formally in the directory
 \texttt{lean}, checked by Lean~4.33.0 with Mathlib~\cite{Mathlib20}. The proofs contain no
 \texttt{sorry} and use only the standard axioms of Lean.
 \begin{itemize}
@@ -422,9 +694,19 @@ All lemmas, theorems and corollaries of this note are proved formally in the dir
   \item \texttt{EntropyTools.lean}, \texttt{CrisisEntropy.lean}: \cref{thm:entropy}, with the
         definition of topological entropy from Mathlib. The part of the theorem of Misiurewicz and
         Szlenk that is needed here is proved there and not assumed.
+  \item The directory \texttt{Dynamics}: \cref{sec:expansion}. Birkhoff's ergodic theorem is proved
+        there as well, since Mathlib does not contain the pointwise version.
   \item \texttt{CrisisDigits.lean}: the digits in \cref{tab:constants} and the formulas for $c$ and
         $\mu$ in \cref{rem:other}.
 \end{itemize}
+In \cref{sec:expansion} the formal proofs follow the same plan but differ in some steps. Helly's theorem
+is replaced by a geometric contraction of $\mathcal P^{n}$, \cref{lem:LY} is proved for $\varphi\ge0$ with constants that
+are uniform on every interval $[c_0,\cstar]$ with $c_0>0$, and \cref{lem:cover} appears in the form in
+which it is used: every interval contains a smaller one that some $S^{n}$ maps onto $J$, or, if
+$c<\cstar$, into the hole. The inequalities in one variable behind \cref{prop:expansion}, for which the
+proof above refers to interval arithmetic (\texttt{certify\_expansion.py}), are proved in Lean in exact
+rational arithmetic.
+
 Not formalised are the remark on the variational principle, the decimal values of $a$, $b$ and
 $A(a)A(b)$ at $\cstar$, the two numerical solutions in \cref{rem:other}, and the observations in
 \cref{sec:numerics}. In Mathlib $\ln 0=0$, so in the Lean files $f_c(0)=0$; orbits that hit the
@@ -433,7 +715,7 @@ singularity are recorded by the value $0$.
 \section*{Code and disclosure}
 
 The Python scripts are in the directory \texttt{scripts}: \texttt{certify.py} checks the digits in
-\cref{tab:constants}, \texttt{verify.py} tests the lemmas numerically, \texttt{numerics.py} reproduces the first and third observation of
+\cref{tab:constants}, \texttt{verify.py} tests \cref{lem:monotone,lem:multiplier} numerically, \texttt{certify\_expansion.py} certifies the inequalities behind \cref{prop:expansion}, \texttt{numerics.py} reproduces the Lyapunov exponent in
 \cref{sec:numerics}, and \texttt{make\_figure.py} draws \cref{fig:crisis}. The author
 came across the map $e^{x}\ln|x|$ some years ago while experimenting with iterated functions, and
 his script was the starting point of this note. The parameter $c$, the question of what causes the crisis, the proofs, the Lean code, the computations and the text of this
@@ -465,6 +747,12 @@ T.~Kawabe and Y.~Kondo,
 Progr. Theoret. Phys. \textbf{85} (1991), 759--769.
 \href{https://doi.org/10.1143/ptp/85.4.759}{doi:10.1143/ptp/85.4.759}.
 
+\bibitem{LY73}
+A.~Lasota and J.~A. Yorke,
+\emph{On the existence of invariant measures for piecewise monotonic transformations},
+Trans. Amer. Math. Soc. \textbf{186} (1973), 481--488.
+\href{https://doi.org/10.1090/S0002-9947-1973-0335758-1}{doi:10.1090/S0002-9947-1973-0335758-1}.
+
 \bibitem{Mathlib20}
 The mathlib Community,
 \emph{The Lean mathematical library},
@@ -476,6 +764,12 @@ M.~Misiurewicz and W.~Szlenk,
 \emph{Entropy of piecewise monotone mappings},
 Studia Math. \textbf{67} (1980), 45--63.
 \href{https://doi.org/10.4064/sm-67-1-45-63}{doi:10.4064/sm-67-1-45-63}.
+
+\bibitem{PY79}
+G.~Pianigiani and J.~A. Yorke,
+\emph{Expanding maps on sets which are almost invariant: decay and chaos},
+Trans. Amer. Math. Soc. \textbf{252} (1979), 351--366.
+\href{https://doi.org/10.2307/1998093}{doi:10.2307/1998093}.
 
 \bibitem{Sajid20}
 M.~Sajid,

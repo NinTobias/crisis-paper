@@ -12,7 +12,7 @@ switches abruptly between chaos and a stable fixed point near $c = 0.2073$. This
 
 *(a) Long-term behaviour of the critical orbit. The chaos ends where its edge (blue) meets the unstable 2-cycle (orange). (b) The second iterate at `c*`. (c) How long the chaos lasts just below `c*`.*
 
-**Status:** draft, not peer reviewed. The proofs were produced with the AI system Claude (Anthropic). All theorems, including the entropy result and the digits of $c^{\ast}$, are checked by Lean 4. The numerical observations in Section 6 of the note are not proved. No human expert has reviewed the note yet. Corrections are welcome: please open an issue.
+**Status:** draft, not peer reviewed. The proofs were produced with the AI system Claude (Anthropic). All theorems of the note and the digits of $c^{\ast}$ are checked by Lean 4. The numerical observations in Section 7 are not proved. No human expert has reviewed the note yet. Corrections are welcome: please open an issue.
 
 ## Main results
 
@@ -20,6 +20,8 @@ switches abruptly between chaos and a stable fixed point near $c = 0.2073$. This
 - **2-cycle.** For each such $c$ there is exactly one 2-cycle in $(-1,0)$. It is always repelling.
 - **Crisis.** The critical orbit lands on this 2-cycle at exactly one parameter, $c^{\ast} = 0.207331423184843\ldots$
 - **Entropy.** At $c^{\ast}$ the map, extended to a compact interval, has topological entropy $\frac12\ln 3$ on an explicit invariant set.
+- **Attractor.** At $c^{\ast}$ this set is a chaotic attractor: it carries an ergodic, absolutely continuous invariant measure with positive Lyapunov exponent.
+- **Below the crisis.** For $c < c^{\ast}$ almost every orbit converges to the fixed point or tends to $+\infty$. The mean lifetime of the chaotic transients is of exact order $(c^{\ast}-c)^{-1/2}$.
 
 We are not aware of earlier work on this family. If you know of any, please open an issue.
 
@@ -43,6 +45,13 @@ Start with `main` in [`Crisis.lean`](lean/Crisis.lean): it states the crisis the
 | Theorem 6, $f(K) \not\subset K$ | `not_K_invariant` | `CrisisMore.lean` |
 | Theorem 7 (entropy) | `entropy_crisis`, `entropy_below` | `CrisisEntropy.lean` |
 | Theorem 7 (periodic points) | `Setup.exists_periodic`, `Setup.infinite_periodic` | `CrisisEntropy.lean` |
+| Proposition 9 (expansion) | `expansion` | `Dynamics/Expansion.lean` |
+| Lemma 10 (Lasota–Yorke, uniform constants) | `lasota_yorke`, `uniform` | `Dynamics/Transfer.lean`, `Dynamics/Uniform.lean` |
+| Lemma 11 (covering) | `near_cyl`, `escape` | `Dynamics/Holes.lean` |
+| Theorem 12 (attractor at the crisis) | `attractor` | `Dynamics/Attractor.lean` |
+| Theorem 13 (below the crisis) | `below_crisis`, `existsUnique_q` | `Dynamics/BelowCrisis.lean` |
+| Theorem 14 (lifetimes) | `lifetime_bounds` | `Dynamics/Lifetime.lean` |
+| Proposition 15 (entropy up to $c_1$) | `entropy_two`, `entropy_between` | `Dynamics/Horseshoe.lean` |
 | Table 1 (digits) | `crisis_digits`, `t0_digits`, `c1_digits`, `crit_digits` | `CrisisDigits.lean` |
 
 [`CheckAxioms.lean`](lean/CheckAxioms.lean) lists the axioms behind each of these. Only the three standard ones appear.
@@ -52,10 +61,11 @@ Start with `main` in [`Crisis.lean`](lean/Crisis.lean): it states the crisis the
 | Path | Content |
 |---|---|
 | `paper/` | the note (`crisis.pdf`, `crisis.tex`) and its figure |
-| `lean/` | the Lean 4 project; `EntropyTools.lean` holds two general entropy estimates |
+| `lean/` | the Lean 4 project; `EntropyTools.lean` holds two general entropy estimates, `Dynamics.lean` explains the files behind Section 6 |
 | `scripts/certify.py` | independent check of the digits with interval arithmetic |
+| `scripts/certify_expansion.py` | certifies the inequalities behind Section 6 with interval arithmetic |
 | `scripts/verify.py` | recomputes the constants and tests the lemmas numerically |
-| `scripts/numerics.py` | the simulations in Section 6, which are not proved |
+| `scripts/numerics.py` | simulations: random starting points and the Lyapunov exponent |
 | `scripts/make_figure.py` | draws the figure |
 | `scripts/generate_digits.py` | writes the numerical part of `CrisisDigits.lean` |
 
@@ -74,6 +84,7 @@ Run the scripts:
 ```
 pip install -r requirements.txt
 python scripts/certify.py
+python scripts/certify_expansion.py
 python scripts/verify.py
 python scripts/numerics.py       # takes a few minutes
 python scripts/make_figure.py

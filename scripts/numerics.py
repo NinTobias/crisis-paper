@@ -1,4 +1,5 @@
-"""Reproduces the unproved numerical observations in paper/crisis.tex (needs numpy, scipy)."""
+"""Simulations for paper/crisis.tex: the fate of random starting points (compare Theorem 13)
+and the Lyapunov exponent in Section 7 (needs numpy, scipy)."""
 import numpy as np
 from scipy.optimize import brentq
 

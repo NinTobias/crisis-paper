@@ -1,0 +1,154 @@
+"""Certifies the numerical inequalities in the proof of Proposition 9 of paper/crisis.tex (needs mpmath).
+
+Everything is done with interval arithmetic and outward rounding.  Each function covers its whole
+range of the variable by small intervals; the unbounded ends are treated by the monotonicity
+arguments given in the comments.
+"""
+from mpmath import iv, mp, mpf
+
+iv.dps = 30
+mp.dps = 30
+one = iv.mpf(1)
+
+
+def box(lo, hi):
+    return iv.mpf([lo, hi])
+
+
+def digits(n, places):
+    """The interval [n, n + 1] * 10^-places."""
+    return iv.mpf([(iv.mpf(n) / iv.mpf(10) ** places).a, (iv.mpf(n + 1) / iv.mpf(10) ** places).b])
+
+
+# Constants, proved in certify.py and in lean/CrisisDigits.lean.
+CS = digits(207331423184843, 15)                        # c*
+TS = digits(1763222834351896, 15)                       # t* = -x*
+KAPPA = iv.exp(-TS) / TS                                # kappa = Omega e^(-1/Omega), Omega = 1/t*
+V = KAPPA * CS                                          # v = kappa c*
+LAM = iv.log(one / V)                                   # ln(1/v)
+B = CS * iv.exp(V) * LAM                                # b(c*) = beta(c*)
+A = CS * iv.exp(-B) * iv.log(one / B)                   # a(c*)
+M = TS + iv.log(TS)                                     # min of t - ln ln t
+RHS = CS**2 * iv.exp(2 * V) / (1 - V * LAM) ** 2
+
+
+def lower(x):
+    return mpf(x.a)
+
+
+def upper(x):
+    return mpf(x.b)
+
+
+def cover(low, lo, hi, step, target):
+    """Check low(interval) > target on [lo, hi], halving intervals where needed; return the min."""
+    worst, stack = mpf("inf"), []
+    x = mpf(lo)
+    while x < hi:
+        y = min(x * (1 + mpf(step)), mpf(hi))
+        stack.append((x, y, 0))
+        x = y
+    while stack:
+        x, y, depth = stack.pop()
+        value = low(box(x, y))
+        if value > target:
+            worst = min(worst, value)
+        else:
+            assert depth < 30, ("not certified near", x)
+            m = (x + y) / 2
+            stack += [(x, m, depth + 1), (m, y, depth + 1)]
+    return worst
+
+
+# ---------------------------------------------------------------------------------------------
+# (I)  G(t) = (t - 1/ln t)^2 t (t - 1) / ((LAM + D)^3 D) > RHS for t > 1, t != t*,
+#      where D(t) = t - ln ln t - M >= 0.
+# ---------------------------------------------------------------------------------------------
+def G_far(t):
+    log = iv.log(t)
+    D = t - iv.log(log) - M
+    if not D.a > 0:
+        return mpf("-inf")
+    # t - 1/ln t increases, so its square is bounded by the end points
+    lo = iv.mpf(t.a) - 1 / iv.log(iv.mpf(t.a))
+    hi = iv.mpf(t.b) - 1 / iv.log(iv.mpf(t.b))
+    if lo.a > 0:
+        sq = lower(lo * lo)
+    elif hi.b < 0:
+        sq = lower(hi * hi)
+    else:
+        return mpf("-inf")
+    return lower(iv.mpf(sq) * iv.mpf(t.a) * (iv.mpf(t.a) - 1) / ((LAM + D) ** 3 * D))
+
+
+def G_near(t):
+    """Near t*: t - 1/ln t = (t-t*)(1 + 1/(xi ln^2 xi)), D = (t-t*)^2 (1 + ln eta)/(eta ln eta)^2 / 2."""
+    log = iv.log(t)
+    D = t - iv.log(log) - M
+    first = 1 + 1 / (t * log**2)
+    second = (1 + log) / (t * log) ** 2 / 2
+    return lower(iv.mpf(lower(first)) ** 2 * iv.mpf(t.a) * (iv.mpf(t.a) - 1)
+                 / ((LAM + iv.mpf([0, upper(D)])) ** 3 * second))
+
+
+target = upper(RHS)
+near = G_near(box(mpf("1.72"), mpf("1.81")))
+g1 = cover(G_far, mpf("1.001"), mpf("1.72"), mpf("0.002"), target)
+g2 = cover(G_far, mpf("1.81"), mpf(100), mpf("0.005"), target)
+# t = 1 + s, 0 < s <= 1/1000: 1/ln t >= 1/s and 1/ln t <= (1 + s)/s, hence
+#   G >= (1/s - 1 - s)^2 s / (LAM - M + 1 + 2 s + ln(1/s))^4 >= 0.996 / (s (k + ln(1/s))^4),
+#   and s (k + ln(1/s))^4 increases for k + ln(1/s) > 4.
+s = iv.mpf(1) / 1000
+k = LAM - M + 1 + 2 * s
+assert (k + iv.log(1 / s)).a > 4 and ((1 - s - s * s) ** 2).a > mpf("0.996")
+g0 = lower(iv.mpf("0.996") / (s * (k + iv.log(1 / s)) ** 4))
+# t >= 100: ln ln t > 1.5, so LAM + D < t + 0.1 and D < t; t - 1/ln t > t - 0.22.
+assert (LAM - M - iv.log(iv.log(iv.mpf(100)))).b < mpf("0.1") and (1 / iv.log(iv.mpf(100))).b < 0.22
+g3 = lower((1 - iv.mpf("0.22") / 100) ** 2 * (1 - iv.mpf(1) / 100) / (1 + iv.mpf("0.1") / 100) ** 3)
+worst = min(near, g0, g1, g2, g3)
+assert worst > target
+print("(I)   min G >", mp.nstr(worst, 6), " needed:", mp.nstr(target, 6),
+      " so |S'|^2 >", mp.nstr(worst / target, 5), "on X1 and X2")
+
+# ---------------------------------------------------------------------------------------------
+# (II)  s^2 (s + Z) / (1 + 2 ln Z) > tau (4 tau - 3 s), s = e^(-1/Z), tau = c*(1 + ln(1/c*) + ln Z),
+#       for Z >= Z* = 1/ln(1/b*).
+# ---------------------------------------------------------------------------------------------
+ZS = 1 / iv.log(1 / B)
+C0 = 1 + iv.log(1 / CS)
+
+
+def ratio(Z):
+    lo, hi = iv.mpf(Z.a), iv.mpf(Z.b)
+    s = iv.exp(-1 / lo)                                 # smallest s; it increases with Z
+    tau = CS * (C0 + iv.log(hi))
+    left = s**2 * (s + lo) / (1 + 2 * iv.log(hi))
+    right = tau * (4 * tau - 3 * s)
+    assert right.a > 0
+    return lower(left / right)
+
+
+r1 = cover(ratio, lower(ZS), mpf(100), mpf("0.002"), mpf(1))
+# Z >= 100: left >= 0.98 Z/(1 + 2 ln Z), right <= 4 c*^2 (C0 + ln Z)^2.  The quotient increases,
+# since its derivative with respect to ln Z has the sign of 1 - 2/(1 + 2 ln Z) - 2/(C0 + ln Z) > 0.
+l100 = iv.log(iv.mpf(100))
+assert (1 - 2 / (1 + 2 * l100) - 2 / (C0 + l100)).a > 0 and (iv.exp(-iv.mpf(2) / 100)).a > 0.98
+r2 = lower(98 / (1 + 2 * l100) / (4 * CS**2 * (C0 + l100) ** 2))
+assert min(r1, r2) > 1
+print("(II)  min of the quotient >", mp.nstr(min(r1, r2), 6))
+
+# ---------------------------------------------------------------------------------------------
+# Single numbers used in the proof.
+# ---------------------------------------------------------------------------------------------
+x = 1 / CS
+q1 = B * (x - 1) - 2 * iv.log(x)                        # ln Z_b >= ln(1/c)
+assert q1.a > 0 and (B - 2 / x).a > 0
+z = 1 / iv.log(1 / A)                                   # K > 0
+q2 = (ZS / (1 + ZS)) ** 2 - (A * iv.log(1 / A) + z)
+assert q2.a > 0 and A.b < mpf(1) / 3
+q3 = 2 * (1 / LAM - V) * (1 + TS) * (TS - B) * TS**2 / B**2     # |S'(y*)|^2 at c*
+assert q3.a > 4
+print("(III) b*(1/c* - 1) - 2 ln(1/c*) =", mp.nstr(lower(q1), 5), "> 0")
+print("(IV)  (Z*/(1+Z*))^2 - a* ln(1/a*) - 1/ln(1/a*) =", mp.nstr(lower(q2), 5), "> 0")
+print("(V)   |S'(y*)|^2 at c* =", mp.nstr(lower(q3), 6), "> 4")
+print("all inequalities certified")
