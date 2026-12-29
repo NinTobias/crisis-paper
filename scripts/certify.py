@@ -1,4 +1,4 @@
-"""Certified enclosures of the constants in crisis.tex, by interval arithmetic (needs mpmath).
+"""Certified enclosures of the constants in paper/crisis.tex, by interval arithmetic (needs mpmath).
 
 Every quantity below is an interval that contains the true value, with outward rounding.
 A sign change between two end points then proves that the constant lies between them; that it is

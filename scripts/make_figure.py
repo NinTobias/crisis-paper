@@ -1,4 +1,4 @@
-"""Draws crisis_figure.pdf (needs numpy, scipy, matplotlib). Runs in a few seconds."""
+"""Draws paper/crisis_figure.pdf and .png (needs numpy, scipy, matplotlib). Runs in a few seconds."""
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -107,4 +107,6 @@ cx.set(ylim=(7, 6000), xlabel="$c^*-c$", ylabel="mean lifetime (steps)")
 for axis, letter, dx in ((ax, "a", -0.075), (bx, "b", -0.19), (cx, "c", -0.19)):
     axis.text(dx, 1.03, letter, transform=axis.transAxes, fontweight="bold", fontsize=10)
 
-fig.savefig(Path(__file__).with_name("crisis_figure.pdf"), dpi=400, bbox_inches="tight")
+out = Path(__file__).resolve().parent.parent / "paper"
+fig.savefig(out / "crisis_figure.pdf", dpi=400, bbox_inches="tight")
+fig.savefig(out / "crisis_figure.png", dpi=220, bbox_inches="tight")

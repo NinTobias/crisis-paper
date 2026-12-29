@@ -1,4 +1,4 @@
-"""Numerical check of the constants and lemmas in crisis.tex (needs mpmath, numpy)."""
+"""Numerical check of the constants and lemmas in paper/crisis.tex (needs mpmath, numpy)."""
 import mpmath as mpm
 import numpy as np
 from mpmath import mp, mpf, log, exp, findroot, lambertw

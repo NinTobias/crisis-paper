@@ -1,4 +1,4 @@
-"""Reproduces the unproved numerical observations in crisis.tex (needs numpy, scipy)."""
+"""Reproduces the unproved numerical observations in paper/crisis.tex (needs numpy, scipy)."""
 import numpy as np
 from scipy.optimize import brentq
 

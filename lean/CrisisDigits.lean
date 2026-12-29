@@ -6,7 +6,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 The digits printed in the paper, proved without floating point numbers. All estimates reduce to
 Taylor bounds for `exp` at rational points, which the kernel checks in exact rational arithmetic.
-The numerical part of this file was written by a script; every step is checked by Lean.
+The section "Numerical bounds" was written by `scripts/generate_digits.py`; Lean checks every step.
 
 * `crisis_digits`: `0.2073314231848433764952324 < c* < 0.2073314231848433764952325`
 * `t0_digits`, `c1_digits`, `crit_digits`: the other rows of Table 1

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you refer to this note, please cite it as below and mention that it is a draft."
+title: "An exactly located boundary crisis in the family c e^x ln|x|"
+abstract: >-
+  A short note on the map c e^x ln|x| with proofs formalised in Lean 4. Draft, not peer reviewed.
+  Proofs, Lean formalisation and text by Claude (Anthropic).
+type: software
+authors:
+  - family-names: Hellmann
+    given-names: Tobias
+version: 0.1.0
+date-released: "2026-12-29"
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/NinTobias/crisis-paper"
+keywords:
+  - dynamical systems
+  - chaos
+  - boundary crisis
+  - topological entropy
+  - Lean 4

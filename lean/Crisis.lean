@@ -7,7 +7,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # The boundary crisis of `c eˣ ln|x|`
 
-Formal proofs for the note `crisis.tex`. Correspondence with the paper:
+Formal proofs for the note `paper/crisis.tex`. Correspondence with the paper:
 
 * Theorem 1: `existsUnique_fixed`, `IsFixed.hasDerivAt`, `IsFixed.attracting_iff`
 * Lemma 2: `R_strictMonoOn`; Lemma 3: `multiplier_gt_one`
