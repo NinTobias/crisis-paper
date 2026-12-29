@@ -99,7 +99,13 @@ and $\varphi$ decreases strictly from $+\infty$ to $0$. Set
 \begin{equation}\label{eq:Ah}
   A(t)=t+\frac{1}{L(t)},\qquad h(t)=t\,L(t)\,e^{-t}.
 \end{equation}
-The function $A$ increases strictly from $0$ to $\infty$, so $A(t_0)=1$ for exactly one
+A short computation gives
+\begin{equation}\label{eq:logder}
+  \varphi'(t)=-\frac{\varphi(t)}{t}\,A(t),\qquad\text{that is,}\quad
+  A=-\frac{d\ln\varphi}{d\ln t} .
+\end{equation}
+So $A$ measures relative rates of change, and multipliers of periodic orbits in $(-1,0)$ will be products of
+values of $A$. The function $A$ increases strictly from $0$ to $\infty$, so $A(t_0)=1$ for exactly one
 $t_0\in(0,1)$, and $t_0\approx 0.259246$. Since
 \begin{equation}\label{eq:hprime}
   h'(t)=e^{-t}L(t)\,\bigl(1-A(t)\bigr),
@@ -128,11 +134,8 @@ $|f'(-s)|<1$ if and only if
 
 \begin{proof}
 The equation $s=\varphi(s)$ reads $c=s\,e^{s}/L(s)$. The right-hand side increases strictly from
-$0$ to $\infty$ on $(0,1)$, so $s$ exists, is unique and increases with $c$. Moreover
-\[
-  f'(-s)=\varphi'(s)=-c\,e^{-s}\Bigl(L(s)+\frac1s\Bigr)
-        =-s\Bigl(1+\frac{1}{s\,L(s)}\Bigr)=-A(s).
-\]
+$0$ to $\infty$ on $(0,1)$, so $s$ exists, is unique and increases with $c$. By~\eqref{eq:logder} and
+$\varphi(s)=s$ we have $f'(-s)=\varphi'(s)=-A(s)$.
 Hence $|f'(-s)|<1$ exactly when $s<t_0$, which means $c<t_0e^{t_0}/L(t_0)$. Since
 $1/L(t_0)=1-t_0$, this is~\eqref{eq:c1}.
 \end{proof}
@@ -163,7 +166,8 @@ If $0<a<t_0<b<1$ and $h(a)=h(b)$, then $A(a)A(b)>1$.
 \end{lemma}
 
 \begin{proof}
-Let $e_0=E(t_0)$ and consider
+The idea is to add to $\ln h$, which takes the same value at $a$ and $b$, a function of $A$ that makes the
+sum strictly increasing. Let $e_0=E(t_0)$ and consider
 \[
   \Psi(t)=\ln h(t)+\frac{2}{e_0}\Bigl(\sqrt{A(t)}+\frac{1}{\sqrt{A(t)}}\Bigr),\qquad 0<t<1 .
 \]
@@ -196,10 +200,9 @@ Let $a<b$. The equations $b=\varphi(a)$ and $a=\varphi(b)$ are equivalent to
 \end{equation}
 The second equality says $h(a)=h(b)$, which forces $a<t_0<b$. Conversely, each $b\in(t_0,1)$ has
 exactly one partner $a=a(b)\in(0,t_0)$ with $h(a)=h(b)$, and~\eqref{eq:cab} then determines $c$.
-The multiplier is
+By~\eqref{eq:logder} the multiplier is
 \[
-  \varphi'(a)\varphi'(b)
-  =b\Bigl(1+\frac{1}{a\,L(a)}\Bigr)\,a\Bigl(1+\frac{1}{b\,L(b)}\Bigr)=A(a)A(b),
+  \varphi'(a)\varphi'(b)=\frac{b\,A(a)}{a}\cdot\frac{a\,A(b)}{b}=A(a)A(b),
 \]
 which exceeds $1$ by \cref{lem:multiplier}.
 
@@ -324,9 +327,9 @@ $\hat f$, and
 (1) If $c=\cstar$, then $\beta=b$ and $T$ maps each $X_i$ onto $X$. By induction $T^{n}|_X$ has
 exactly $3^{n}$ maximal intervals of monotonicity, and it maps each of them onto $X$. By the
 theorem of Misiurewicz and Szlenk~\cite{MS80}, the entropy of $T|_X$ is
-$\lim_{n}\frac1n\ln 3^{n}=\ln3$. The map $\hat f$ sends $X$ onto $Y$ and $Y$ onto $X$, so $T|_X$ and
-$T|_Y$ are semiconjugate to each other and have the same entropy. Hence $\hat f|_{\overline K}$ has
-entropy $\frac12\ln3$.
+$\lim_{n}\frac1n\ln 3^{n}=\ln3$. The map $\hat f$ sends $X$ onto $Y$ and $Y$ onto $X$. So $T|_X$ and
+$T|_Y$ are factors of each other and have the same entropy, and $\hat f^{\,2}=T$ has entropy $\ln3$ on
+$\overline K=X\cup Y$. The entropy of $\hat f$ is half of this.
 
 (2) If $c<\cstar$, then $-\beta>-b$. So $T(X_1)$ and $T(X_2)$ contain $X$, and $T(X_3)=X$. Thus
 $X_1,X_2,X_3$ contain closed intervals with disjoint interiors, each of which $T$ maps onto $X$.
@@ -363,10 +366,13 @@ before, $X=[-\infty,-b]$, $T=\hat f^{\,2}$, and $X_1,X_2,X_3$ are the pieces of 
 \]
 The \emph{hole} $H=\{y\in J: T(\eta^{-1}(y))>-b\}$ is empty for $c=\cstar$. For $c<\cstar$ it is an open
 interval around $\eta(\xcrit)$, because $T$ has its maximum $-\beta>-b$ on $X_1\cup X_2$ at $\xcrit$. Points
-of $H$ are mapped into $(-b,-a)$, so by \cref{cor:basin} their orbits converge to $-s$. On $J\setminus H$
-let $S=\eta\circ T\circ\eta^{-1}$. Then $J\setminus H$ consists of three closed intervals $I_1$, $I_2$, $I_3$
-with disjoint interiors, corresponding to parts of $X_1,X_2,X_3$, and $S$ maps each of them
-homeomorphically onto $J$. We have $S(0)=0$, and $S=0$ at the end points of $H$.
+of $H$ are mapped into $(-b,-a)$, so by \cref{cor:basin} their orbits converge to $-s$.
+
+On $J\setminus H$ let $S=\eta\circ T\circ\eta^{-1}$. This is $T$ in the coordinate $y$, restricted to the
+points that $T$ maps into $X$. On each $X_i$ the map $T$ is monotone, and its values include all of $X$. So
+$J\setminus H$ consists of three closed intervals $I_1,I_2,I_3$ with disjoint interiors, where $I_i$ is a part of
+$\eta(X_i)$, and $S$ maps each $I_i$ homeomorphically onto $J$. The end points of $H$ are mapped to $0$, and
+$S(0)=0$.
 
 \begin{figure}[t]
   \centering
@@ -412,40 +418,65 @@ $\rho\ge0$ of bounded variation
 \end{lemma}
 
 \begin{proof}
-Divide the $I_i$ into closed intervals $Q$. Each $\sigma_i$ is monotone and defined on all of $J$, so
+\emph{Step 1: reduction to short intervals.} Divide the $I_i$ into closed intervals $Q$. Each $\sigma_i$ is
+monotone and defined on all of $J$, so $\operatorname{Var}(\mathcal P\rho)\le\sum_Q\operatorname{Var}_Q(g\rho)$.
+For each $Q$ we have
 \[
-  \operatorname{Var}(\mathcal P\rho)\le\sum_{Q}\operatorname{Var}_Q(g\rho)
-  \le\sum_{Q}\Bigl(\sup_Q g\,\operatorname{Var}_Q\rho
-  +\operatorname{Var}_Q g\,\bigl(\operatorname{Var}_Q\rho+\tfrac1{|Q|}\textstyle\int_Q\rho\bigr)\Bigr).
+  \operatorname{Var}_Q(g\rho)\le\sup_Qg\,\operatorname{Var}_Q\rho+\operatorname{Var}_Qg\,\sup_Q\rho,\qquad
+  \sup_Q\rho\le\operatorname{Var}_Q\rho+\frac1{|Q|}\int_Q\rho .
 \]
-The lengths of the $I_i$ are bounded below for $c\in[c_0,\cstar]$. Hence it suffices to find $\theta<1$ with
-$\sup_Qg+\operatorname{Var}_Qg\le\theta$ for all sufficiently short $Q$, uniformly in $c$. Neither term
-depends on the coordinate, so we use $t=|x|\in[b,\infty]$. An interval that is short in $y$ is also short in
-$1/t=(1-y^{2})/b$.
+Suppose that there are $\theta<1$ and $r>0$, both independent of $c$, with
+\begin{equation}\label{eq:short}
+  \sup_Qg+\operatorname{Var}_Qg\le\theta\qquad\text{for every interval }Q\subset I_i\text{ with }|Q|\le r .
+\end{equation}
+Then the claim follows with $C=1/\min_Q|Q|$. This is bounded, because the lengths of the $I_i$ are bounded
+below for $c\in[c_0,\cstar]$, so that $\min_Q|Q|$ can be bounded below as well.
 
-\emph{The case $t<1$.} Since $\tau-b$ has a simple zero at $t=b$, \eqref{eq:Sprime} shows that $g$ is smooth there, and
-$\partial_tg=O(\ln^{2}(1-t))$ as $t\to1$, both uniformly in $c$. So $\operatorname{Var}_Qg$ is small for
-short $Q$, while $\sup g\le1/1.019$.
+To prove~\eqref{eq:short} we use the coordinate $t=|x|\in[b,\infty]$. Suprema and variations do not change, and an
+interval that is short in $y$ is also short in $1/t=(1-y^{2})/b$. By \cref{prop:expansion} we have
+$\sup g\le1/1.019$. So~\eqref{eq:short} holds wherever $\operatorname{Var}_Qg$ tends to $0$ with the length of
+$Q$, uniformly in $c$. We show that this is true away from the critical point $t_*=|\xcrit|$, and we treat a
+neighbourhood of $t_*$ separately.
 
-\emph{The case $t>1$.} Let $D(t)=t-\ln\ln t-(t_*+\ln t_*)$ with $t_*=|\xcrit|$. This function does not depend
-on $c$, has its only zero at $t_*$, a double one, and satisfies
-$\Lambda=\Lambda_*+D$ with $\Lambda_*=\ln(1/v)$. Write
+\emph{Step 2: the case $t<1$.} The factor $\tau-b$ in~\eqref{eq:Sprime} has a simple zero at $t=b$, which
+cancels the zero of $t-b$. So $g$ is smooth on $[b,1)$. As $t\to1$ we have
+$\partial_tg=O(\ln^{2}(1-t))$, which is integrable. Both statements are uniform in $c$, so
+$\operatorname{Var}_Qg\le\int_Q|\partial_tg|\,dt$ is uniformly small for short $Q$.
+
+\emph{Step 3: the case $t>1$.} At an end point of the hole $g$ vanishes like a square root, and the end points
+depend on $c$. We therefore split $g$ into a monotone factor that contains the square root and a factor that is
+smooth uniformly in $c$. Let
 \[
-  g=\sqrt R\;\omega,\qquad R=\frac{\tau-b}{D},\qquad
+  D(t)=t-\ln\ln t-(t_*+\ln t_*),\qquad \Lambda_*=\ln(1/v),
+\]
+so that $\Lambda=\Lambda_*+D$. The function $D$ does not depend on $c$, and its only zero is a double zero at
+$t_*$. By~\eqref{eq:Sprime}, $g=\sqrt R\;\omega$ with
+\[
+  R=\frac{\tau-b}{D},\qquad
   \omega=\frac{\sqrt{D}}{|t-1/\ln t|}\cdot\frac{\sqrt\tau}{(1/\Lambda-u)\sqrt{t\,(t-b)}} .
 \]
-Since $t-1/\ln t=t\,D'(t)$, the first factor of $\omega$ is smooth at $t_*$. So $\omega$ is smooth on
-$(1,\infty)$, and $|\partial_t\omega|$ has an integrable majorant independent of $c$: it is $O(\ln^{2}(t-1))$
-at $1$ and $O(t^{-2}\ln t)$ at $\infty$. As a function of $D$, $\tau$ is convex because $\Lambda>2$, and its
-value at $D=0$ is $\beta\le b$. Therefore $R$ increases with $D$, and it tends to $c$ as $D\to\infty$. Thus
-$\sqrt R\le\sqrt c$ is monotone on each side of $t_*$, and away from $t_*$ it is uniformly continuous,
-uniformly in $c$. So there $\operatorname{Var}_Qg$ is small for short $Q$, and again
-$\sup g\le1/1.019$. If $Q$ lies in $[1.76,1.766]$, the monotonicity gives
+\begin{itemize}
+  \item \emph{The factor $\omega$.} We have $t-1/\ln t=t\,D'(t)$. At $t_*$ both $\sqrt D$ and $|D'|$ vanish to
+        first order, so their quotient is smooth there. Hence $\omega$ is smooth on $(1,\infty)$. Moreover,
+        $\partial_t\omega$ is $O(\ln^{2}(t-1))$ at $1$ and $O(t^{-2}\ln t)$ at $\infty$, uniformly in $c$. So
+        $\operatorname{Var}_Q\omega$ is uniformly small for short $Q$.
+  \item \emph{The factor $\sqrt R$.} As a function of $D$, $\tau$ is convex because $\Lambda>2$, and its value
+        at $D=0$ is $\beta\le b$. So the slope $R=(\tau-b)/D$ increases with $D$. It tends to $c$ as
+        $D\to\infty$. Hence $\sqrt R\le\sqrt c$, and $\sqrt R$ is monotone on each side of $t_*$. Outside any
+        fixed neighbourhood of $t_*$ it is uniformly continuous, uniformly in $c$.
+\end{itemize}
+Together this shows that $\operatorname{Var}_Qg$ is uniformly small for short $Q$ outside any fixed
+neighbourhood of $t_*$.
+
+\emph{Step 4: near the critical point.} It remains to consider short $Q\subset[1.76,1.766]$. There
+$\operatorname{Var}_Qg$ need not be small, but $\sup_Qg\le1/2.02$. A nonnegative monotone function has variation
+at most its supremum, so
 \[
-  \sup_Qg+\operatorname{Var}_Qg\le2\sup_Qg+2\sqrt c\,\operatorname{Var}_Q\omega
-  \le\tfrac{2}{2.02}+2\sqrt c\,\operatorname{Var}_Q\omega,
+  \operatorname{Var}_Qg\le\sup_Q\omega\,\sup_Q\sqrt R+\sqrt c\,\operatorname{Var}_Q\omega
+  \le\sup_Qg+2\sqrt c\,\operatorname{Var}_Q\omega .
 \]
-which is less than $1$ for short $Q$.
+Therefore $\sup_Qg+\operatorname{Var}_Qg\le\frac2{2.02}+2\sqrt c\,\operatorname{Var}_Q\omega$, which is less than a
+constant $\theta<1$ for short $Q$.
 \end{proof}
 
 For $B>0$ let $\mathcal E_B$ be the set of all $\rho\ge0$ on $J$ with
@@ -465,29 +496,38 @@ Let $B>0$.
 \end{lemma}
 
 \begin{proof}
-Divide $J$ into $\ell>2B$ intervals of length $1/\ell$. On at least one of them
-$\rho\ge\frac12\int_J\rho$, since otherwise
-$\int_J\rho<\frac12\int_J\rho+\frac1\ell\operatorname{Var}\rho\le\int_J\rho$. Call this interval
-$I$ and its midpoint $z$. A \emph{cylinder} of level $n$ is an image $\sigma(J)$, where $\sigma$ is a
-composition of $n$ of the maps $\sigma_i$. It has length at most $1.019^{-n}$, and $S^{n}$ maps it onto $J$.
-The cylinders of level $n$ cover all points whose orbits do not enter $H$ before time $n$. Choose $n$ with
-$1.019^{-n}\le\frac1{8\ell}$.
+\emph{An interval with enough mass.} Divide $J$ into $\ell>2B$ intervals of length $1/\ell$. On at least one of
+them $\rho\ge\frac12\int_J\rho$, since otherwise
+$\int_J\rho<\frac12\int_J\rho+\frac1\ell\operatorname{Var}\rho\le\int_J\rho$. Call this interval $I$ and its
+midpoint $z$.
 
-(1) Let $c$ be so close to $\cstar$ that $|H|\le\frac1{8\ell}$. Then $I$ contains a cylinder of level
-$n$. This is clear if $z$ lies in one. Otherwise there is a first $k<n$ with $S^{k}(z)\in H$, and $z$
-lies in a cylinder of level $k$. Move $S^{k}(z)$ to an end point of $H$. Since the $\sigma_i$ are contractions, the
-corresponding point $z'$ of this cylinder satisfies $|z'-z|\le|H|$. Its orbit reaches the end point of $H$
-and then stays at $0$, so $z'$ lies in a cylinder of level $n$, which is contained in $I$. Let $\sigma(J)$
-be the cylinder found. Then
-$\mathcal P^{n}\rho\ge|\sigma'|\cdot(\rho\circ\sigma)\ge\frac12|\sigma'|\int_J\rho$.
-The derivatives $\sigma_i'$ are continuous in $(y,c)$ and do not vanish for $0<y<1$, and $\sigma_i$ maps
-$(0,1)$ into itself. So $|\sigma'|$ is bounded below on $[\delta,1-\delta]$, uniformly in $c$ and in the
-$3^{n}$ possible $\sigma$.
+\emph{Cylinders.} A \emph{cylinder} of level $n$ is an image $\sigma(J)$, where $\sigma$ is a
+composition of $n$ of the maps $\sigma_i$. The map $S^{n}$ sends it onto $J$, and by \cref{prop:expansion} its
+length is at most $1.019^{-n}$. A point lies in a cylinder of level $n$ exactly if its orbit does not enter $H$
+before time $n$. Choose $n$ with $1.019^{-n}\le\frac1{8\ell}$. Then a cylinder of level $n$ that contains
+$z$, or a point at distance at most $\frac1{8\ell}$ from $z$, is contained in $I$.
 
-(2) Either the orbit of $z$ enters $H$ before time $n$, or $z$ lies in a cylinder of level $n$. This cylinder
-is contained in $I$, and $S^{n}$ maps it onto $J\supset H$. In both cases the points of $I$ whose orbits enter
-$H$ up to time $n$ form a set of positive measure. For $n+1$ in place of $n$, the claim holds with
-$\varepsilon$ equal to half the smallest of these $\ell$ measures.
+(1) Let $c$ be so close to $\cstar$ that $|H|\le\frac1{8\ell}$. We claim that $I$ contains a cylinder of level
+$n$. If $z$ lies in one, this is clear. Otherwise the orbit of $z$ enters $H$ at a first time $k<n$, and $z$ lies
+in a cylinder of level $k$. Let $z'$ be the point of the same cylinder for which $S^{k}(z')$ is an end point of
+$H$. Since the $\sigma_i$ are contractions, $|z'-z|\le|S^{k}(z')-S^{k}(z)|\le|H|$. The orbit of $z'$ goes from
+the end point of $H$ to $0$ and stays there. So it never enters $H$, and $z'$ lies in a cylinder of level $n$. This
+proves the claim.
+
+Let $\sigma(J)\subset I$ be the cylinder found. Of the $3^{n}$ terms of $\mathcal P^{n}\rho$ we keep only the
+one that belongs to $\sigma$:
+\[
+  \mathcal P^{n}\rho\ge|\sigma'|\cdot(\rho\circ\sigma)\ge\tfrac12\,|\sigma'|\int_J\rho .
+\]
+It remains to bound $|\sigma'|$ from below on $[\delta,1-\delta]$. The $\sigma_i$ map $(0,1)$ into itself, and there
+$\sigma_i'$ is continuous in $(y,c)$ and has no zeros. By compactness $|\sigma'|$ has a positive lower bound on
+$[\delta,1-\delta]$ that serves for all $c\in[c_0,\cstar]$ and all $3^{n}$ choices of $\sigma$.
+
+(2) Either the orbit of $z$ enters $H$ before time $n$, or $z$ lies in a cylinder of level $n$. In the second case
+the cylinder is contained in $I$, and $S^{n}$ maps it onto $J\supset H$. So in both cases the points of $I$ whose
+orbits enter $H$ up to time $n$ form a set of positive measure. On this set $\rho\ge\frac12\int_J\rho$, and its mass
+is lost after $n+1$ steps. So the claim holds for $n+1$ in place of $n$, with $\varepsilon$ equal to half the
+smallest of these measures for the $\ell$ possible intervals $I$.
 \end{proof}
 
 \subsection{At the crisis}
@@ -505,43 +545,60 @@ Let $c=\cstar$.
 \end{theorem}
 
 \begin{proof}
-\emph{Convergence of densities.} Now $H=\emptyset$ and $\int_J\mathcal P\rho=\int_J\rho$. Take
+\emph{Step 1: densities converge.} Now $H=\emptyset$ and $\int_J\mathcal P\rho=\int_J\rho$. Take
 $\theta,C$ from \cref{lem:LY} and $B$ with $B_1:=\theta B+C<B$. Then $\mathcal P$ maps $\mathcal E_B$ into
-$\mathcal E_{B_1}\subset\mathcal E_B$. Let $\rho_1,\rho_2\in\mathcal E_B$ have the same integral $m$, and
-let $n,\alpha$ be as in \cref{lem:cover}(1) with $\delta=\frac14$. For $0<\varepsilon\le\alpha/2$ put
+$\mathcal E_{B_1}\subset\mathcal E_B$. Let $\rho_1,\rho_2\in\mathcal E_B$ have the same integral $m$. By
+\cref{lem:cover}(1) with $\delta=\frac14$, both $\mathcal P^{n}\rho_1$ and $\mathcal P^{n}\rho_2$ are at least
+$\alpha m$ on $[\frac14,\frac34]$. We remove this common part: for $0<\varepsilon\le\alpha/2$ let
 $r_j=\mathcal P^{n}\rho_j-2\varepsilon m\,1_{[1/4,3/4]}\ge0$. Then
 \[
   \mathcal P^{n}(\rho_1-\rho_2)=r_1-r_2,\qquad \int_J r_j=(1-\varepsilon)m,\qquad
   \operatorname{Var}r_j\le(B_1+4\varepsilon)\,m .
 \]
 For small $\varepsilon$ this gives $r_j\in\mathcal E_B$, and we can repeat the step with $r_1,r_2$. Hence
-$\|\mathcal P^{kn}(\rho_1-\rho_2)\|_{L^1}\le2(1-\varepsilon)^{k}m$ for all $k$. Applying this to
-$\rho_2=\mathcal P\rho_1$ and to arbitrary pairs we see that there is $h\in\mathcal E_B$ with
-$\int_Jh=1$, $\mathcal Ph=h$ and
+\begin{equation}\label{eq:contraction}
+  \|\mathcal P^{kn}(\rho_1-\rho_2)\|_{L^1}\le2(1-\varepsilon)^{k}m\qquad(k\ge0).
+\end{equation}
+With $\rho_2=\mathcal P^{i}\rho_1$, $i\ge1$, this shows that $(\mathcal P^{k}\rho_1)_k$ is a Cauchy sequence in
+$L^{1}(J)$. By~\eqref{eq:contraction} its limit depends only on $m$, so it has the form $m\,h$. Here
+$\int_Jh=1$, $\mathcal Ph=h$, and $h\in\mathcal E_B$ after a change on a null set. We have shown that
 \begin{equation}\label{eq:mixing}
   \mathcal P^{k}\rho\to h\int_J\rho\quad\text{in }L^{1}(J)
 \end{equation}
 for all $\rho\in\mathcal E_B$. Every function of bounded variation becomes an element of $\mathcal E_B$ after
 adding a large constant, so by linearity and density~\eqref{eq:mixing} holds for all $\rho\in L^{1}(J)$.
-By \cref{lem:cover}(1), $h=\mathcal P^{n}h$ is positive on $(0,1)$.
+Finally, $h=\mathcal P^{n}h$ is positive on $(0,1)$ by \cref{lem:cover}(1), as $\delta$ was arbitrary there.
 
-\emph{The measure.} By~\eqref{eq:mixing} $h$ is the only invariant density of $S$. If $S^{-1}(F)=F$ up to a
-null set, then $\int_F\rho=\int_F\mathcal P^{k}\rho\to\int_Fh\cdot\int_J\rho$ for all $\rho$, so
-$1_F$ is constant almost everywhere. Thus $h\,dy$ is ergodic. Let $\mu$ be the corresponding measure of $T$
-on $X$ and $\nu=\frac12(\mu+f_*\mu)$. Since $f$ exchanges $X$ and $Y$ and is piecewise a diffeomorphism,
-$\nu$ has the properties in~(1).
+\emph{Step 2: the measure for $S$.} By~\eqref{eq:mixing} $h$ is the only invariant density of $S$. It is also
+ergodic: if $S^{-1}(F)=F$ up to a null set, then
+$\int_F\rho=\int_F\mathcal P^{k}\rho\to\int_Fh\cdot\int_J\rho$ for all $\rho\in L^{1}(J)$. So $1_F$ is constant
+almost everywhere.
 
-\emph{Integrability.} On $X$ we have $|T(x)|\le\frac12|x|+q(x)$ with $q(x)=C'+\bigl|\ln\bigl||x|-1\bigr|\bigr|$, because
-$c\,e^{v}<\frac12$. As $h$ is bounded and $\eta'(x)=O(x^{-2})$ at $-\infty$, $q$ is $\mu$-integrable. For $R>0$ the
-invariance of $\mu$ gives
+\emph{Step 3: from $S$ to $f$.} Let $\mu$ be the measure on $X$ that corresponds to $h\,dy$, and let
+$\nu=\frac12(\mu+f_*\mu)$. Up to a null set, $f$ maps $X$ onto $Y$ and $Y$ onto $X$, and it is piecewise a
+diffeomorphism. So $\nu$ has a density that is positive almost everywhere on $K$, and it is $f$-invariant because
+$T_*\mu=\mu$. If $F\subset K$ is $f$-invariant, then $F\cap X$ is $T$-invariant and therefore null or of full measure in
+$X$. Since $F\cap Y=Y\cap f^{-1}(F\cap X)$, the same alternative holds in $Y$. So $\nu$ is ergodic. For uniqueness,
+let $\nu'$ be another such measure. It gives mass $\frac12$ to $X$ and to $Y$, and $2\nu'|_X$ is $T$-invariant,
+hence equal to $\mu$. Then $2\nu'|_Y=f_*\mu$ and $\nu'=\nu$. This proves~(1).
+
+\emph{Step 4: $|x|$ is $\mu$-integrable.} Let $x\in X$ and $u=f(x)$. Then $|T(x)|=c\,e^{u}\Lambda$ with
+$\Lambda=\ln(1/|u|)=|x|+\ln\frac1c-\ln\bigl|\ln|x|\bigr|$. Since $u\le v$ and $c\,e^{v}<\frac12$, this gives
+\[
+  |T(x)|\le\tfrac12|x|+q(x),\qquad q(x)=C'+\bigl|\ln\bigl||x|-1\bigr|\bigr|
+\]
+with a constant $C'$. As $h$ is bounded and $\eta'(x)=O(x^{-2})$ at $-\infty$, $q$ is $\mu$-integrable. For $R>0$
+we have $\min(|T(x)|,R)\le\min(\frac12|x|,R)+q(x)$, so the invariance of $\mu$ gives
 \[
   0=\int\bigl(\min(|x|,R)-\min(|T(x)|,R)\bigr)d\mu\ge\int_{|x|\le R}\tfrac12|x|\,d\mu-\int q\,d\mu .
 \]
-So $|x|$ is $\mu$-integrable. The functions $\ln|f'|$, $\ln|f'\circ f|$ and $\ln\eta'$ on $X$ grow at most linearly
-at $-\infty$ and have only logarithmic singularities elsewhere. So they are $\mu$-integrable, and $\ln|f'|$ is
-$\nu$-integrable.
+Letting $R\to\infty$ we obtain $\int|x|\,d\mu\le2\int q\,d\mu<\infty$.
 
-\emph{Conclusion.} By Birkhoff's theorem the averages of a $\nu$-integrable function converge to its
+It follows that $\ln|f'|$ is $\nu$-integrable, that is, $\ln|f'|$ and $\ln|f'\circ f|$ are $\mu$-integrable: as
+functions on $X$ they grow at most linearly at $-\infty$, and their only other singularities are logarithmic, at
+$\xcrit$ and at $-1$. The same holds for $\ln\eta'$, which is singular at $-b$.
+
+\emph{Step 5: time averages.} By Birkhoff's theorem the averages of a $\nu$-integrable function converge to its
 integral for $\nu$-almost every $x$. By~(1) this means Lebesgue-almost every $x\in K$, and almost every orbit is
 dense. In particular the Lyapunov exponent exists and is $\lambda=\int\ln|f'|\,d\nu=\frac12\int\ln|T'|\,d\mu$. Since
 $\ln|T'|=\ln|S'|\circ\eta+\ln\eta'-\ln\eta'\circ T$ and $\mu$ is invariant,
@@ -558,14 +615,14 @@ $x<q$ the orbit of $x$ converges to $-s$. For $x>q$ it tends to $+\infty$.
 \end{theorem}
 
 \begin{proof}
-For $x>1$ the equation $f(x)=x$ reads $\ln c+x+\ln\ln x-\ln x=0$. The left-hand side increases from
+\emph{Reduction to $S$.} For $x>1$ the equation $f(x)=x$ reads $\ln c+x+\ln\ln x-\ln x=0$. The left-hand side increases from
 $-\infty$ to $\infty$. So $q$ is unique, $f(x)>x$ for $x>q$, and $f(x)<x$ for $1<x<q$. This proves the last
 claim, and it shows that orbits starting in $(1,q)$ reach $(0,1]$. A point of $(0,1)$ is mapped to a
 negative number, and a point of $[-a,0)$ is mapped into $X$. Points of $(-b,-a)$ converge to $-s$ by
 \cref{cor:basin}. Since $f$ is analytic and not constant on both sides of $0$, preimages of null sets are
 null sets. So it remains to show that $S$-almost every orbit enters $H$.
 
-Let $m_k=\int_J\mathcal P^{k}1$. This is the measure of the set of points whose orbits do not enter $H$ before
+\emph{Almost every orbit enters $H$.} Let $m_k=\int_J\mathcal P^{k}1$. This is the measure of the set of points whose orbits do not enter $H$ before
 time $k$. Suppose that $m_k$ decreases to a limit $m>0$. By \cref{lem:LY},
 $\operatorname{Var}(\mathcal P^{k}1)\le\frac{C}{1-\theta}$ for all $k$, so $\mathcal P^{k}1\in\mathcal E_B$ with
 $B=\frac{C}{(1-\theta)m}$. Now \cref{lem:cover}(2) gives $m_{k+n}\le(1-\varepsilon)m_k$ for all $k$, hence
@@ -585,19 +642,21 @@ constants $C_1,C_2>0$ and $c_0<\cstar$ with
 \end{theorem}
 
 \begin{proof}
-\emph{The hole.} The multiplier in \cref{thm:cycle} is not $1$, so $b$ is a differentiable function of
-$c$, and $b'\le0<\beta'$. Hence $b-\beta$ has the exact order $\cstar-c$. The function $T$ has a nondegenerate
-maximum with value $-\beta$ at $\xcrit$, because $f''(\xcrit)\ne0$ and $f'(v)>0$. So $|H|$ has the exact
-order $(\cstar-c)^{1/2}$, and it suffices to compare $\mathbb E\,N$ with $1/|H|$.
+\emph{The hole.} We show that $|H|$ has the exact order $(\cstar-c)^{1/2}$. By \cref{thm:cycle}, $-b$ is a fixed
+point of $f^{2}$ with multiplier different from $1$. So by the implicit function theorem $b$ is a differentiable
+function of $c$. Here $b'\le0<\beta'$, and $b-\beta$ vanishes at $\cstar$. Hence $b-\beta$ has the exact order
+$\cstar-c$. The function $T$ has a nondegenerate maximum with value $-\beta$ at $\xcrit$, because
+$f''(\xcrit)\ne0$ and $f'(v)>0$. So $T(x)>-b$ means that $|x-\xcrit|$ is at most of the order $(b-\beta)^{1/2}$,
+and this order is exact. It now suffices to compare $\mathbb E\,N$ with $1/|H|$.
 
 \emph{The mass.} For $c$ close to $\cstar$ we have $M\subset X$. Let $\rho_0$ be the density of $\eta(x)$,
-$\rho_k=\mathcal P^{k}\rho_0$ and $m_k=\int_J\rho_k$. As $f(X)\subset Y$, the first entrance into
-$(-b,-a)$ occurs at an even time, and $N>2k$ with probability $m_k$. So
-$\mathbb E\,N=2\sum_{k\ge0}m_k$. The mass lost in one step is $m_k-m_{k+1}=\int_H\rho_k$.
+$\rho_k=\mathcal P^{k}\rho_0$ and $m_k=\int_J\rho_k$, the probability that the $S$-orbit does not enter $H$
+before time $k$. Since $f(X)\subset Y$, an orbit that enters $H$ at time $j$ has $N=2(j+1)$. So $N>2k$ with
+probability $m_k$, and $\mathbb E\,N=2\sum_{k\ge0}m_k$. The mass lost in one step is $m_k-m_{k+1}=\int_H\rho_k$.
 
 The variation of $\rho_0$ is bounded uniformly in $c$. With $\theta,C$ from \cref{lem:LY} choose $B$ with
 $\rho_0\in\mathcal E_B$ and $\theta B+C<B$. If $\rho_k\in\mathcal E_B$, then
-$m_{k+1}\ge(1-(B+1)|H|)\,m_k$ and $\operatorname{Var}\rho_{k+1}\le(\theta B+C)\,m_k\le B\,m_{k+1}$ for
+$\rho_k\le(B+1)m_k$, so $m_{k+1}\ge(1-(B+1)|H|)\,m_k$ and $\operatorname{Var}\rho_{k+1}\le(\theta B+C)\,m_k\le B\,m_{k+1}$ for
 small $|H|$. So all $\rho_k$ belong to $\mathcal E_B$ when $c$ is close to $\cstar$.
 
 \emph{Lower bound.} We have $m_k-m_{k+1}\le(B+1)|H|\,m_k$. If $\sum m_k<\infty$, summation over $k$ gives
@@ -698,37 +757,55 @@ $2(\Lambda_*+D)-3$. So the bound is smallest at $c=\cstar$, where it depends on 
 than $1.0406>1.019^{2}$ for all $t>1$ and larger than $4.15>2.02^{2}$ for $1.76\le t\le1.766$.
 
 \subsection*{The case $b<t<1$}
-Now $u=-U$ with $U=\varphi(t)\in(0,a)$ and $\tau=\varphi(U)$. Put
-$P=\frac{d\ln\tau}{d\ln t}=A(U)A(t)$.
+Now $u=-U$ with $U=\varphi(t)\in(0,a)$ and $\tau=\varphi(U)$. By~\eqref{eq:logder},
+\[
+  P:=\frac{d\ln\tau}{d\ln t}=A(U)\,A(t) .
+\]
+We first show that $P$ is increasing. Then we remove the singularity of~\eqref{eq:Sprime} at $t=b$ by the mean value
+theorem, and finally we bound the result by a function of one variable.
 
-\emph{$P$ increases.} We have
-$\frac{d\ln P}{d\ln t}=\frac{E(t)}{A(t)}-A(t)\frac{E(U)}{A(U)}$.
-With $Z=1/L(t)$ we have $E(t)/A(t)^{2}>(Z/(1+Z))^{2}$ and, since $a\le a(\cstar)<1/e$,
-$E(U)/A(U)\le U\ln\frac1U+1/\ln\frac1U\le a\ln\frac1a+1/\ln\frac1a$. Both bounds are worst at
-$c=\cstar$, and there the first exceeds the second. Hence $P$ increases, and
-$P\ge P(b)=A(a)A(b)>1$ by \cref{lem:multiplier}. In particular $\tau\ge t$.
+\emph{Step 1: $P$ increases, and $P>1$.} Recall $E(t)=t\,A'(t)$. Since $\frac{d\ln U}{d\ln t}=-A(t)$,
+\[
+  \frac{d\ln P}{d\ln t}=\frac{E(t)}{A(t)}-A(t)\,\frac{E(U)}{A(U)}
+  =A(t)\Bigl(\frac{E(t)}{A(t)^{2}}-\frac{E(U)}{A(U)}\Bigr) .
+\]
+With $Z=1/L(t)$ we have $A(t)=t+Z$ and $E(t)=t+Z^{2}$, so the first quotient is larger than $(Z/(1+Z))^{2}$. In the
+same way
+\[
+  \frac{E(U)}{A(U)}\le U\ln\frac1U+\frac1{\ln(1/U)}\le a\ln\frac1a+\frac1{\ln(1/a)},
+\]
+where the last step uses $U<a\le a(\cstar)<1/e$. As $c$ increases, $b$ decreases and $a$ increases. So the lower bound
+$(Z/(1+Z))^{2}$, which is smallest at $t=b$, and the upper bound are both worst at $c=\cstar$, and there the first
+exceeds the second. Hence $P$ increases, and $P\ge P(b)=A(a)A(b)>1$ by \cref{lem:multiplier}. In particular
+$\tau\ge t$.
 
-\emph{Removing the singularity at $t=b$.} Let $\Phi(t)=t^{3}(t-b)$. Then
+\emph{Step 2: the singularity at $t=b$.} Let $\Phi(t)=t^{3}(t-b)$. Then $\frac{dy}{dt}=\frac b2\,\Phi(t)^{-1/2}$, so
 $|S'|^{2}=\tau'(t)^{2}\,\Phi(t)/\Phi(\tau(t))$. Numerator and
-denominator vanish at $t=b$, so by Cauchy's mean value theorem there is $\xi\in(b,t)$ with
+denominator vanish at $t=b$. By Cauchy's mean value theorem there is $\xi\in(b,t)$ with
 \[
   |S'|^{2}=\frac{2\tau''\Phi+\tau'\Phi'}{\Phi'(\tau)}\Big|_{\xi}
-  \ge\frac{\tau'\Phi'}{\Phi'(\tau)}\Big|_{\xi}
-  =\frac{P\,\xi\,(4\xi-3b)}{\tau\,(4\tau-3b)}\ge\frac{P\,\xi^{2}}{\tau\,(4\tau-3\xi)} .
+  \ge\frac{\tau'\Phi'}{\Phi'(\tau)}\Big|_{\xi},
 \]
-Here $\tau''>0$ because $P>1$ increases, and in the last step we used that the quotient decreases in $b$
-and that $b\le\xi$.
+because $\tau''>0$, as $P>1$ increases. With $\tau'=P\tau/\xi$ and $\Phi'(t)=t^{2}(4t-3b)$ this becomes
+\[
+  |S'|^{2}\ge\frac{P\,\xi\,(4\xi-3b)}{\tau\,(4\tau-3b)}\ge\frac{P\,\xi^{2}}{\tau\,(4\tau-3\xi)} .
+\]
+The last step holds because the quotient decreases in $b$, as $\tau\ge\xi$, and because $b\le\xi$.
 
-\emph{One variable.} Let $Z=1/L(\xi)$, so $\xi=e^{-1/Z}$ and $Z\ge Z_b:=1/L(b)$. The
-equations~\eqref{eq:cab} give $\ln\frac1a=b\,e^{a}/c$ and
+\emph{Step 3: one variable.} From now on $P$, $\tau$, $U$ and $\Lambda=\ln(1/U)$ are taken at $\xi$. Let
+$Z=1/L(\xi)$, so $\xi=e^{-1/Z}$ and $Z\ge Z_b:=1/L(b)$. We bound $P$ from below and $\tau$ from above.
+
+The equations~\eqref{eq:cab} give $\ln\frac1a=b\,e^{a}/c$ and
 \[
   \ln Z_b-\ln\frac1c=\frac{b\,e^{a}}{c}-b-2\ln\frac1c\ge b(\cstar)\Bigl(\frac1c-1\Bigr)-2\ln\frac1c>0 .
 \]
-Hence $\Lambda=\xi+\ln\frac1c+\ln Z\le1+2\ln Z$, and
-$P\ge A(\xi)/\Lambda\ge(\xi+Z)/(1+2\ln Z)$. Also
-$\tau\le c\,(1+\ln\frac1c+\ln Z)$, which increases in $c$. Inserting these bounds with $c=\cstar$
-leaves a function of $Z\ge Z_b(\cstar)$ alone, which is larger than $1.06$. \qed
-
+So $\ln\frac1c\le\ln Z$, and $\Lambda=\xi+\ln\frac1c+\ln Z\le1+2\ln Z$. Since $A(U)\ge1/\Lambda$,
+\[
+  P=A(U)A(\xi)\ge\frac{\xi+Z}{1+2\ln Z} .
+\]
+For $\tau$ we have $\tau=c\,e^{-U}\Lambda\le c\,(1+\ln\frac1c+\ln Z)$, and this bound increases with $c$. Inserting
+both bounds with $c=\cstar$ into the result of Step~2 leaves a function of $Z\ge Z_b(\cstar)$ alone, which is
+larger than $1.06>1.019^{2}$. \qed
 \begin{thebibliography}{9}
 
 \bibitem{CA08}
