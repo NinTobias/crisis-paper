@@ -40,7 +40,8 @@ $\cstar\le c<c_1$ an explicit set is forward invariant and disjoint from the bas
 point; for $c<\cstar$ the critical orbit converges to the fixed point. At $\cstar$ the
 map, extended continuously to a compactification of this set, has topological entropy
 $\tfrac12\ln 3$. Numerically, chaotic transients below
-$\cstar$ have mean lifetime close to $(\cstar-c)^{-1/2}$, as expected for a boundary crisis.
+$\cstar$ have mean lifetime close to $(\cstar-c)^{-1/2}$, which matches the square-root width of
+the gap that opens at the critical point.
 All theorems of this note, including the digits of $\cstar$, are formalised in Lean~4.
 \end{abstract}
 
@@ -59,10 +60,23 @@ collision between the critical orbit and a repelling $2$-cycle, and we locate it
 
 Collisions of this kind are called \emph{crises} and were described by Grebogi, Ott and
 Yorke~\cite{GOY83}, who also studied the lifetime of the transients that such a collision leaves
-behind~\cite{GOY86}. Chaos in the logarithmic map $\ln(a|x|)$ was studied by Kawabe and
+behind~\cite{GOY86}. In their terminology a \emph{boundary crisis} is the collision of a chaotic
+attractor with an unstable periodic orbit on the boundary of its basin. We use the term because
+the numerical picture is of this kind. What we prove is the collision of the critical orbit with
+the $2$-cycle that bounds the immediate basin of the fixed point, and positive topological entropy. We do
+not prove that a chaotic attractor exists for $c\ge\cstar$.
+
+Chaos in the logarithmic map $\ln(a|x|)$ was studied by Kawabe and
 Kondo~\cite{KK91}, singular maps $b-|x|^{z}$ by Cosenza and Alvarez-Llamoza~\cite{CA08}, and the
-family $x+(1-\lambda x)\ln(ax)$ by Sajid~\cite{Sajid20}. We are not aware of earlier work
-on~\eqref{eq:family}.
+family $x+(1-\lambda x)\ln(ax)$ by Sajid~\cite{Sajid20}. Takahasi and Wang~\cite{TW12} consider
+circle maps $x+a+L\ln|\Phi(x)|$, which also have critical points and logarithmic singularities, and
+show that for large $L$ they are nonuniformly expanding for a set of parameters $a$ of positive
+measure. We are not aware of earlier work on~\eqref{eq:family}.
+
+The family is related to the logarithmic map by a change of scale. With $y=x/c$, the map
+$c\ln|x|$ becomes $\ln(c|y|)$, which is the map of~\cite{KK91}, and~\eqref{eq:family} becomes
+$e^{cy}\ln(c|y|)$. The factor $e^{x}$ creates the critical point on which everything below depends:
+the map $c\ln|x|$ has none.
 
 Throughout, orbits that hit $0$ exactly are left out; only countably many starting points are
 affected.
@@ -335,13 +349,24 @@ The statements in this section are not proved.
   \item \emph{Lifetime of transients.} For $c<\cstar$ the mean number of steps before an orbit
         enters $(-b,-a)$ grows approximately like $(\cstar-c)^{-1/2}$ (\cref{fig:crisis}c). A
         least-squares fit over $\cstar-c\le10^{-5}$ gives the exponent $-0.505$; farther from
-        $\cstar$ the decay is steeper.
+        $\cstar$ the decay is steeper. \cref{rem:gap} gives a heuristic explanation of the exponent.
   \item \emph{Lyapunov exponent.} At $\cstar$ the estimated Lyapunov exponent of $f$ on $K$ is
         $0.338$ per step.
   \item \emph{Above the crisis.} For $\cstar<c<c_1$ chaotic behaviour alternates with windows of
-        stable cycles. We do not prove that chaos occurs for a set of parameters of positive
-        measure.
+        stable cycles. We prove neither that $f$ has a chaotic attractor at $\cstar$ nor that chaos
+        occurs for a set of parameters of positive measure.
 \end{itemize}
+
+\begin{remark}\label{rem:gap}
+The theory of~\cite{GOY86} is developed for two-dimensional maps. Here the exponent $-\frac12$ has
+an elementary heuristic explanation. The map $T=f^{2}$ has a nondegenerate local maximum at
+$\xcrit$ with value $-\beta(c)$, because $f''(\xcrit)\ne0$ and $f'(v)>0$. For $c<\cstar$ this value
+exceeds $-b(c)$, and to first order $b-\beta$ is proportional to $\cstar-c$. Hence the points near
+$\xcrit$ that $T$ maps into $(-b,-a)$ form an interval whose length is asymptotically proportional to
+$(\cstar-c)^{1/2}$. If orbits visit a neighbourhood of $\xcrit$ with a bounded positive density,
+the probability of escape per step is proportional to this length, and the mean lifetime to
+$(\cstar-c)^{-1/2}$. We do not prove the assumption on the density.
+\end{remark}
 
 \begin{remark}\label{rem:other}
 A second $2$-cycle $\{p,-N\}$ with $0<p<1<N$ satisfies
@@ -420,7 +445,7 @@ expert has reviewed this note yet.
 \bibitem{CA08}
 M.~G. Cosenza and O.~Alvarez-Llamoza,
 \emph{Chaotic singular maps},
-preprint (2008), \href{https://arxiv.org/abs/0805.0452}{arXiv:0805.0452}.
+Ciencia \textbf{15} (2007), \href{https://arxiv.org/abs/0805.0452}{arXiv:0805.0452}.
 
 \bibitem{GOY83}
 C.~Grebogi, E.~Ott and J.~A. Yorke,
@@ -458,6 +483,13 @@ M.~Sajid,
 including logarithmic map},
 Abstr. Appl. Anal. \textbf{2020} (2020), Article ID 7917184.
 \href{https://doi.org/10.1155/2020/7917184}{doi:10.1155/2020/7917184}.
+
+\bibitem{TW12}
+H.~Takahasi and Q.~Wang,
+\emph{Nonuniformly expanding 1D maps with logarithmic singularities},
+Nonlinearity \textbf{25} (2012), 533--550.
+\href{https://doi.org/10.1088/0951-7715/25/2/533}{doi:10.1088/0951-7715/25/2/533},
+\href{https://arxiv.org/abs/1106.1707}{arXiv:1106.1707}.
 
 \end{thebibliography}
 
