@@ -11,7 +11,6 @@ plt.rcParams.update({"font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9,
                      "pdf.fonttype": 42})
 CSTAR, A0, B0 = 0.207331423184843376, 0.0173682734336, 0.825867897828
 C1, T0, XC = 0.248871817846782, 0.259246356648305, -1.7632228343519
-KAPPA = 0.0972601312276394
 BLUE, ORANGE, GREY = "#1D4ED8", "#C2410C", "#7A7A7A"
 
 

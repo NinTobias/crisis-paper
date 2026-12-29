@@ -30,13 +30,13 @@ a, b, cstar = findroot(crisis, (mpf("0.0174"), mpf("0.826"), mpf("0.2073")))
 print("c*    =", mpm.nstr(cstar, 18), " a =", mpm.nstr(a, 12), " b =", mpm.nstr(b, 12))
 print("multiplier A(a)A(b) at c* =", mpm.nstr(A(a) * A(b), 10))
 
-# Lemma 1: the polynomial-exponential inequality, on a grid
+# Lemma 2: the polynomial-exponential inequality, on a grid
 z = np.logspace(-3, 4, 1_000_001)
 t = np.exp(-1 / z)
 q = 0.5 * z**4 + t * z * (1 - z) * (1 - 2 * z) - 0.5 * t**2
 print("min of LHS / z^4 =", (q / z**4).min(), "(proved: > 0.218)")
 
-# Theorem 2: A(a)A(b) > 1 and c decreasing along the family h(a) = h(b)
+# Lemma 3 and Theorem 4: A(a)A(b) > 1 and c decreasing along the family h(a) = h(b)
 mult, cs = [], []
 for bb in np.linspace(float(t0) + 1e-3, 0.999, 150):
     bb = mpf(bb)
