@@ -1,0 +1,453 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cstar}{c^{*}}
+\newcommand{\xcrit}{x_{*}}
+
+\title[A boundary crisis of $c\,e^{x}\ln|x|$]{An exactly located boundary crisis\\ in the family $c\,e^{x}\ln|x|$}
+\author{Tobias Hellmann}
+\date{Draft of 29 December 2026. Not peer reviewed.}
+
+\begin{document}
+
+\begin{abstract}
+We study the real one-parameter family $f_c(x)=c\,e^{x}\ln|x|$, which has a logarithmic
+singularity and a single critical point. For $0<c<c_1$ with $c_1\approx 0.24887$ an attracting
+fixed point coexists with a repelling $2$-cycle that bounds its immediate basin. We prove that
+this $2$-cycle is unique in $(-1,0)$, that its multiplier exceeds $1$, and that there is exactly
+one parameter $\cstar=0.207331423184843\ldots$ at which the critical orbit lands on it. For
+$\cstar\le c<c_1$ an explicit set is forward invariant and disjoint from the basin of the fixed
+point; for $c<\cstar$ the critical orbit converges to the fixed point. At $\cstar$ the
+map, extended continuously to a compactification of this set, has topological entropy
+$\tfrac12\ln 3$. Numerically, chaotic transients below
+$\cstar$ have mean lifetime close to $(\cstar-c)^{-1/2}$, as expected for a boundary crisis.
+The results on the fixed point, the $2$-cycle and the crisis are formalised in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Consider the family
+\begin{equation}\label{eq:family}
+  f(x)=f_c(x)=c\,e^{x}\ln|x|,\qquad c>0 .
+\end{equation}
+Numerical experiments show an abrupt change near $c\approx 0.2073$
+(\cref{fig:crisis}a). Started at the critical point, the orbit behaves chaotically just above
+this value and settles on a fixed point just below it. We show that the change is caused by a
+collision between the critical orbit and a repelling $2$-cycle, and we locate it exactly.
+
+Collisions of this kind are called \emph{crises} and were described by Grebogi, Ott and
+Yorke~\cite{GOY83}, who also studied the lifetime of the transients that such a collision leaves
+behind~\cite{GOY86}. Chaos in the logarithmic map $\ln(a|x|)$ was studied by Kawabe and
+Kondo~\cite{KK91}, singular maps $b-|x|^{z}$ by Cosenza and Alvarez-Llamoza~\cite{CA08}, and the
+family $x+(1-\lambda x)\ln(ax)$ by Sajid~\cite{Sajid20}. We are not aware of earlier work
+on~\eqref{eq:family}.
+
+Throughout, orbits that hit $0$ exactly are left out; only countably many starting points are
+affected.
+
+\section{Notation}
+
+For $t\in(0,1)$ let $L(t)=\ln(1/t)>0$. On $(-1,0)$ we have $f(-t)=-\varphi(t)$ with
+\[
+  \varphi(t)=c\,e^{-t}L(t),
+\]
+and $\varphi$ decreases strictly from $+\infty$ to $0$. Set
+\begin{equation}\label{eq:Ah}
+  A(t)=t+\frac{1}{L(t)},\qquad h(t)=t\,L(t)\,e^{-t}.
+\end{equation}
+The function $A$ increases strictly from $0$ to $\infty$, so $A(t_0)=1$ for exactly one
+$t_0\in(0,1)$, and $t_0\approx 0.259246$. Since
+\begin{equation}\label{eq:hprime}
+  h'(t)=e^{-t}L(t)\,\bigl(1-A(t)\bigr),
+\end{equation}
+$h$ increases on $(0,t_0)$ and decreases on $(t_0,1)$, with $h(t)\to 0$ at both ends.
+
+\subsection*{The critical point}
+The equation $f'(x)=0$ holds only for $x<0$ with $|x|\ln|x|=1$, that is, at
+$\xcrit=-1/\Omega\approx-1.76322$, where $\Omega=W(1)\approx 0.567143$ is the omega constant.
+Its image is
+\[
+  v=f(\xcrit)=\kappa c,\qquad \kappa=\Omega\,e^{-1/\Omega}\approx 0.0972601 .
+\]
+On $(-\infty,\xcrit]$ the map $f$ increases from $0$ to $v$, and on $[\xcrit,-1]$ it decreases
+from $v$ to $0$.
+
+\section{The fixed point and the \texorpdfstring{$2$}{2}-cycle}
+
+\begin{theorem}\label{thm:fixed}
+The interval $(-1,0)$ contains exactly one fixed point $-s$ of $f$. Its multiplier is $-A(s)$, and
+$|f'(-s)|<1$ if and only if
+\begin{equation}\label{eq:c1}
+  c<c_1:=t_0(1-t_0)\,e^{t_0}=0.248871817846781\ldots
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The equation $s=\varphi(s)$ reads $c=s\,e^{s}/L(s)$. The right-hand side increases strictly from
+$0$ to $\infty$ on $(0,1)$, so $s$ exists, is unique and increases with $c$. Moreover
+\[
+  f'(-s)=\varphi'(s)=-c\,e^{-s}\Bigl(L(s)+\frac1s\Bigr)
+        =-s\Bigl(1+\frac{1}{s\,L(s)}\Bigr)=-A(s).
+\]
+Hence $|f'(-s)|<1$ exactly when $s<t_0$, which means $c<t_0e^{t_0}/L(t_0)$. Since
+$1/L(t_0)=1-t_0$, this is~\eqref{eq:c1}.
+\end{proof}
+
+\begin{lemma}\label{lem:monotone}
+Let $E(t)=t\,A'(t)$. Then $E/A^{3/2}$ is strictly increasing on $(0,1)$.
+\end{lemma}
+
+\begin{proof}
+Put $z=1/L(t)$, so $z$ ranges over $(0,\infty)$ and $t=e^{-1/z}$. From $t\,\frac{dz}{dt}=z^{2}$ we
+get
+\[
+  A=t+z,\qquad E=t+z^{2},\qquad t\,E'=t+2z^{3}.
+\]
+The claim is equivalent to $t\,E'A>\frac32E^{2}$, which after expansion becomes
+\begin{equation}\label{eq:ineq}
+  \tfrac12 z^{4}+t\,z(1-z)(1-2z)-\tfrac12t^{2}>0 .
+\end{equation}
+The function $e^{-1/z}z^{-2}$ is largest at $z=\frac12$, so $t\le 4e^{-2}z^{2}<0.5414\,z^{2}$ and
+$\frac12t^{2}<0.1466\,z^{4}$. The middle term of~\eqref{eq:ineq} is negative only for
+$z\in(\frac12,1)$. There $|(1-z)(1-2z)|\le\frac18$ and $z^{3}\le 2z^{4}$, so its absolute value is
+at most $0.5414\cdot\frac18\cdot 2z^{4}<0.1354\,z^{4}$. The left-hand side of~\eqref{eq:ineq} is
+therefore larger than $0.218\,z^{4}>0$.
+\end{proof}
+
+\begin{lemma}\label{lem:multiplier}
+If $0<a<t_0<b<1$ and $h(a)=h(b)$, then $A(a)A(b)>1$.
+\end{lemma}
+
+\begin{proof}
+Let $e_0=E(t_0)$ and consider
+\[
+  \Psi(t)=\ln h(t)+\frac{2}{e_0}\Bigl(\sqrt{A(t)}+\frac{1}{\sqrt{A(t)}}\Bigr),\qquad 0<t<1 .
+\]
+By~\eqref{eq:hprime}, $h'/h=(1-A)/t$. With $A'=E/t$ this gives
+\[
+  \Psi'(t)=\frac{1-A(t)}{t}\left(1-\frac{E(t)}{e_0\,A(t)^{3/2}}\right).
+\]
+Since $A(t_0)=1$, \cref{lem:monotone} shows that $E/A^{3/2}$ is smaller than $e_0$ on $(0,t_0)$ and
+larger than $e_0$ on $(t_0,1)$. Hence both factors are positive on $(0,t_0)$ and both are negative on
+$(t_0,1)$, so $\Psi$ is strictly increasing on $(0,1)$ and $\Psi(a)<\Psi(b)$. As $h(a)=h(b)$, the
+function $q(x)=x+1/x$ satisfies
+\[
+  q\bigl(1/\sqrt{A(a)}\bigr)=q\bigl(\sqrt{A(a)}\bigr)<q\bigl(\sqrt{A(b)}\bigr).
+\]
+Both $1/\sqrt{A(a)}$ and $\sqrt{A(b)}$ are larger than $1$, where $q$ is strictly increasing. So
+$1/\sqrt{A(a)}<\sqrt{A(b)}$, that is, $A(a)A(b)>1$.
+\end{proof}
+
+\begin{theorem}\label{thm:cycle}
+For $0<c<c_1$ the map $f$ has exactly one $2$-cycle $\{-a,-b\}\subset(-1,0)$, and
+$a<t_0<b$. Its multiplier is $A(a)A(b)>1$, so it is repelling. The function $b=b(c)$ is continuous
+and strictly decreasing, with $b\to1$ as $c\to0$ and $b\to t_0$ as $c\to c_1$. For $c\ge c_1$ there
+is no $2$-cycle in $(-1,0)$.
+\end{theorem}
+
+\begin{proof}
+Let $a<b$. The equations $b=\varphi(a)$ and $a=\varphi(b)$ are equivalent to
+\begin{equation}\label{eq:cab}
+  c=\frac{b\,e^{a}}{L(a)}=\frac{a\,e^{b}}{L(b)} .
+\end{equation}
+The second equality says $h(a)=h(b)$, which forces $a<t_0<b$. Conversely, each $b\in(t_0,1)$ has
+exactly one partner $a=a(b)\in(0,t_0)$ with $h(a)=h(b)$, and~\eqref{eq:cab} then determines $c$.
+The multiplier is
+\[
+  \varphi'(a)\varphi'(b)
+  =b\Bigl(1+\frac{1}{a\,L(a)}\Bigr)\,a\Bigl(1+\frac{1}{b\,L(b)}\Bigr)=A(a)A(b),
+\]
+which exceeds $1$ by \cref{lem:multiplier}.
+
+It remains to show that $c$ is a decreasing function of $b$. From $h(a)=h(b)$
+and~\eqref{eq:hprime},
+\[
+  \frac{a'(b)}{a}=\frac{1-A(b)}{b\,(1-A(a))} .
+\]
+Differentiating $\ln c=\ln a+b-\ln L(b)$ gives
+\[
+  \frac{d\ln c}{db}=\frac{A(b)}{b}+\frac{1-A(b)}{b\,(1-A(a))}
+                   =\frac{1-A(a)A(b)}{b\,(1-A(a))}<0 .
+\]
+As $b\to t_0$ also $a\to t_0$ and $c\to t_0e^{t_0}/L(t_0)=c_1$. As $b\to1$ we have $a\to0$ and
+$c=b\,e^{a}/L(a)\to0$. Hence $b\mapsto c$ is a decreasing bijection from $(t_0,1)$ onto $(0,c_1)$.
+\end{proof}
+
+\begin{corollary}\label{cor:basin}
+For $0<c<c_1$ every point of $(-b,-a)$ converges to the fixed point $-s$ under iteration of $f$.
+\end{corollary}
+
+\begin{proof}
+The map $f$ sends $[-b,-a]$ monotonically onto itself, so $f^{2}$ is increasing on this interval.
+By \cref{thm:fixed,thm:cycle} its only fixed points there are $-b$, $-s$ and $-a$. Since $-s$ is
+attracting, $f^{2}(x)>x$ on $(-b,-s)$ and $f^{2}(x)<x$ on $(-s,-a)$, and the claim follows.
+\end{proof}
+
+\section{The crisis}
+
+Let
+\begin{equation}\label{eq:K}
+  \beta(c)=-f(v)=c\,e^{\kappa c}L(\kappa c),\qquad
+  K=(-\infty,-b]\cup[-a,0)\cup(0,v] .
+\end{equation}
+
+\begin{theorem}\label{thm:crisis}
+There is exactly one $\cstar\in(0,c_1)$ with $\beta(\cstar)=b(\cstar)$, and
+$\cstar=0.207331423184843\ldots$
+\begin{enumerate}
+  \item If $\cstar\le c<c_1$, then $f(K)\subset K$, and no orbit starting in $K$ converges to $-s$.
+  \item If $0<c<\cstar$, then $f(K)\not\subset K$, and the orbit of the critical point $\xcrit$
+        converges to $-s$.
+  \item If $c=\cstar$, then $f^{2}(\xcrit)=-b$: the critical orbit lands on the repelling $2$-cycle.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Images of the pieces of $K$.} Points of $(-\infty,-1)$ are mapped into $(0,v]$, points of
+$(-1,-b]$ into $[-a,0)$, and points of $[-a,0)$ into $(-\infty,-b]$. On $(0,v]$ the map $f$ is
+increasing, because $\ln x+1/x>0$ for $x>0$, so $f((0,v])=(-\infty,-\beta]$. Therefore
+$f(K)\subset K$ if and only if $\beta\ge b$.
+
+\emph{Uniqueness of $\cstar$.} We have
+\[
+  \frac{d\ln\beta}{dc}=\frac1c+\kappa-\frac{1}{c\,L(\kappa c)}>0,
+\]
+since $\kappa c<1/e$ gives $L(\kappa c)>1$. So $\beta$ increases while $b$ decreases by
+\cref{thm:cycle}. As $c\to0$, $\beta\to0$ and $b\to1$; as $c\to c_1$, $\beta\to0.9487\ldots$ and
+$b\to t_0<0.26$. The graphs cross exactly once, and $\beta\ge b$ holds exactly for $c\ge\cstar$.
+
+\emph{Case $c\ge\cstar$.} Then $f(K)\subset K$. The fixed point $-s\in(-b,-a)$ has positive
+distance from $K$, so no orbit in $K$ converges to it.
+
+\emph{Case $c<\cstar$.} Then $\beta<b$. We claim $\beta>s$. The function $e^{-t}L(t)$ is
+decreasing and $s<t_0$, so $s=c\,e^{-s}L(s)>c\,e^{-t_0}L(t_0)>1.04\,c>\kappa c$. Hence
+$L(\kappa c)>L(s)$ and
+\[
+  \beta>c\,L(\kappa c)>c\,e^{-s}L(s)=s .
+\]
+So $f^{2}(\xcrit)=-\beta\in(-b,-s)$. This point is not in $K$, and by \cref{cor:basin} its orbit
+converges to $-s$.
+
+\emph{Case $c=\cstar$.} Here $f^{2}(\xcrit)=-\beta=-b$.
+\end{proof}
+
+At $\cstar$ one finds $a=0.0173682734\ldots$, $b=0.8258678978\ldots$ and the multiplier
+$A(a)A(b)=1.598472\ldots$
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{crisis_figure.pdf}
+  \caption{\textbf{(a)} Long-term orbit of the critical point (grey; $3000$ iterates discarded,
+  $300$ shown) with the fixed point (black), the repelling $2$-cycle (orange, dashed) and
+  $f^{2}(\xcrit)=-\beta(c)$ (blue). The crisis occurs where the blue and orange curves meet.
+  \textbf{(b)} The map $T=f^{2}$ on $(-\infty,-b]$ at $c=\cstar$; dotted: the diagonal. Each of the
+  three branches extends to $-\infty$ beyond the frame. \textbf{(c)} Mean number of steps before an
+  orbit enters $(-b,-a)$, from $20\,000$ random starts for each of $13$ parameters. The dashed line
+  has slope $-\frac12$ and passes through the leftmost point.}
+  \label{fig:crisis}
+\end{figure}
+
+\section{Topological entropy}
+
+So far $f$ is defined on $\R\setminus\{0\}$. In this section we work with a continuous extension to a
+compact interval and denote it by a separate symbol. For $0<c<c_1$ let
+\[
+  \hat f:[-\infty,1]\to[-\infty,1],\qquad
+  \hat f(-\infty)=0,\quad \hat f(0)=-\infty,\quad \hat f(x)=f(x)\ \text{otherwise}.
+\]
+This map is continuous because $c\,e^{x}\ln|x|$ tends to $0$ as $x\to-\infty$ and to $-\infty$ as
+$x\to0$. The two added values form the $2$-cycle $\{-\infty,0\}$ of $\hat f$. Let
+$\overline K=X\cup Y$ with $X=[-\infty,-b]$ and $Y=[-a,v]$, and let $T=\hat f^{\,2}$.
+
+\begin{theorem}\label{thm:entropy}
+\begin{enumerate}
+  \item At $c=\cstar$ the restriction of $\hat f$ to $\overline K$ has topological entropy
+        $\frac12\ln3$. For every $n\ge1$ there are at least $3^{n}-1$ real points $x\in X$ with
+        $T^{n}(x)=x$.
+  \item For $0<c<\cstar$ the map $\hat f$ has topological entropy at least $\frac12\ln3$, and $f$
+        has infinitely many periodic orbits that never enter the basin of $-s$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Split $X$ into $X_1=[-\infty,\xcrit]$, $X_2=[\xcrit,-1]$ and $X_3=[-1,-b]$. On each of these
+intervals $T$ is continuous and strictly monotone, as a composition of monotone branches of
+$\hat f$, and
+\[
+  T(-\infty)=T(-1)=-\infty,\qquad T(\xcrit)=-\beta,\qquad T(-b)=-b .
+\]
+
+(1) If $c=\cstar$, then $\beta=b$ and $T$ maps each $X_i$ onto $X$. By induction $T^{n}|_X$ has
+exactly $3^{n}$ maximal intervals of monotonicity, and it maps each of them onto $X$. By the
+theorem of Misiurewicz and Szlenk~\cite{MS80}, the entropy of $T|_X$ is
+$\lim_{n}\frac1n\ln 3^{n}=\ln3$. The map $\hat f$ sends $X$ onto $Y$ and $Y$ onto $X$, so $T|_X$ and
+$T|_Y$ are semiconjugate to each other and have the same entropy. Hence $\hat f|_{\overline K}$ has
+entropy $\frac12\ln3$. Each of the $3^{n}$ intervals contains a fixed point of $T^{n}$. Interior
+end points of the subdivision are mapped to $-\infty$ or $-b$ and are not fixed, so these fixed
+points are distinct, and only one of them can be $-\infty$.
+
+(2) If $c<\cstar$, then $-\beta>-b$. So $T(X_1)$ and $T(X_2)$ contain $X$, and $T(X_3)=X$. Thus
+$X_1,X_2,X_3$ contain closed intervals with disjoint interiors, each of which $T$ maps onto $X$.
+Such a horseshoe gives entropy at least $\ln3$ for $T$ and at least $\frac12\ln3$ for $\hat f$. As
+in part~(1), it yields at least $3^{n}-1$ real points with $T^{n}(x)=x$ and $T^{k}(x)\in X$ for all
+$k$. Their orbits avoid $0$ and stay in $X\cup\hat f(X)$, so they are periodic orbits of $f$ that
+never converge to $-s$.
+\end{proof}
+
+\begin{remark}
+The entropy does not come from the added points. By the variational principle it is the supremum of
+the measure-theoretic entropies of ergodic $\hat f$-invariant probability measures. Such a measure
+either lives on the cycle $\{-\infty,0\}$, where the entropy is $0$, or gives mass zero to all
+points whose orbits hit $0$ or $-\infty$, and is then an invariant measure of $f$ itself.
+\end{remark}
+
+\section{Numerical observations}\label{sec:numerics}
+
+The statements in this section are not proved.
+
+\begin{itemize}
+  \item \emph{Almost all orbits.} For six values of $c$ between $0.05$ and $0.2072$, all of
+        $150\,000$ random starting points in $K$ eventually entered the basin of $-s$. This
+        suggests that for $c<\cstar$ the set of exceptional points in \cref{thm:entropy}(2) has
+        measure zero.
+  \item \emph{Lifetime of transients.} For $c<\cstar$ the mean number of steps before an orbit
+        enters $(-b,-a)$ grows approximately like $(\cstar-c)^{-1/2}$ (\cref{fig:crisis}c). A
+        least-squares fit over $\cstar-c\le10^{-5}$ gives the exponent $-0.505$; farther from
+        $\cstar$ the decay is steeper.
+  \item \emph{Lyapunov exponent.} At $\cstar$ the estimated Lyapunov exponent of $f$ on $K$ is
+        $0.338$ per step.
+  \item \emph{Above the crisis.} For $\cstar<c<c_1$ chaotic behaviour alternates with windows of
+        stable cycles. We do not prove that chaos occurs for a set of parameters of positive
+        measure.
+\end{itemize}
+
+\begin{remark}
+A second $2$-cycle $\{p,-N\}$ with $0<p<1<N$ satisfies
+\[
+  c=\frac{p\,e^{N}}{\ln N}=\frac{N\,e^{-p}}{L(p)},\qquad
+  \mu=\Bigl(\frac{1}{L(p)}-p\Bigr)\Bigl(N-\frac{1}{\ln N}\Bigr),
+\]
+where $\mu$ is its multiplier. Solving numerically, $\mu=-1$ gives $c=0.2794622756857922$, where a
+period-doubling cascade begins as $c$ decreases, and $\mu=1$ gives $c=1.127011640254029$, where the
+cycle disappears in a fold.
+\end{remark}
+
+\section{Certified digits}
+
+By \cref{thm:crisis} and \cref{thm:cycle}, $\cstar$ is the only zero in $(0,c_1)$ of
+\[
+  H(c)=h\bigl(c\,e^{-\beta(c)}L(\beta(c))\bigr)-h(\beta(c))
+\]
+with $t_0<\beta(c)<1$. The script \texttt{certify.py} evaluates $H$ with outward-rounded interval
+arithmetic and finds $H<0$ at the left and $H>0$ at the right end point of an interval, so $\cstar$
+lies between them:
+\[
+  0.2073314231848433764952324<\cstar<0.2073314231848433764952325 .
+\]
+The other constants in \cref{tab:constants} are enclosed in the same way. These enclosures rely on
+the correctness of the interval library \texttt{mpmath.iv} and are not part of the Lean proof.
+
+\begin{table}[h]
+  \centering
+  \caption{Constants, truncated. All digits shown are certified by interval arithmetic.}
+  \label{tab:constants}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Constant & Definition & Value \\
+    \midrule
+    $\xcrit$ & critical point, $-1/W(1)$ & $-1.763222834351896$ \\
+    $t_0$    & $(1-t_0)\ln(1/t_0)=1$ & $\phantom{-}0.259246356648304$ \\
+    $\cstar$ & $\beta(\cstar)=b(\cstar)$ & $\phantom{-}0.207331423184843$ \\
+    $c_1$    & $t_0(1-t_0)e^{t_0}$ & $\phantom{-}0.248871817846781$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section*{Formal verification}
+
+The file \texttt{lean/Crisis.lean} contains a formal proof, checked by Lean~4.33.0 with
+Mathlib~\cite{Mathlib20}, of \cref{lem:monotone,lem:multiplier,thm:fixed,thm:cycle,thm:crisis} with
+the following exceptions: the decimal digits of the constants, the continuity and the limits of
+$b(c)$ in \cref{thm:cycle}, and the statement $f(K)\not\subset K$ in \cref{thm:crisis}(2).
+\cref{cor:basin} is formalised for starting points in $(-b,-s)$, the case used in
+\cref{thm:crisis}. \Cref{thm:entropy} and \cref{sec:numerics} are not formalised. The proof uses no
+\texttt{sorry} and only the standard axioms of Lean.
+
+\section*{Code and disclosure}
+
+The script \texttt{certify.py} proves the digits in \cref{tab:constants}, \texttt{verify.py} tests
+the lemmas numerically, \texttt{numerics.py} reproduces the first and third observation of
+\cref{sec:numerics}, and \texttt{make\_figure.py} draws \cref{fig:crisis}. The starting point of
+this note was a script by the author that iterates $\ln|x|$ and $e^{x}\ln|x|$. The parameter $c$, the
+question of what causes the crisis, the proofs, the Lean code, the computations and the text of this
+draft were produced with the AI system Claude (Anthropic) in dialogue with the author. No human
+expert has reviewed this note yet.
+
+\begin{thebibliography}{9}
+
+\bibitem{CA08}
+M.~G. Cosenza and O.~Alvarez-Llamoza,
+\emph{Chaotic singular maps},
+preprint (2008), \href{https://arxiv.org/abs/0805.0452}{arXiv:0805.0452}.
+
+\bibitem{GOY83}
+C.~Grebogi, E.~Ott and J.~A. Yorke,
+\emph{Crises, sudden changes in chaotic attractors, and transient chaos},
+Physica D \textbf{7} (1983), 181--200.
+\href{https://doi.org/10.1016/0167-2789(83)90126-4}{doi:10.1016/0167-2789(83)90126-4}.
+
+\bibitem{GOY86}
+C.~Grebogi, E.~Ott and J.~A. Yorke,
+\emph{Critical exponent of chaotic transients in nonlinear dynamical systems},
+Phys. Rev. Lett. \textbf{57} (1986), 1284--1287.
+\href{https://doi.org/10.1103/PhysRevLett.57.1284}{doi:10.1103/PhysRevLett.57.1284}.
+
+\bibitem{KK91}
+T.~Kawabe and Y.~Kondo,
+\emph{Fractal transformation of the one-dimensional chaos produced by logarithmic map},
+Progr. Theoret. Phys. \textbf{85} (1991), 759--769.
+\href{https://doi.org/10.1143/ptp/85.4.759}{doi:10.1143/ptp/85.4.759}.
+
+\bibitem{Mathlib20}
+The mathlib Community,
+\emph{The Lean mathematical library},
+Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs (CPP 2020), 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{MS80}
+M.~Misiurewicz and W.~Szlenk,
+\emph{Entropy of piecewise monotone mappings},
+Studia Math. \textbf{67} (1980), 45--63.
+\href{https://doi.org/10.4064/sm-67-1-45-63}{doi:10.4064/sm-67-1-45-63}.
+
+\bibitem{Sajid20}
+M.~Sajid,
+\emph{Chaotic behaviour and bifurcation in real dynamics of two-parameter family of functions
+including logarithmic map},
+Abstr. Appl. Anal. \textbf{2020} (2020), Article ID 7917184.
+\href{https://doi.org/10.1155/2020/7917184}{doi:10.1155/2020/7917184}.
+
+\end{thebibliography}
+
+\end{document}
