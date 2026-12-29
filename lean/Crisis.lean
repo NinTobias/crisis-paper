@@ -15,10 +15,11 @@ Formal proofs for the note `crisis.tex`. Correspondence with the paper:
 * Corollary 5: `tendsto_fixed` (for starting points in `(-b, -s)`, the case used in Theorem 6)
 * Theorem 6: `existsUnique_crisis`, `K_invariant`, `K_not_tendsto`, `crit_tendsto`, `main`
 
-Not formalised: Theorem 7 (topological entropy), the decimal digits of the constants, continuity
-and end-point limits of `b(c)` in Theorem 4, the starting points in `(-s, -a)` in Corollary 5,
-that `-1/w` is the only critical point, that `f(K) ⊄ K` for `c < c*`, and everything in the
-section on numerical observations.
+The remaining statements of the paper are in the other files of this directory:
+
+* `CrisisMore.lean`: the rest of Theorem 4, Corollary 5 and Theorem 6
+* `EntropyTools.lean`, `CrisisEntropy.lean`: Theorem 7
+* `CrisisDigits.lean`: the digits in Table 1 and the formulas for the second 2-cycle
 
 Convention: in Mathlib `Real.log 0 = 0`, so `f c 0 = 0`. Orbits that hit the singularity `0`
 therefore stay at `0`; the paper leaves them out.
@@ -1393,10 +1394,3 @@ theorem main : ∃ t₀ w cs : ℝ, IsT0 t₀ ∧ IsOmega w ∧ cs ∈ Ioo 0 (c1
 end
 
 end Crisis
-
--- Only the standard axioms `propext`, `Classical.choice` and `Quot.sound` may appear here.
-#print axioms Crisis.main
-#print axioms Crisis.IsFixed.attracting_iff
-#print axioms Crisis.no_cycle
-#print axioms Crisis.IsCycle.repelling
-#print axioms Crisis.IsCycle.unique

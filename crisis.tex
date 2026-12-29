@@ -40,7 +40,7 @@ point; for $c<\cstar$ the critical orbit converges to the fixed point. At $\csta
 map, extended continuously to a compactification of this set, has topological entropy
 $\tfrac12\ln 3$. Numerically, chaotic transients below
 $\cstar$ have mean lifetime close to $(\cstar-c)^{-1/2}$, as expected for a boundary crisis.
-The results on the fixed point, the $2$-cycle and the crisis are formalised in Lean~4.
+All theorems of this note, including the digits of $\cstar$, are formalised in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -342,7 +342,7 @@ The statements in this section are not proved.
         measure.
 \end{itemize}
 
-\begin{remark}
+\begin{remark}\label{rem:other}
 A second $2$-cycle $\{p,-N\}$ with $0<p<1<N$ satisfies
 \[
   c=\frac{p\,e^{N}}{\ln N}=\frac{N\,e^{-p}}{L(p)},\qquad
@@ -359,18 +359,18 @@ By \cref{thm:crisis} and \cref{thm:cycle}, $\cstar$ is the only zero in $(0,c_1)
 \[
   H(c)=h\bigl(c\,e^{-\beta(c)}L(\beta(c))\bigr)-h(\beta(c))
 \]
-with $t_0<\beta(c)<1$. The script \texttt{certify.py} evaluates $H$ with outward-rounded interval
-arithmetic and finds $H<0$ at the left and $H>0$ at the right end point of an interval, so $\cstar$
-lies between them:
+with $t_0<\beta(c)<1$. Evaluating $H$ with rigorous error bounds gives $H<0$ at the left and $H>0$ at
+the right end point of the following interval, so $\cstar$ lies between them:
 \[
   0.2073314231848433764952324<\cstar<0.2073314231848433764952325 .
 \]
-The other constants in \cref{tab:constants} are enclosed in the same way. These enclosures rely on
-the correctness of the interval library \texttt{mpmath.iv} and are not part of the Lean proof.
+The other constants in \cref{tab:constants} are enclosed in the same way. The file
+\texttt{lean/CrisisDigits.lean} proves these bounds in exact rational arithmetic. The script
+\texttt{certify.py} obtains them independently with interval arithmetic.
 
 \begin{table}[h]
   \centering
-  \caption{Constants, truncated. All digits shown are certified by interval arithmetic.}
+  \caption{Constants, truncated. All digits shown are proved in Lean.}
   \label{tab:constants}
   \begin{tabular}{@{}lll@{}}
     \toprule
@@ -386,17 +386,26 @@ the correctness of the interval library \texttt{mpmath.iv} and are not part of t
 
 \section*{Formal verification}
 
-The file \texttt{lean/Crisis.lean} contains a formal proof, checked by Lean~4.33.0 with
-Mathlib~\cite{Mathlib20}, of \cref{lem:monotone,lem:multiplier,thm:fixed,thm:cycle,thm:crisis} with
-the following exceptions: the decimal digits of the constants, the continuity and the limits of
-$b(c)$ in \cref{thm:cycle}, and the statement $f(K)\not\subset K$ in \cref{thm:crisis}(2).
-\cref{cor:basin} is formalised for starting points in $(-b,-s)$, the case used in
-\cref{thm:crisis}. \Cref{thm:entropy} and \cref{sec:numerics} are not formalised. The proof uses no
-\texttt{sorry} and only the standard axioms of Lean.
+All lemmas, theorems and corollaries of this note are proved formally in the directory
+\texttt{lean}, checked by Lean~4.33.0 with Mathlib~\cite{Mathlib20}. The proofs contain no
+\texttt{sorry} and use only the standard axioms of Lean.
+\begin{itemize}
+  \item \texttt{Crisis.lean}, \texttt{CrisisMore.lean}:
+        \cref{thm:fixed,lem:monotone,lem:multiplier,thm:cycle,cor:basin,thm:crisis}.
+  \item \texttt{EntropyTools.lean}, \texttt{CrisisEntropy.lean}: \cref{thm:entropy}, with the
+        definition of topological entropy from Mathlib. The part of the theorem of Misiurewicz and
+        Szlenk that is needed here is proved there and not assumed.
+  \item \texttt{CrisisDigits.lean}: the digits in \cref{tab:constants} and the formulas for $c$ and
+        $\mu$ in \cref{rem:other}.
+\end{itemize}
+Not formalised are the remark on the variational principle, the decimal values of $a$, $b$ and
+$A(a)A(b)$ at $\cstar$, the two numerical solutions in \cref{rem:other}, and the observations in
+\cref{sec:numerics}. In Mathlib $\ln 0=0$, so in the Lean files $f_c(0)=0$; orbits that hit the
+singularity are recorded by the value $0$.
 
 \section*{Code and disclosure}
 
-The script \texttt{certify.py} proves the digits in \cref{tab:constants}, \texttt{verify.py} tests
+The script \texttt{certify.py} checks the digits in \cref{tab:constants}, \texttt{verify.py} tests
 the lemmas numerically, \texttt{numerics.py} reproduces the first and third observation of
 \cref{sec:numerics}, and \texttt{make\_figure.py} draws \cref{fig:crisis}. The starting point of
 this note was a script by the author that iterates $\ln|x|$ and $e^{x}\ln|x|$. The parameter $c$, the
