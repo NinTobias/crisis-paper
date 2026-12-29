@@ -399,18 +399,19 @@ lemma nice_g (i) : Nice (S.g i) :=
 lemma nice_term {φ : ℝ → ℝ} (h : Nice φ) (i) : Nice fun y => S.g i (S.σ i y) * φ (S.σ i y) :=
   ((G.nice_g i).mul h).comp (G.mσ i)
 
+omit G in
 lemma P_eq (φ : ℝ → ℝ) : S.P φ = fun y => S.g 0 (S.σ 0 y) * φ (S.σ 0 y) +
     S.g 1 (S.σ 1 y) * φ (S.σ 1 y) + S.g 2 (S.σ 2 y) * φ (S.σ 2 y) := by
   funext y; unfold Sys.P; rw [Fin.sum_univ_three]
 
 lemma nice_P {φ : ℝ → ℝ} (h : Nice φ) : Nice (S.P φ) := by
-  rw [G.P_eq]
+  rw [Good.P_eq]
   exact ((G.nice_term h 0).add (G.nice_term h 1)).add (G.nice_term h 2)
 
 lemma mass_P {φ : ℝ → ℝ} (h : Nice φ) :
     mass (S.P φ) = mass φ - ∫ x in S.q 1..S.p 2, φ x := by
   unfold mass
-  rw [G.P_eq]
+  rw [Good.P_eq]
   rw [intervalIntegral.integral_add (((G.nice_term h 0).add (G.nice_term h 1)).ii _ _)
     ((G.nice_term h 2).ii _ _), intervalIntegral.integral_add ((G.nice_term h 0).ii _ _)
     ((G.nice_term h 1).ii _ _), G.cv 0 φ h, G.cv 1 φ h, G.cv 2 φ h, G.p0, G.q0, G.q2]
@@ -445,7 +446,7 @@ theorem lasota_yorke {φ : ℝ → ℝ} {V : ℝ} (hN : Nice φ) (h0 : ∀ x ∈
   have k2 := key 2 (K (S.p 2)) V fun x hx => by
     have hx' := G.subO 2 hx
     exact ⟨h1.mono_le m3 hx' hx.1.le, (h2 x hx').2⟩
-  rw [G.P_eq]
+  rw [Good.P_eq]
   refine ((k0.add k1).add k2).mono ?_
   have e1 := G.mass_P hN
   have e2 : 0 ≤ ∫ x in S.q 1..S.p 2, φ x := by
@@ -455,7 +456,7 @@ theorem lasota_yorke {φ : ℝ → ℝ} {V : ℝ} (hN : Nice φ) (h0 : ∀ x ∈
   have e3 : mass (S.P φ) = (∫ x in S.p 0..S.q 0, φ x) + (∫ x in S.p 1..S.q 1, φ x) +
       ∫ x in S.p 2..S.q 2, φ x := by
     unfold mass
-    rw [G.P_eq, intervalIntegral.integral_add (((G.nice_term hN 0).add (G.nice_term hN 1)).ii _ _)
+    rw [Good.P_eq, intervalIntegral.integral_add (((G.nice_term hN 0).add (G.nice_term hN 1)).ii _ _)
       ((G.nice_term hN 2).ii _ _), intervalIntegral.integral_add ((G.nice_term hN 0).ii _ _)
       ((G.nice_term hN 1).ii _ _), G.cv 0 φ hN, G.cv 1 φ hN, G.cv 2 φ hN]
   have e4 := h1.mono_le m2 m3 o3

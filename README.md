@@ -43,15 +43,13 @@ Start with `main` in [`Crisis.lean`](lean/Crisis.lean): it states the crisis the
 | Corollary 5 | `tendsto_fixed_all` | `CrisisMore.lean` |
 | Theorem 6 (crisis) | `main`, `existsUnique_crisis`, `K_invariant` | `Crisis.lean` |
 | Theorem 6, $f(K) \not\subset K$ | `not_K_invariant` | `CrisisMore.lean` |
-| Theorem 7 (entropy) | `entropy_crisis`, `entropy_below` | `CrisisEntropy.lean` |
-| Theorem 7 (periodic points) | `Setup.exists_periodic`, `Setup.infinite_periodic` | `CrisisEntropy.lean` |
+| Theorem 7 (entropy) | `entropy_crisis`, `entropy_below`, `entropy_between` | `CrisisEntropy.lean` |
 | Proposition 9 (expansion) | `expansion` | `Dynamics/Expansion.lean` |
-| Lemma 10 (Lasota–Yorke, uniform constants) | `lasota_yorke`, `uniform` | `Dynamics/Transfer.lean`, `Dynamics/Uniform.lean` |
-| Lemma 11 (covering) | `near_cyl`, `escape` | `Dynamics/Holes.lean` |
+| Lemma 10 (Lasota–Yorke estimate; constants uniform in $c$) | `lasota_yorke`, `uniform` | `Dynamics/Transfer.lean`, `Dynamics/Uniform.lean` |
+| Lemma 11 (spreading of mass) | `minor`, `escape_cone` | `Dynamics/Holes.lean` |
 | Theorem 12 (attractor at the crisis) | `attractor` | `Dynamics/Attractor.lean` |
 | Theorem 13 (below the crisis) | `below_crisis`, `existsUnique_q` | `Dynamics/BelowCrisis.lean` |
 | Theorem 14 (lifetimes) | `lifetime_bounds` | `Dynamics/Lifetime.lean` |
-| Proposition 15 (entropy up to $c_1$) | `entropy_two`, `entropy_between` | `Dynamics/Horseshoe.lean` |
 | Table 1 (digits) | `crisis_digits`, `t0_digits`, `c1_digits`, `crit_digits` | `CrisisDigits.lean` |
 
 [`CheckAxioms.lean`](lean/CheckAxioms.lean) lists the axioms behind each of these. Only the three standard ones appear.
@@ -60,13 +58,13 @@ Start with `main` in [`Crisis.lean`](lean/Crisis.lean): it states the crisis the
 
 | Path | Content |
 |---|---|
-| `paper/` | the note (`crisis.pdf`, `crisis.tex`) and its figure |
+| `paper/` | the note (`crisis.pdf`, `crisis.tex`) and its figures |
 | `lean/` | the Lean 4 project; `EntropyTools.lean` holds two general entropy estimates, `Dynamics.lean` explains the files behind Section 6 |
 | `scripts/certify.py` | independent check of the digits with interval arithmetic |
-| `scripts/certify_expansion.py` | certifies the inequalities behind Section 6 with interval arithmetic |
+| `scripts/certify_expansion.py` | certifies the inequalities in Appendix A with interval arithmetic |
 | `scripts/verify.py` | recomputes the constants and tests the lemmas numerically |
 | `scripts/numerics.py` | simulations: random starting points and the Lyapunov exponent |
-| `scripts/make_figure.py` | draws the figure |
+| `scripts/make_figure.py` | draws the figures |
 | `scripts/generate_digits.py` | writes the numerical part of `CrisisDigits.lean` |
 
 ## Run
@@ -100,4 +98,4 @@ latexmk -pdf crisis.tex
 ## License
 
 - Code (`scripts/`, `lean/`, `.github/`): [MIT](LICENSE)
-- Note and figure (`paper/`) and this README: [CC BY 4.0](LICENSE-CC-BY-4.0)
+- Note and figures (`paper/`) and this README: [CC BY 4.0](LICENSE-CC-BY-4.0)

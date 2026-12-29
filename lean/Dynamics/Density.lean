@@ -111,13 +111,6 @@ lemma dist_P (hh : S.q 1 = S.p 2) {φ ψ : ℝ → ℝ} (hφ : Nice φ) (hψ : N
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => le_of_eq ?_)
   rw [← mul_sub, abs_mul, abs_of_nonneg (G.g0 i _)]
 
-lemma dist_iter (hh : S.q 1 = S.p 2) {φ ψ : ℝ → ℝ} (hφ : Nice φ) (hψ : Nice ψ) :
-    ∀ n, dist1 (S.P^[n] φ) (S.P^[n] ψ) ≤ dist1 φ ψ
-  | 0 => le_rfl
-  | n + 1 => by
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-    exact (G.dist_P hh (G.nice_iter hφ n) (G.nice_iter hψ n)).trans (dist_iter hh hφ hψ n)
-
 lemma var_decay (hh : S.q 1 = S.p 2) {φ : ℝ → ℝ} {V : ℝ} (hN : Nice φ)
     (h : ∀ x ∈ Ioo (0 : ℝ) 1, 0 ≤ φ x) (hV : VB φ (Ioo 0 1) V) :
     ∀ n, VB (S.P^[n] φ) (Ioo 0 1) (θ ^ n * V + 2 * θ / ρ / (1 - θ) * mass φ)

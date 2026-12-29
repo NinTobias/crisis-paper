@@ -136,8 +136,7 @@ lemma a_lt : a ≤ 0.022 := by
 end Sub
 
 /-- Facts at a point `t ∈ [b, 1)`. -/
-structure Pt (c b t : ℝ) : Prop where
-  t_ge : b ≤ t
+structure Pt (c t : ℝ) : Prop where
   t_lt : t < 1
   t0 : 0.82576 ≤ t
   Lt : 0 < L t
@@ -147,12 +146,12 @@ structure Pt (c b t : ℝ) : Prop where
   Lam : L (phi c t) = L c + t + L (L t)
   Lc : L c ≤ L (L t)
 
-lemma Sub.pt (S : Sub w t₀ cs c a b) (h1 : b ≤ t) (h2 : t < 1) : Pt c b t := by
+lemma Sub.pt (S : Sub w t₀ cs c a b) (h1 : b ≤ t) (h2 : t < 1) : Pt c t := by
   have hb := S.b_ge
   have h0 : 0 < t := by linarith
   have hLt := L_pos h0 h2
   have hLb : L t ≤ L b := neg_le_neg (log_le_log (by linarith) h1)
-  refine ⟨h1, h2, hb.trans h1, hLt, hLb.trans S.L_b_lt, mul_pos S.hc (r_pos h0 h2), ?_, ?_, ?_⟩
+  refine ⟨h2, hb.trans h1, hLt, hLb.trans S.L_b_lt, mul_pos S.hc (r_pos h0 h2), ?_, ?_, ?_⟩
   · refine le_trans ?_ S.a_lt
     rw [← S.H.eq_a]
     rcases h1.lt_or_eq with h | h
@@ -164,7 +163,7 @@ lemma Sub.pt (S : Sub w t₀ cs c a b) (h1 : b ≤ t) (h2 : t < 1) : Pt c b t :=
 
 namespace Pt
 
-variable (Q : Pt c b t)
+variable (Q : Pt c t)
 include Q
 
 lemma t_pos : 0 < t := by linarith [Q.t0]

@@ -4,7 +4,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Topology.UniformSpace.OfCompactT2
 
 /-!
-# Theorem 7: topological entropy at the crisis
+# Theorem 7: topological entropy
 
 `fhat c : EReal → EReal` is the continuous extension of `f c` with `-∞ ↦ 0`, `0 ↦ -∞` and
 `+∞ ↦ +∞`. The paper uses its restriction to `[-∞, 1]`. `EReal` is a compact Hausdorff space, so it
@@ -13,8 +13,7 @@ carries exactly one compatible uniform structure, and `coverEntropy` is the topo
 * `continuous_fhat`
 * `entropy_crisis`: at `c = c*` the entropy of `fhat c` on `K̄ = [-∞, -b] ∪ [-a, κ c]` is `log 3 / 2`
 * `entropy_below`: for `0 < c < c*` the entropy of `fhat c` on `[-∞, 1]` is at least `log 3 / 2`
-* `exists_periodic`: at least `3 ^ n - 1` real points with `f^(2n) x = x`
-* `infinite_periodic`: infinitely many periodic points outside the basin of the fixed point
+* `entropy_between`: for `c* ≤ c < c₁` the entropy on `K̄` lies in `[log 2 / 2, log 3 / 2]`
 -/
 
 open Set Filter Topology Dynamics
@@ -694,170 +693,6 @@ theorem entropy_upper (S : Setup w c a b) (hβ : b ≤ beta w c) :
     have := (S.pieces_X hβ i).union (S.pieces_Y hβ i)
     exact this.mono (by omega)
 
-/-! ### Periodic points -/
-
-lemma lap_ordConnected (i : Fin 3) : (lap w b i).OrdConnected := by
-  fin_cases i <;> exact ordConnected_Icc
-
-lemma T_mono_or_anti (S : Setup w c a b) (i : Fin 3) :
-    MonotoneOn (TT c) (lap w b i) ∨ AntitoneOn (TT c) (lap w b i) := by
-  have hw := one_lt_inv S.W
-  have hb := S.b_pos
-  have s1 : lap w b 1 ⊆ Icc ((-(1 / w) : ℝ) : EReal) ((0 : ℝ) : EReal) :=
-    Icc_subset_Icc_right (EReal.coe_le_coe_iff.mpr (by norm_num))
-  have s2 : lap w b 2 ⊆ Icc ((-(1 / w) : ℝ) : EReal) ((0 : ℝ) : EReal) :=
-    Icc_subset_Icc (EReal.coe_le_coe_iff.mpr (by linarith)) (EReal.coe_le_coe_iff.mpr (by linarith))
-  have m1 := (fhat_mono1 S.W S.hc).monotoneOn
-  have m2 := (fhat_anti2 S.W S.hc).antitoneOn
-  have m3 := (fhat_mono3 S.hc (v := kap w * c)).monotoneOn
-  fin_cases i
-  · exact Or.inl fun x hx y hy h => m3 (S.maps1 hx) (S.maps1 hy) (m1 hx hy h)
-  · exact Or.inr fun x hx y hy h => m3 (S.maps2 hy) (S.maps2 hx) (m2 (s1 hx) (s1 hy) h)
-  · exact Or.inl fun x hx y hy h =>
-      m2 (S.neg_a_mem (S.maps3 hy)) (S.neg_a_mem (S.maps3 hx)) (m2 (s2 hx) (s2 hy) h)
-
-lemma Cyl_ordConnected (S : Setup w c a b) : ∀ l, (Cyl w c b (XX b) l).OrdConnected
-  | [] => ordConnected_Icc
-  | i :: l => by
-    have ih := S.Cyl_ordConnected l
-    refine ⟨fun x hx z hz y hy => ?_⟩
-    have hyl := (lap_ordConnected i).out hx.1 hz.1 hy
-    refine ⟨hyl, ?_⟩
-    rcases S.T_mono_or_anti i with m | m
-    · exact ih.out hx.2 hz.2 ⟨m hx.1 hyl hy.1, m hyl hz.1 hy.2⟩
-    · exact ih.out hz.2 hx.2 ⟨m hyl hz.1 hy.2, m hx.1 hyl hy.1⟩
-
-lemma exists_fixed_in_Cyl (S : Setup w c a b) (hβ : beta w c ≤ b) (l : List (Fin 3)) :
-    ∃ x ∈ Cyl w c b (XX b) l, (TT c)^[l.length] x = x := by
-  have hon := S.Cyl_onto hβ (Subset.refl (XX b)) l
-  obtain ⟨p, hp, ep⟩ := hon (show ⊥ ∈ XX b from ⟨bot_le, bot_le⟩)
-  obtain ⟨q, hq, eq⟩ := hon (show ((-b : ℝ) : EReal) ∈ XX b from ⟨bot_le, le_rfl⟩)
-  have hq2 := (S.Cyl_subset (Subset.refl _) l hq).2
-  exact (S.Cyl_ordConnected l).isPreconnected.intermediate_value₂ hp hq
-    (S.continuous_TT.iterate _).continuousOn continuousOn_id (by rw [ep]; exact bot_le)
-    (by rw [eq]; exact hq2)
-
-lemma fhat_coe_iterate {x : ℝ} : ∀ k, (∀ j ≤ k, (fhat c)^[j] (x : EReal) ≠ 0) →
-    (fhat c)^[k] (x : EReal) = (((f c)^[k] x : ℝ) : EReal)
-  | 0, _ => rfl
-  | k + 1, h => by
-    have ih := fhat_coe_iterate k fun j hj => h j (by omega)
-    have h0 : (f c)^[k] x ≠ 0 := by
-      have := h k (by omega); rw [ih] at this; exact_mod_cast this
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, fhat_coe h0]
-
-/-- **Theorem 7**, periodic points: at least `3 ^ n - 1` real solutions of `f^(2n) x = x` in
-`(-∞, -b]` whose orbits avoid the singularity `0`. -/
-theorem exists_periodic (S : Setup w c a b) (hβ : beta w c ≤ b) {n : ℕ} (hn : 0 < n) :
-    ∃ A : Finset ℝ, 3 ^ n ≤ A.card + 1 ∧
-      ∀ x ∈ A, x ≤ -b ∧ (f c)^[2 * n] x = x ∧ ∀ k, (f c)^[k] x ≠ 0 := by
-  classical
-  have hw := one_lt_inv S.W
-  have hb := S.b_pos
-  choose pt hpt hfix using fun v : Fin n → Fin 3 => S.exists_fixed_in_Cyl hβ (List.ofFn v)
-  have hfix' : ∀ v, (TT c)^[n] (pt v) = pt v := fun v => by
-    have := hfix v; rwa [List.length_ofFn] at this
-  have hinj : Function.Injective pt := by
-    intro v v' e
-    by_contra hv
-    have hl : (List.ofFn v).length = (List.ofFn v').length := by simp
-    obtain ⟨i, hi, h⟩ := S.Cyl_inter _ _ hl (fun e => hv (List.ofFn_injective e)) (pt v)
-      (hpt v) (by rw [e]; exact hpt v')
-    obtain ⟨h1, h2⟩ := S.Cyl_orbit (Subset.refl _) _ _ (hpt v)
-    have hX : (TT c)^[i + 1] (pt v) ∈ XX b := by
-      rcases (Nat.succ_le_of_lt hi).lt_or_eq with h' | h'
-      · exact h1 _ h'
-      · rw [show i + 1 = _ from h']; exact h2
-    rcases S.stuck hβ hi h hX with e' | e' <;> rw [hfix v] at e' <;> rw [e'] at h
-    · rw [Function.iterate_fixed S.T_bot] at h
-      rcases h with h | h <;> exact absurd h (EReal.bot_lt_coe _).ne
-    · rw [Function.iterate_fixed S.T_b] at h
-      rcases h with h | h
-      · have := EReal.coe_eq_coe_iff.mp h; linarith [S.H.b_lt_one]
-      · have := EReal.coe_eq_coe_iff.mp h; linarith [S.H.b_lt_one]
-  let B : Finset EReal := (Finset.univ.image pt).erase ⊥
-  have hB : ∀ y ∈ B, ∃ x : ℝ, y = x ∧ x ≤ -b := by
-    intro y hy
-    obtain ⟨h1, h2⟩ := Finset.mem_erase.mp hy
-    obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp h2
-    have h3 := (S.Cyl_subset (Subset.refl _) _ (hpt v)).2
-    generalize pt v = y at h1 h3
-    induction y with
-    | bot => exact absurd rfl h1
-    | top => exact absurd h3 (not_le.mpr (EReal.coe_lt_top _))
-    | coe x => exact ⟨x, rfl, EReal.coe_le_coe_iff.mp h3⟩
-  refine ⟨B.image EReal.toReal, ?_, ?_⟩
-  · have h1 : (B.image EReal.toReal).card = B.card := by
-      refine Finset.card_image_of_injOn fun x hx y hy e => ?_
-      obtain ⟨x, rfl, -⟩ := hB x hx
-      obtain ⟨y, rfl, -⟩ := hB y hy
-      simpa using e
-    have h2 : (Finset.univ.image pt).card = 3 ^ n := by
-      rw [Finset.card_image_of_injective _ hinj]; simp
-    have h3 := Finset.pred_card_le_card_erase (s := Finset.univ.image pt) (a := ⊥)
-    rw [h1, ← h2]; exact Nat.sub_le_iff_le_add.mp h3
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨x, rfl, hxb⟩ := hB y hy
-    obtain ⟨v, -, hv⟩ := Finset.mem_image.mp (Finset.mem_erase.mp hy).2
-    have hper : (fhat c)^[2 * n] (x : EReal) = x := by
-      rw [Function.iterate_mul]; have := hfix' v; rwa [hv] at this
-    have hx0 : x < 0 := by linarith
-    have trap : ∀ m, ∀ z : EReal, (z = ⊥ ∨ z = 0) → ((fhat c)^[m] z = ⊥ ∨ (fhat c)^[m] z = 0) := by
-      intro m
-      induction m with
-      | zero => exact fun z hz => hz
-      | succ m ih =>
-        intro z hz
-        rw [Function.iterate_succ_apply]
-        refine ih _ ?_
-        rcases hz with rfl | rfl
-        · right; simp
-        · left; simp
-    have avoid : ∀ k, (fhat c)^[k] (x : EReal) ≠ 0 := by
-      intro k hk
-      have h1 : (fhat c)^[2 * n * k] (x : EReal) = x := by
-        rw [Function.iterate_mul]; exact Function.iterate_fixed hper k
-      have h2 : k ≤ 2 * n * k := Nat.le_mul_of_pos_left k (by omega)
-      obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le h2
-      rw [hm, add_comm, Function.iterate_add_apply] at h1
-      rcases trap m _ (Or.inr hk) with h | h <;> rw [h] at h1
-      · exact absurd h1 (EReal.bot_lt_coe _).ne
-      · have : (0 : ℝ) = x := by exact_mod_cast h1
-        linarith
-    rw [EReal.toReal_coe]
-    refine ⟨hxb, ?_, fun k => ?_⟩
-    · have := fhat_coe_iterate (c := c) (x := x) (2 * n) fun j _ => avoid j
-      rw [hper] at this; exact_mod_cast this.symm
-    · have h1 := fhat_coe_iterate (c := c) (x := x) k fun j _ => avoid j
-      have := avoid k; rw [h1] at this; exact_mod_cast this
-
-/-- **Theorem 7 (2)**: infinitely many periodic points that never reach the basin of `-s`. -/
-theorem infinite_periodic (S : Setup w c a b) (hβ : beta w c ≤ b) {s : ℝ} (Fs : IsFixed c s) :
-    {x : ℝ | (∃ n > 0, (f c)^[n] x = x) ∧ (∀ k, (f c)^[k] x ≠ 0) ∧
-      ¬ Tendsto (fun n => (f c)^[n] x) atTop (𝓝 (-s))}.Infinite := by
-  intro hfin
-  obtain ⟨n, hn⟩ : ∃ n, hfin.toFinset.card + 1 < 3 ^ (n + 1) := by
-    refine ⟨hfin.toFinset.card, ?_⟩
-    have := Nat.lt_pow_self (n := hfin.toFinset.card + 1) (a := 3) (by norm_num)
-    exact this
-  obtain ⟨A, hA, hA'⟩ := S.exists_periodic hβ (Nat.succ_pos n)
-  have hsub : A ⊆ hfin.toFinset := by
-    intro x hx
-    obtain ⟨h1, h2, h3⟩ := hA' x hx
-    rw [Set.Finite.mem_toFinset]
-    refine ⟨⟨2 * n.succ, by omega, h2⟩, h3, fun hT => ?_⟩
-    have h4 : Tendsto (fun m : ℕ => (f c)^[2 * n.succ * m] x) atTop (𝓝 (-s)) :=
-      hT.comp (tendsto_atTop_mono (fun m => Nat.le_mul_of_pos_left m (by omega)) tendsto_id)
-    have h5 : ∀ m : ℕ, (f c)^[2 * n.succ * m] x = x := fun m => by
-      rw [Function.iterate_mul]; exact Function.iterate_fixed h2 m
-    simp only [h5] at h4
-    have h6 : x = -s := tendsto_nhds_unique tendsto_const_nhds h4
-    linarith [(Fs.between S.hc S.H).2]
-  have := Finset.card_le_card hsub
-  rw [Nat.succ_eq_add_one] at hA
-  omega
-
 end Setup
 
 /-- **Theorem 7 (1)**: at the crisis the topological entropy of `fhat c` on
@@ -880,11 +715,68 @@ theorem entropy_below (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : cs < c1
   refine (S.entropy_lower (beta_lt_b W ht hcs C hc hlt H).le).trans (coverEntropy_monotone _ ?_)
   exact Icc_subset_Icc_right (EReal.coe_le_coe_iff.mpr (by linarith [S.b_pos]))
 
-/-- Between the crisis and `c₁` the entropy on `K̄` is at most `log 3 / 2`. -/
-theorem entropy_above (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : 0 < cs) (C : IsCrisis w cs)
+/-- For `0 < c < c₁` the second iterate maps `[-∞, x*]` and `[x*, -1]` onto sets that contain
+`[-∞, -1]`, and the common end point `x*` leaves `[-∞, -1]`. -/
+theorem entropy_two (W : IsOmega w) (ht : IsT0 t₀) (hc : 0 < c) (hc1 : c < c1 t₀) :
+    ((Real.log 2 / 2 : ℝ) : EReal) ≤ coverEntropy (fhat c) (Icc ⊥ ((-1 : ℝ) : EReal)) := by
+  obtain ⟨a, b, H⟩ := exists_cycle ht hc hc1
+  have S : Setup w c a b := ⟨W, hc, H⟩
+  have hw := one_lt_inv W
+  have hβ : beta w c < 1 := beta_lt_one W hc (hc1.trans (c1_lt ht))
+  have hcont := S.continuous_TT
+  have hle : ((-(1 / w) : ℝ) : EReal) ≤ ((-1 : ℝ) : EReal) := EReal.coe_le_coe_iff.mpr (by linarith)
+  have hβ' : ((-1 : ℝ) : EReal) < ((-beta w c : ℝ) : EReal) := EReal.coe_lt_coe_iff.mpr (by linarith)
+  set F : Set EReal := Icc ⊥ ((-1 : ℝ) : EReal) with hF
+  -- the two laps
+  have onto0 : F ⊆ TT c '' Icc ⊥ ((-(1 / w) : ℝ) : EReal) := by
+    have := intermediate_value_Icc (bot_le : ⊥ ≤ ((-(1 / w) : ℝ) : EReal)) hcont.continuousOn
+    rw [S.T_bot, S.T_crit] at this
+    exact (Icc_subset_Icc_right hβ'.le).trans this
+  have onto1 : F ⊆ TT c '' Icc ((-(1 / w) : ℝ) : EReal) ((-1 : ℝ) : EReal) := by
+    have := intermediate_value_Icc' hle hcont.continuousOn
+    rw [S.T_neg_one, S.T_crit] at this
+    exact (Icc_subset_Icc_right hβ'.le).trans this
+  set P : Fin 2 → Set EReal := ![Icc ⊥ ((-(1 / w) : ℝ) : EReal) ∩ TT c ⁻¹' F,
+    Icc ((-(1 / w) : ℝ) : EReal) ((-1 : ℝ) : EReal) ∩ TT c ⁻¹' F] with hP
+  have hd : Disjoint (P 0) (P 1) := by
+    rw [Set.disjoint_left]
+    rintro x ⟨h1, h2⟩ ⟨h3, -⟩
+    have e : x = ((-(1 / w) : ℝ) : EReal) := le_antisymm h1.2 h3.1
+    rw [e, mem_preimage, S.T_crit] at h2
+    exact absurd h2.2 (not_le.mpr hβ')
+  have := entropy_ge_of_onto (g := fhat c) (F := F) (N := 2) (P := P) (by norm_num)
+    (fun i => by
+      fin_cases i
+      · exact isClosed_Icc.inter (isClosed_Icc.preimage hcont)
+      · exact isClosed_Icc.inter (isClosed_Icc.preimage hcont))
+    (fun i j hij => by
+      fin_cases i <;> fin_cases j
+      · exact absurd rfl hij
+      · exact hd
+      · exact hd.symm
+      · exact absurd rfl hij)
+    (fun i => by
+      fin_cases i
+      · exact inter_subset_left.trans (Icc_subset_Icc_right hle)
+      · exact inter_subset_left.trans (Icc_subset_Icc_left bot_le))
+    (fun i y hy => by
+      fin_cases i
+      · obtain ⟨x, hx, e⟩ := onto0 hy
+        exact ⟨x, ⟨hx, by rw [mem_preimage, e]; exact hy⟩, e⟩
+      · obtain ⟨x, hx, e⟩ := onto1 hy
+        exact ⟨x, ⟨hx, by rw [mem_preimage, e]; exact hy⟩, e⟩)
+    ⟨⊥, bot_le, bot_le⟩
+  simpa using this
+
+/-- **Theorem 7 (3)**: between the crisis and `c₁` the entropy on `K̄` lies in `[ln 2/2, ln 3/2]`. -/
+theorem entropy_between (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : 0 < cs) (C : IsCrisis w cs)
     (hle : cs ≤ c) (hc1 : c < c1 t₀) (H : IsCycle c a b) :
-    coverEntropy (fhat c) (XX b ∪ YY w c a) ≤ ((Real.log 3 / 2 : ℝ) : EReal) :=
-  (⟨W, hcs.trans_le hle, H⟩ : Setup w c a b).entropy_upper (b_le_beta W ht hcs C hle hc1 H)
+    ((Real.log 2 / 2 : ℝ) : EReal) ≤ coverEntropy (fhat c) (XX b ∪ YY w c a) ∧
+      coverEntropy (fhat c) (XX b ∪ YY w c a) ≤ ((Real.log 3 / 2 : ℝ) : EReal) := by
+  refine ⟨(entropy_two W ht (hcs.trans_le hle) hc1).trans (coverEntropy_monotone _ ?_),
+    (⟨W, hcs.trans_le hle, H⟩ : Setup w c a b).entropy_upper (b_le_beta W ht hcs C hle hc1 H)⟩
+  refine Subset.trans (Icc_subset_Icc_right ?_) subset_union_left
+  exact EReal.coe_le_coe_iff.mpr (by linarith [H.b_lt_one])
 
 end
 

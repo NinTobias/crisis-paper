@@ -79,11 +79,4 @@ theorem preimage_iterate_null (W : IsOmega w) (hc : 0 < c) {s : Set ℝ} (hs : v
     rw [Function.iterate_succ, preimage_comp]
     exact preimage_null W hc (preimage_iterate_null W hc hs n)
 
-/-- Almost no orbit meets `0`. -/
-lemma ae_ne_zero (W : IsOmega w) (hc : 0 < c) : ∀ᵐ x : ℝ, ∀ n, (f c)^[n] x ∉ ({0, -1, 1} : Set ℝ) := by
-  refine ae_all_iff.mpr fun n => ?_
-  rw [ae_iff]
-  simp only [not_not]
-  exact preimage_iterate_null W hc ((Set.toFinite _).measure_zero _) n
-
 end Crisis

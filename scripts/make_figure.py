@@ -1,4 +1,5 @@
-"""Draws paper/crisis_figure.pdf and .png (needs numpy, scipy, matplotlib). Runs in a few seconds."""
+"""Draws paper/crisis_figure.pdf, crisis_figure.png and expanding_map.pdf (needs numpy, scipy,
+matplotlib). Runs in a few seconds."""
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -109,3 +110,31 @@ for axis, letter, dx in ((ax, "a", -0.075), (bx, "b", -0.19), (cx, "c", -0.19)):
 out = Path(__file__).resolve().parent.parent / "paper"
 fig.savefig(out / "crisis_figure.pdf", dpi=400, bbox_inches="tight")
 fig.savefig(out / "crisis_figure.png", dpi=220, bbox_inches="tight")
+
+# Figure 2: the map S in the expanding coordinate y = sqrt(1 - b/|x|)
+fig, axes = plt.subplots(1, 2, figsize=(5.6, 2.75), layout="constrained", sharey=True)
+for axis, c, title in ((axes[0], CSTAR, "$c=c^*$"), (axes[1], 0.205, "$c=0.205$")):
+    b = brentq(lambda q: brentq(lambda t: h(t) - h(q), 1e-14, T0) * np.exp(q) / -np.log(q) - c,
+               T0 + 1e-6, 0.99)
+    eta = lambda x: np.sqrt(np.clip(1 - b / np.abs(x), 0, None))
+    top = lambda x: f(f(x, c), c) + b                 # positive in the hole H
+    if c == CSTAR:
+        e1 = e2 = XC
+    else:
+        e1, e2 = brentq(top, -3, XC), brentq(top, XC, -1.01)
+        axis.axvspan(eta(e2), eta(e1), color=ORANGE, alpha=0.3, lw=0)
+        axis.text((eta(e1) + eta(e2)) / 2, 0.5, "$H$", color="#9A3412", ha="center", fontsize=9)
+    # points that accumulate at the ends of I_3, I_2 (at -1 and at the hole) and I_1
+    near = np.append(0, np.logspace(-15, 0, 600))
+    for x in (-1 + (1 - b) * near, -1 - (-e2 - 1) / 2 * near, e2 + (-e2 - 1) / 2 * near,
+              e1 - 1e5 * near):
+        with np.errstate(divide="ignore"):            # f(-1) = 0, f(0) = -infinity
+            axis.plot(eta(x), eta(np.minimum(f(f(x, c), c), -b)), color=BLUE, lw=1.5)
+    axis.plot([0, 1], [0, 1], color="#6B6B6B", lw=0.9, ls=":")
+    for q, label in ((eta(-1) / 2, "$I_3$"), ((eta(-1) + eta(e2)) / 2, "$I_2$"),
+                     ((eta(e1) + 1) / 2, "$I_1$")):
+        axis.text(q, -0.075, label, ha="center", va="center", fontsize=9)
+    axis.set(xlim=(0, 1), ylim=(-0.13, 1.03), xlabel="$y$", title=title, xticks=[0, 0.5, 1],
+             yticks=[0, 0.5, 1])
+axes[0].set_ylabel("$S(y)$")
+fig.savefig(out / "expanding_map.pdf", bbox_inches="tight")

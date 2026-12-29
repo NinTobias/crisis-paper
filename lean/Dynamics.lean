@@ -2,7 +2,6 @@ import Dynamics.Expansion
 import Dynamics.BelowCrisis
 import Dynamics.Lifetime
 import Dynamics.Attractor
-import Dynamics.Horseshoe
 
 /-!
 # Section 6 of the paper
@@ -18,5 +17,4 @@ import Dynamics.Horseshoe
 * `Dynamics.InvariantMeasure`, `TypicalOrbits`, `Drift`, `Attractor`: Theorem 12.
 * `Dynamics.NullSets`, `Orbits`, `BelowCrisis`: Theorem 13.
 * `Dynamics.HoleSize`, `Lifetime`: Theorem 14.
-* `Dynamics.Horseshoe`: Proposition 15.
 -/

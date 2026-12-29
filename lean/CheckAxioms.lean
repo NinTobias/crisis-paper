@@ -35,21 +35,19 @@ open Crisis
 #print axioms continuous_fhat
 #print axioms entropy_crisis
 #print axioms entropy_below
-#print axioms Setup.exists_periodic
-#print axioms Setup.infinite_periodic
--- Digits and the second 2-cycle
+#print axioms entropy_between
+-- Table 1
 #print axioms crisis_digits
 #print axioms t0_digits
 #print axioms c1_digits
 #print axioms crit_digits
-#print axioms other_cycle
 -- Proposition 9
 #print axioms expansion
 -- Lemmas 10 and 11
 #print axioms Transfer.Good.lasota_yorke
 #print axioms uniform
-#print axioms Transfer.Good.near_cyl
-#print axioms Transfer.Good.escape
+#print axioms Transfer.minor
+#print axioms Transfer.Good.escape_cone
 -- Theorem 12
 #print axioms attractor
 -- Theorem 13
@@ -57,6 +55,3 @@ open Crisis
 #print axioms below_crisis
 -- Theorem 14
 #print axioms lifetime_bounds
--- Proposition 15
-#print axioms entropy_two
-#print axioms entropy_between

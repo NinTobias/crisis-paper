@@ -123,7 +123,6 @@ lemma OL_ord (i : Idx w t₀ cs cm) : (OL i).OrdConnected :=
 lemma OR_ord (i : Idx w t₀ cs cm) : (OR i).OrdConnected :=
   ⟨fun _ hx _ _ _ hz => OR_up i hx hz.1⟩
 
-lemma one_lt_OL (i : Idx w t₀ cs cm) {t : ℝ} (ht : t ∈ OL i) : 1 < t := ht.1
 lemma one_lt_OR (i : Idx w t₀ cs cm) {t : ℝ} (ht : t ∈ OR i) : 1 < t :=
   (one_lt_winv i.sub.W).trans ht.1
 

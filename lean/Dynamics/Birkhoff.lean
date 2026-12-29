@@ -20,20 +20,24 @@ noncomputable def maxSum (T : α → α) (g : α → ℝ) : ℕ → α → ℝ
   | 0, _ => 0
   | n + 1, x => max (maxSum T g n x) (birkhoffSum T g (n + 1) x)
 
+omit [MeasurableSpace α] in
 lemma maxSum_nonneg (n : ℕ) (x : α) : 0 ≤ maxSum T g n x := by
   induction n with
   | zero => simp [maxSum]
   | succ n ih => exact ih.trans (le_max_left _ _)
 
+omit [MeasurableSpace α] in
 lemma maxSum_mono (x : α) : Monotone fun n => maxSum T g n x :=
   monotone_nat_of_le_succ fun _ => le_max_left _ _
 
+omit [MeasurableSpace α] in
 lemma sum_le_maxSum {k n : ℕ} (h : k ≤ n) (x : α) : birkhoffSum T g k x ≤ maxSum T g n x := by
   refine le_trans ?_ (maxSum_mono x h)
   cases k with
   | zero => simp [maxSum]
   | succ k => exact le_max_right _ _
 
+omit [MeasurableSpace α] in
 lemma exists_eq_of_pos {n : ℕ} {x : α} (h : 0 < maxSum T g n x) :
     ∃ k < n, maxSum T g n x = birkhoffSum T g (k + 1) x := by
   induction n with
@@ -55,7 +59,7 @@ lemma integrable_sum (hT : MeasurePreserving T μ μ) (hg : Integrable g μ) (n 
 lemma integrable_maxSum (hT : MeasurePreserving T μ μ) (hg : Integrable g μ) (n : ℕ) :
     Integrable (maxSum T g n) μ := by
   induction n with
-  | zero => simpa [maxSum] using (integrable_zero α ℝ μ)
+  | zero => simp [maxSum]
   | succ n ih => exact ih.sup (integrable_sum hT hg (n + 1))
 
 /-- The maximal ergodic inequality. -/
@@ -95,6 +99,7 @@ lemma maximal (hT : MeasurePreserving T μ μ) (hg : Integrable g μ) (hm : Meas
 
 variable [IsProbabilityMeasure μ]
 
+omit [IsProbabilityMeasure μ] in
 /-- If the mean is negative, the Birkhoff sums are bounded above almost everywhere. -/
 lemma bddAbove_of_neg (hT : Ergodic T μ) (hg : Integrable g μ) (hm : Measurable g)
     (hneg : ∫ x, g x ∂μ < 0) : ∀ᵐ x ∂μ, BddAbove (range fun n => birkhoffSum T g n x) := by

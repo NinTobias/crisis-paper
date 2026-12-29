@@ -52,14 +52,6 @@ namespace Good
 variable (G : Good S r θ ρ)
 include G
 
-lemma sig_mem : ∀ (l : List (Fin 3)), ∀ y ∈ Icc (0 : ℝ) 1, sig S l y ∈ Icc (0 : ℝ) 1
-  | [], _, hy => hy
-  | i :: l, _, hy => sig_mem l _ (G.mC i hy)
-
-lemma sig_memO : ∀ (l : List (Fin 3)), ∀ y ∈ Ioo (0 : ℝ) 1, sig S l y ∈ Ioo (0 : ℝ) 1
-  | [], _, hy => hy
-  | i :: l, _, hy => sig_memO l _ (G.mI i hy)
-
 lemma sig_contr : ∀ (l : List (Fin 3)), ∀ x ∈ Icc (0 : ℝ) 1, ∀ y ∈ Icc (0 : ℝ) 1,
     |sig S l x - sig S l y| ≤ r ^ l.length * |x - y|
   | [], _, _, _, _ => by simp [sig]
@@ -253,7 +245,7 @@ lemma Cone.half {B : ℝ} {φ : ℝ → ℝ} (h : Cone B φ) {ℓ : ℕ} (hℓ :
       nlinarith
     nlinarith
 
-/-- **Minorisation.** The constants depend only on `r`, `η`, `B` and `δ₀`. -/
+/-- **Lemma 11 (1)** (minorisation). The constants depend only on `r`, `η`, `B` and `δ₀`. -/
 theorem minor (hr1 : r < 1) {η : ℝ → ℝ} (hη : Rate η) (B : ℝ) {δ₀ : ℝ}
     (hδ : δ₀ ∈ Ioc (0 : ℝ) (1 / 2)) :
     ∃ (n : ℕ) (κ h₀ : ℝ), 0 < κ ∧ 0 < h₀ ∧ ∀ (S : Sys) (θ ρ : ℝ), Good S r θ ρ → Pos S η →
@@ -325,7 +317,7 @@ lemma loss {φ : ℝ → ℝ} (hN : Nice φ) (h : ∀ x ∈ Ioo (0 : ℝ) 1, 0 �
   have e2 := intervalIntegral.integral_add_adjacent_intervals (hN.ii (S.q 1) v) (hN.ii v (S.p 2))
   linarith [h3 _ _ le_rfl hu (huv.trans hv), h3 _ _ (hu.trans huv) hv le_rfl]
 
-/-- **Lemma 11**: every interval contains an interval that is mapped into the hole. -/
+/-- Every interval contains an interval that is mapped into the hole. -/
 lemma escape {η : ℝ → ℝ} (hη : Rate η) (hP : Pos S η) (hh : S.q 1 < S.p 2) {a b : ℝ} (ha : 0 ≤ a)
     (hab : a < b) (hb : b ≤ 1) : ∃ (n : ℕ) (ε : ℝ), 0 < ε ∧ ε ≤ 1 ∧ ∀ φ, Nice φ →
       (∀ x ∈ Ioo (0 : ℝ) 1, 0 ≤ φ x) → ∀ m, 0 ≤ m → (∀ x ∈ Ioo a b, m ≤ φ x) →
@@ -381,7 +373,8 @@ lemma escape {η : ℝ → ℝ} (hη : Rate η) (hP : Pos S η) (hh : S.q 1 < S.
     gcongr; exact min_le_right _ _
   linarith
 
-/-- A fixed proportion of the mass of a function of the cone escapes in a bounded time. -/
+/-- **Lemma 11 (2)**: a fixed proportion of the mass of a function of the cone escapes in a bounded
+time. -/
 lemma escape_cone {η : ℝ → ℝ} (hη : Rate η) (hP : Pos S η) (hh : S.q 1 < S.p 2) (B : ℝ) :
     ∃ (n : ℕ) (ε : ℝ), 0 < ε ∧ ε ≤ 1 ∧ ∀ φ, Cone B φ → mass (S.P^[n] φ) ≤ (1 - ε) * mass φ := by
   obtain ⟨ℓ, hℓ, hℓ0⟩ : ∃ ℓ : ℕ, 2 * B < ℓ ∧ 0 < ℓ := by

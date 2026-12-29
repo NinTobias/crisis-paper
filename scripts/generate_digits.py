@@ -136,14 +136,14 @@ def sign(c, name, below):
     Eq2, _ = ex(q2, "lo")
     Eg1, _ = ex(g1, "hi")
     Eg2, _ = ex(g2, "lo")
-    EA1, YA1 = ex(A1, "lo")
-    EA2, YA2 = ex(A2, "hi")
     if below:
+        EA1, YA1 = ex(A1, "lo")
         assert C * m(g2) / m(YA1) < m(B1), C * m(g2) / m(YA1) - m(B1)
         concl = f"{lit(c)} * r ({lit(c)} * r (beta w {lit(c)})) < beta w {lit(c)}"
         fin = f"""  refine lt_of_le_of_lt h4 (lt_of_lt_of_le ?_ h1)
   exact lt_of_le_of_lt (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (by norm_num) (by norm_num) {EA1}) (by norm_num)) (by norm_num)"""
     else:
+        EA2, YA2 = ex(A2, "hi")
         assert C * m(g1) / m(YA2) > m(B2)
         concl = f"beta w {lit(c)} < {lit(c)} * r ({lit(c)} * r (beta w {lit(c)}))"
         fin = f"""  refine lt_of_le_of_lt h2 (lt_of_lt_of_le ?_ h3)

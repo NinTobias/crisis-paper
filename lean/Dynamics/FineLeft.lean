@@ -170,7 +170,7 @@ variable (i : Idx w t₀ cs cm)
 lemma O0_sub : O0 i ⊆ Ioo 0.825 1 := Ioo_subset_Ioo_left (by linarith [i.sub.b_ge])
 lemma O0_sub' : O0 i ⊆ Ioo 0.82 1 := Ioo_subset_Ioo_left (by linarith [i.sub.b_ge])
 
-lemma pt (ht : t ∈ O0 i) : Pt i.c i.b t := i.sub.pt ht.1.le ht.2
+lemma pt (ht : t ∈ O0 i) : Pt i.c t := i.sub.pt ht.1.le ht.2
 
 lemma lam_eq (ht : t ∈ O0 i) : L (phi i.c t) = L i.c + Nt t := by
   rw [(i.pt ht).Lam]; unfold Nt; ring
@@ -187,7 +187,7 @@ lemma ctl_O0 : Ctl ee (O0 : Idx w t₀ cs cm → Set ℝ) := ctl_ee fun _ _ ht =
 
 lemma reg_U (he : Ctl ee D) (hD : ∀ i, D i ⊆ O0 i) : Reg ee D fun i t => phi i.c t :=
   ((reg_F1 he fun i => (hD i).trans i.O0_sub').cmul (a := fun i : Idx w t₀ cs cm => i.c) (M := 1)
-    fun i => i.c_abs).congr fun i t ht => phi_eq (i.O0_sub' (hD i ht)) _
+    fun i => i.c_abs).congr fun i _ ht => phi_eq (i.O0_sub' (hD i ht)) _
 
 /-- The factor `1/((1 + UΛ)(1 + t l))`. -/
 lemma reg_den (hcm : 0 < cm) (he : Ctl ee D) (hD : ∀ i, D i ⊆ O0 i) :

@@ -74,7 +74,7 @@ lemma duality_hole (hFm : Measurable F) (hF : ∀ i, ∀ y ∈ Ioo (0 : ℝ) 1, 
       ((G.nice_term hn 2).ii _ _), ← integral_Ioc_eq_integral_Ioo,
     ← intervalIntegral.integral_of_le zero_le_one]
   refine integral_congr_Ioo zero_le_one fun y hy => ?_
-  rw [G.P_eq]
+  rw [Good.P_eq]
   simp only [hF 0 y hy, hF 1 y hy, hF 2 y hy]; ring
 
 /-- The mass of `Pⁿ φ` is the integral of `φ` over the surviving points. -/

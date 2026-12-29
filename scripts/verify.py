@@ -47,11 +47,3 @@ for bb in np.linspace(float(t0) + 1e-3, 0.999, 150):
     cs.append(aa * exp(bb) / L(bb))
 print("A(a)A(b) > 1 on the grid:", all(m > 1 for m in mult))
 print("c decreasing in b:       ", all(x > y for x, y in zip(cs, cs[1:])))
-
-# Section 7: the other 2-cycle {p, -N}
-mu = lambda p, N: (1 / L(p) - p) * (N - 1 / log(N))
-for name, m, guess in (("period doubling", -1, (0.0149, 1.19, 0.2795)),
-                       ("fold", 1, (0.005, 6.0, 1.127))):
-    r = findroot(lambda p, N, c: (p - c * exp(-N) * log(N),
-                                  N - c * exp(p) * L(p), mu(p, N) - m), guess)
-    print(f"{name}: c =", mpm.nstr(r[2], 16))

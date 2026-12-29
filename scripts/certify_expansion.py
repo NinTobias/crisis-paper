@@ -1,4 +1,4 @@
-"""Certifies the numerical inequalities in the proof of Proposition 9 of paper/crisis.tex (needs mpmath).
+"""Certifies the numerical inequalities in Appendix A (proof of Proposition 9) of paper/crisis.tex (needs mpmath).
 
 Everything is done with interval arithmetic and outward rounding.  Each function covers its whole
 range of the variable by small intervals; the unbounded ends are treated by the monotonicity
@@ -107,8 +107,11 @@ assert (LAM - M - iv.log(iv.log(iv.mpf(100)))).b < mpf("0.1") and (1 / iv.log(iv
 g3 = lower((1 - iv.mpf("0.22") / 100) ** 2 * (1 - iv.mpf(1) / 100) / (1 + iv.mpf("0.1") / 100) ** 3)
 worst = min(near, g0, g1, g2, g3)
 assert worst > target
+# The window around t*: there the same bound gives |S'|^2 > 2.02^2.
+window = cover(G_near, mpf("1.76"), mpf("1.766"), mpf("0.0002"), target * mpf("4.0805"))
 print("(I)   min G >", mp.nstr(worst, 6), " needed:", mp.nstr(target, 6),
-      " so |S'|^2 >", mp.nstr(worst / target, 5), "on X1 and X2")
+      " so |S'|^2 >", mp.nstr(worst / target, 5), "on X1 and X2,")
+print("      and |S'|^2 >", mp.nstr(window / target, 5), "for 1.76 <= t <= 1.766")
 
 # ---------------------------------------------------------------------------------------------
 # (II)  s^2 (s + Z) / (1 + 2 ln Z) > tau (4 tau - 3 s), s = e^(-1/Z), tau = c*(1 + ln(1/c*) + ln Z),
@@ -146,9 +149,6 @@ assert q1.a > 0 and (B - 2 / x).a > 0
 z = 1 / iv.log(1 / A)                                   # K > 0
 q2 = (ZS / (1 + ZS)) ** 2 - (A * iv.log(1 / A) + z)
 assert q2.a > 0 and A.b < mpf(1) / 3
-q3 = 2 * (1 / LAM - V) * (1 + TS) * (TS - B) * TS**2 / B**2     # |S'(y*)|^2 at c*
-assert q3.a > 4
 print("(III) b*(1/c* - 1) - 2 ln(1/c*) =", mp.nstr(lower(q1), 5), "> 0")
 print("(IV)  (Z*/(1+Z*))^2 - a* ln(1/a*) - 1/ln(1/a*) =", mp.nstr(lower(q2), 5), "> 0")
-print("(V)   |S'(y*)|^2 at c* =", mp.nstr(lower(q3), 6), "> 4")
 print("all inequalities certified")
