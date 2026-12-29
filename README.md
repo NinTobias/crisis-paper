@@ -4,13 +4,13 @@
 
 The map
 
-$$f_c(x) = c\,e^x \ln\lvert x\rvert$$
+$$f_c(x) = c e^x \ln\lvert x\rvert$$
 
 switches abruptly between chaos and a stable fixed point near $c = 0.2073$. This repository contains a [short note](paper/crisis.pdf) that explains why, with proofs, and the code to check it.
 
 ![Bifurcation diagram of the map: the chaotic band ends where it meets the unstable 2-cycle at c* = 0.2073](paper/crisis_figure.png)
 
-*(a) Long-term behaviour of the critical orbit. The chaos ends where its edge (blue) meets the unstable 2-cycle (orange). (b) The second iterate at $c^{\ast}$. (c) How long the chaos lasts just below $c^{\ast}$.*
+*(a) Long-term behaviour of the critical orbit. The chaos ends where its edge (blue) meets the unstable 2-cycle (orange). (b) The second iterate at `c*`. (c) How long the chaos lasts just below `c*`.*
 
 **Status:** draft, not peer reviewed. The proofs were produced with the AI system Claude (Anthropic). All theorems, including the entropy result and the digits of $c^{\ast}$, are checked by Lean 4. The numerical observations in Section 6 of the note are not proved. No human expert has reviewed the note yet. Corrections are welcome: please open an issue.
 
