@@ -31,7 +31,7 @@ A good place to start is `main` at the end of [`Crisis.lean`](lean/Crisis.lean).
 | Theorem 1 (fixed point) | [`existsUnique_fixed`, `IsFixed.hasDerivAt`, `IsFixed.attracting_iff`](lean/Crisis.lean) |
 | Lemmas 2 and 3 | [`R_strictMonoOn`, `multiplier_gt_one`](lean/Crisis.lean) |
 | Theorem 4 (2-cycle) | [`exists_cycle`, `IsCycle.unique`, `IsCycle.repelling`, `no_cycle`](lean/Crisis.lean) |
-| Theorem 4 (the function $b(c)$) | [`continuousOn_b`, `IsB.strictAntiOn`, `tendsto_b_zero`, `tendsto_b_c1`](lean/Crisis.lean) |
+| Theorem 4 (continuity, limits) | [`continuousOn_b`, `IsB.strictAntiOn`, `tendsto_b_zero`, `tendsto_b_c1`](lean/Crisis.lean) |
 | Corollary 5 (basin) | [`tendsto_fixed_all`](lean/Crisis.lean) |
 | Theorem 6 (crisis) | [`existsUnique_crisis`, `K_invariant`, `K_not_tendsto`, `not_K_invariant`, `crit_tendsto`](lean/Crisis.lean) |
 | Theorem 7 (entropy) | [`entropy_crisis`, `entropy_below`, `entropy_between`](lean/CrisisEntropy.lean) |
