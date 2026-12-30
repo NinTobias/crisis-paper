@@ -337,11 +337,11 @@ structure IsSys (i : Idx w t₀ cs cm) (S : Sys) (t₁ t₂ : ℝ) : Prop where
   q : S.q = ![eta i.b 1, eta i.b t₁, 1]
   g : ∀ k, S.g k = (Ioo (S.p k) (S.q k)).indicator fun y => gt w i.c i.b (xi i.b y)
   inv0 : Inv (fun y => eta i.b (Tm i.c (xi i.b y))) (BrData.s' i.b (Tm i.c) (Tm' w i.c))
-    0 (eta i.b 1) 0.981 0 (eta i.b 1) (S.σ 0)
+    0 (eta i.b 1) 0.917 0 (eta i.b 1) (S.σ 0)
   inv1 : Inv (fun y => eta i.b (Tm i.c (xi i.b y))) (BrData.s' i.b (Tm i.c) (Tm' w i.c))
-    (eta i.b 1) (eta i.b t₁) 0.981 (eta i.b t₁) (eta i.b 1) (S.σ 1)
+    (eta i.b 1) (eta i.b t₁) 0.917 (eta i.b t₁) (eta i.b 1) (S.σ 1)
   inv2 : Inv (fun y => eta i.b (Tm i.c (xi i.b y))) (BrData.s' i.b (Tm i.c) (Tm' w i.c))
-    (eta i.b t₂) 1 0.981 (eta i.b t₂) 1 (S.σ 2)
+    (eta i.b t₂) 1 0.917 (eta i.b t₂) 1 (S.σ 2)
 
 theorem exists_isSys (i : Idx w t₀ cs cm) : ∃ S t₁ t₂, IsSys i S t₁ t₂ := by
   have hb := i.b_pos
@@ -390,7 +390,7 @@ lemma data (k : Fin 3) : BrData i.b (S.p k) (S.q k) (Tm i.c) (Tm' w i.c) (gt w i
   · exact data2 i R.h2 R.o2
 
 lemma inv (k : Fin 3) : ∃ u v, Inv (fun y => eta i.b (Tm i.c (xi i.b y)))
-    (BrData.s' i.b (Tm i.c) (Tm' w i.c)) (S.p k) (S.q k) 0.981 u v (S.σ k) := by
+    (BrData.s' i.b (Tm i.c) (Tm' w i.c)) (S.p k) (S.q k) 0.917 u v (S.σ k) := by
   rw [R.p, R.q]
   fin_cases k
   · exact ⟨_, _, R.inv0⟩
@@ -426,7 +426,7 @@ lemma fine_of {k : Fin 3} {O : Set ℝ} {gg : ℝ → ℝ} {θ ρ : ℝ}
 theorem good {ρ : ℝ} (hρ : 0 < ρ) (f0 : FineE (ee i) (gL i.c i.b) (O0 i) 0.995 ρ)
     (f1 : FineE (ee i) (gR w i.c i.b) (OL i) 0.995 ρ) (f2 : FineE (ee i) (gR w i.c i.b) (OR i) 0.995 ρ)
     (l0 : ρ / 2 ≤ eta i.b 1) (l1 : ρ / 2 ≤ eta i.b t₁ - eta i.b 1) (l2 : ρ / 2 ≤ 1 - eta i.b t₂) :
-    Good S 0.981 0.995 ρ := by
+    Good S 0.917 0.995 ρ := by
   have hb := i.b_pos
   have hb1 := i.sub.H.b_lt_one
   have h0 := one_lt_winv i.sub.W

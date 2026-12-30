@@ -1,10 +1,10 @@
 import CrisisDigits
 
 /-!
-# The two one-variable inequalities behind Proposition 9
+# The one-variable inequality behind Proposition 9 near `t = 1`
 
-Both are proved by covering the range of the variable by finitely many intervals. On each interval
-a rational inequality is checked by the kernel; the unbounded ends are treated by Taylor's formula.
+It is proved by covering the range of the variable by finitely many intervals. On each interval a
+rational inequality is checked by the kernel; the end `t → 1` is treated by Taylor's formula.
 -/
 
 open Real Set
@@ -42,7 +42,7 @@ lemma cover_chain {β : Type} {P : ℝ → Prop} {good : ℚ → ℚ → β → 
     · exact hg s s' x h.1 u h1.le h3
     · exact ih (s', x') h.2 u h3 h2
 
-/-! ### The first inequality -/
+/-! ### The inequality -/
 
 /-- Lower Taylor bound for `exp`, used in the checks below. -/
 def expLo (q : ℚ) : ℚ := (tay (q / 8) 12).2 ^ 8
@@ -52,14 +52,14 @@ lemma expLo_le {q : ℚ} (hq : 0 ≤ q) : (expLo q : ℝ) ≤ exp q :=
 
 def good1 (s s' x : ℚ) : Bool :=
   decide (0 < s ∧ s' ≤ 1 / 2 ∧ 0 ≤ x ∧ 1 ≤ s * expLo x ∧
-    11 / 200 * (39045 / 10000 + (x + 3 / 2 * s' - 13303 / 10000)) ^ 3 *
+    63 / 1000 * (39045 / 10000 + (x + 3 / 2 * s' - 13303 / 10000)) ^ 3 *
       (x + 3 / 2 * s' - 13303 / 10000) * (s' * (s' + 2) ^ 2) ≤
       (1 + s) ^ 3 * (2 - 2 * s' - s' ^ 2) ^ 2)
 
-/-- The statement of the first inequality. -/
+/-- The statement of the inequality. -/
 def Ineq1 (t : ℝ) : Prop :=
   ∀ D : ℝ, 0 ≤ D → D ≤ t - log (log t) - 2.3303 →
-    0.055 * (3.9045 + D) ^ 3 * D ≤ (t - 1 / log t) ^ 2 * (t * (t - 1))
+    0.063 * (3.9045 + D) ^ 3 * D ≤ (t - 1 / log t) ^ 2 * (t * (t - 1))
 
 lemma log_upper {s : ℝ} (hs : 0 < s) : log (1 + s) ≤ s * (s + 2) / (2 * (1 + s)) := by
   -- `log x ≤ (x - 1/x)/2` for `x ≥ 1`
@@ -157,7 +157,7 @@ lemma good1_spec (s s' x : ℚ) (h : good1 s s' x = true) (u : ℝ) (h1 : (s : �
   obtain ⟨b1, b2⟩ := near_one_bounds hu (h2.trans g1') hx
   intro D hD0 hD
   refine le_trans ?_ b2
-  have g4' : (11 / 200 : ℝ) * (39045 / 10000 + (x + 3 / 2 * s' - 13303 / 10000)) ^ 3 *
+  have g4' : (63 / 1000 : ℝ) * (39045 / 10000 + (x + 3 / 2 * s' - 13303 / 10000)) ^ 3 *
       (x + 3 / 2 * s' - 13303 / 10000) * (s' * (s' + 2) ^ 2) ≤
       (1 + s) ^ 3 * (2 - 2 * s' - (s' : ℝ) ^ 2) ^ 2 := by
     have := (Rat.cast_le (K := ℝ)).mpr g4; push_cast at this; exact this
@@ -167,30 +167,49 @@ lemma good1_spec (s s' x : ℚ) (h : good1 s s' x = true) (u : ℝ) (h1 : (s : �
   have hs' : (0 : ℝ) < s' := hu.trans_le h2
   rw [le_div_iff₀ (by positivity)]
   have hpos : 0 ≤ 2 - 2 * (s' : ℝ) - (s' : ℝ) ^ 2 := by nlinarith
-  calc 0.055 * (3.9045 + D) ^ 3 * D * (u * (u + 2) ^ 2)
-      ≤ 0.055 * (3.9045 + d) ^ 3 * d * (s' * (s' + 2) ^ 2) := by gcongr
-    _ = 11 / 200 * (39045 / 10000 + d) ^ 3 * d * (s' * (s' + 2) ^ 2) := by norm_num
+  calc 0.063 * (3.9045 + D) ^ 3 * D * (u * (u + 2) ^ 2)
+      ≤ 0.063 * (3.9045 + d) ^ 3 * d * (s' * (s' + 2) ^ 2) := by gcongr
+    _ = 63 / 1000 * (39045 / 10000 + d) ^ 3 * d * (s' * (s' + 2) ^ 2) := by norm_num
     _ ≤ (1 + s) ^ 3 * (2 - 2 * s' - (s' : ℝ) ^ 2) ^ 2 := g4'
     _ ≤ (1 + u) ^ 3 * (2 - 2 * u - u ^ 2) ^ 2 := by
         gcongr
 
+/-- End points `s` of the slices, each with an upper bound for `ln (1/s)`, in units of `10⁻⁵`. -/
 def slices1 : List (ℚ × ℚ) :=
-  [(1/400, 599147/100000), (187/50000, 558867/100000), (7/1250, 518499/100000), (839/100000,
-   59759/12500), (629/50000, 87513/20000), (107/6250, 406751/100000), (1079/50000, 383599/100000),
-   (641/25000, 366361/100000), (1487/50000, 351527/100000), (3379/100000, 8469/2500),
-   (3839/100000, 81499/25000), (4283/100000, 78763/25000), (4779/100000, 152047/50000),
-   (1333/25000, 58629/20000), (5949/100000, 56439/20000), (6637/100000, 67813/25000), (1481/20000,
-   130151/50000), (4131/50000, 249351/100000), (4609/50000, 119201/50000), (2057/20000,
-   227449/100000), (5843/50000, 107339/50000), (6639/50000, 201907/100000), (15087/100000,
-   94567/50000), (3501/20000, 174269/100000), (2031/10000, 79703/50000), (4713/20000,
-   144541/100000), (13671/50000, 5187/4000), (31067/100000, 116903/100000), (4333/12500,
-   105947/100000), (9/25, 0)]
+  ([(250, 599148), (526, 524764), (823, 479998), (1108, 450263), (1370, 429037), (1606, 413144),
+   (1818, 400745), (2008, 390805), (2178, 382678), (2332, 375846), (2471, 370056), (2597, 365083),
+   (2712, 360750), (2818, 356916), (2916, 353497), (3006, 350457), (3090, 347701), (3168, 345208),
+   (3241, 342930), (3309, 340854), (3373, 338938), (3434, 337146), (3491, 335500), (3545, 333965),
+   (3596, 332536), (3645, 331183), (3692, 329902), (3737, 328690), (3780, 327546), (3821, 326467),
+   (3860, 325452), (3898, 324472), (3934, 323553), (3969, 322667), (4003, 321814), (4036, 320993),
+   (4068, 320203), (4099, 319444), (4129, 318715), (4158, 318015), (4187, 317320), (4215, 316654),
+   (4242, 316015), (4269, 315381), (4295, 314773), (4321, 314170), (4346, 313593), (4371, 313019),
+   (4395, 312472), (4419, 311927), (4442, 311408), (4465, 310892), (4488, 310378), (4511, 309867),
+   (4533, 309380), (4555, 308896), (4577, 308414), (4599, 307935), (4620, 307479), (4641, 307026),
+   (4662, 306574), (4683, 306125), (4704, 305677), (4725, 305232), (4746, 304788), (4767, 304347),
+   (4788, 303907), (4809, 303470), (4830, 303034), (4851, 302600), (4872, 302168), (4893, 301738),
+   (4914, 301310), (4935, 300883), (4956, 300459), (4977, 300036), (4999, 299595), (5021, 299156),
+   (5043, 298718), (5065, 298283), (5087, 297850), (5110, 297399), (5133, 296949), (5156, 296502),
+   (5180, 296038), (5204, 295576), (5228, 295116), (5253, 294639), (5278, 294164), (5304, 293672),
+   (5330, 293183), (5357, 292678), (5384, 292175), (5412, 291657), (5441, 291122), (5470, 290591),
+   (5500, 290044), (5531, 289482), (5563, 288905), (5596, 288313), (5630, 287708), (5665, 287088),
+   (5701, 286454), (5738, 285807), (5776, 285147), (5816, 284457), (5857, 283755), (5900, 283023),
+   (5945, 282263), (5992, 281476), (6041, 280662), (6092, 279821), (6145, 278955), (6201, 278047),
+   (6260, 277101), (6322, 276115), (6388, 275076), (6457, 274002), (6531, 272863), (6609, 271675),
+   (6692, 270427), (6781, 269106), (6876, 267715), (6978, 266242), (7088, 264678), (7207, 263013),
+   (7336, 261239), (7476, 259349), (7629, 257323), (7796, 255157), (7980, 252825), (8183, 250313),
+   (8408, 247600), (8659, 244659), (8940, 241465), (9257, 237981), (9616, 234176), (10025,
+   230010), (10494, 225438), (11035, 220411), (11663, 214876), (12396, 208781), (13257, 202066),
+   (14272, 194689), (15473, 186609), (16894, 177823), (18571, 168358), (20535, 158305), (22806,
+   147816), (25380, 137122), (28220, 126515), (31251, 116313), (34362, 106823), (36000, 0)] : List
+   (ℕ × ℕ)).map
+    fun p => ((p.1 : ℚ) / 100000, (p.2 : ℚ) / 100000)
 
 lemma ineq1_mid {u : ℝ} (h1 : 1 / 400 < u) (h2 : u ≤ 9 / 25) : Ineq1 (1 + u) := by
   have hc : okChain good1 slices1 = true := by decide +kernel
   have he : endOf slices1 = 9 / 25 := by decide +kernel
   refine cover_chain (P := fun u => Ineq1 (1 + u)) good1_spec _ _ hc u ?_ ?_
-  · push_cast; exact h1
+  · push_cast; norm_num at h1 ⊢; exact h1
   · refine h2.trans (le_of_eq ?_)
     have := congrArg (fun q : ℚ => (q : ℝ)) he
     push_cast at this; exact this.symm
@@ -230,8 +249,8 @@ lemma ineq1_small {u : ℝ} (h0 : 0 < u) (h1 : u ≤ 1 / 400) : Ineq1 (1 + u) :=
       have : 0 ≤ x - 5.99 := by linarith
       positivity
     exact mul_le_mul h3 h2 h0 (exp_pos _).le
-  have h5 : 0.055 * (3.9045 + D) ^ 3 * D ≤ 0.95 * exp x := by
-    calc 0.055 * (3.9045 + D) ^ 3 * D ≤ 0.055 * (3.9045 + (x - 1.32)) ^ 3 * (x - 1.32) := by
+  have h5 : 0.063 * (3.9045 + D) ^ 3 * D ≤ 0.95 * exp x := by
+    calc 0.063 * (3.9045 + D) ^ 3 * D ≤ 0.063 * (3.9045 + (x - 1.32)) ^ 3 * (x - 1.32) := by
           have : 0 ≤ x - 1.32 := by linarith
           gcongr
       _ ≤ 0.95 * (390 * (1 + (x - 5.99) + (x - 5.99) ^ 2 / 2 + (x - 5.99) ^ 3 / 6
@@ -252,136 +271,5 @@ lemma ineq1_small {u : ℝ} (h0 : 0 < u) (h1 : u ≤ 1 / 400) : Ineq1 (1 + u) :=
   have h8 : 1 ≤ (1 + u) ^ 3 := one_le_pow₀ (by linarith)
   calc 0.95 * (u + 2) ^ 2 ≤ 1 * (0.997 * 2) ^ 2 := by nlinarith
     _ ≤ (1 + u) ^ 3 * (2 - 2 * u - u ^ 2) ^ 2 := by gcongr
-
-/-! ### The second inequality -/
-
-/-- Upper Taylor bound for `exp` on `[0, 1]`. -/
-def expHi (q : ℚ) : ℚ := (tay q 8).2 + (tay q 8).1 * 9 / 8
-
-lemma le_expHi {q : ℚ} (hq : 0 ≤ q) (h1 : q ≤ 1) : exp q ≤ (expHi q : ℝ) := by
-  refine exp_le_of_check q 1 8 _ ⟨hq, by norm_num, by norm_num, by simpa using h1, ?_⟩
-  simp only [expHi, Nat.cast_one, div_one, pow_one]
-  norm_num
-
-def good2 (Z Z' : ℚ) (p : ℚ × ℚ) : Bool :=
-  decide (1 ≤ Z ∧ 0 < p.1 ∧ 0 ≤ p.2 ∧ p.1 * expHi (1 / Z) ≤ 1 ∧ Z' ≤ expLo p.2 ∧
-    0 ≤ 4 * (20734 / 100000 * (25736 / 10000 + p.2)) - 3 * p.1 ∧
-    104 / 100 * (20734 / 100000 * (25736 / 10000 + p.2)) *
-      (4 * (20734 / 100000 * (25736 / 10000 + p.2)) - 3 * p.1) * (1 + 2 * p.2) ≤
-      p.1 ^ 2 * (p.1 + Z))
-
-/-- The statement of the second inequality, with `s = e^(-1/Z)`. -/
-def Ineq2 (Z : ℝ) : Prop :=
-  1.04 * (0.20734 * (2.5736 + log Z)) *
-    (4 * (0.20734 * (2.5736 + log Z)) - 3 * exp (-(1 / Z))) * (1 + 2 * log Z) ≤
-    exp (-(1 / Z)) ^ 2 * (exp (-(1 / Z)) + Z)
-
-/-- Monotonicity step common to all ranges of `Z`. -/
-lemma ineq2_of {Z q x : ℝ} (hZ : 1 ≤ Z) (hq0 : 0 < q) (hq : q ≤ exp (-(1 / Z))) (hx : log Z ≤ x)
-    {Y : ℝ} (hY0 : 0 ≤ Y) (hY : Y ≤ Z)
-    (h : 1.04 * (0.20734 * (2.5736 + x)) * (4 * (0.20734 * (2.5736 + x)) - 3 * q) * (1 + 2 * x) ≤
-      q ^ 2 * (q + Y)) (hpos : 0 ≤ 4 * (0.20734 * (2.5736 + x)) - 3 * q) : Ineq2 Z := by
-  have h0 := log_nonneg hZ
-  unfold Ineq2
-  have h1 : 4 * (0.20734 * (2.5736 + log Z)) - 3 * exp (-(1 / Z)) ≤
-      4 * (0.20734 * (2.5736 + x)) - 3 * q := by linarith
-  calc 1.04 * (0.20734 * (2.5736 + log Z)) *
-        (4 * (0.20734 * (2.5736 + log Z)) - 3 * exp (-(1 / Z))) * (1 + 2 * log Z)
-      ≤ 1.04 * (0.20734 * (2.5736 + log Z)) *
-        (4 * (0.20734 * (2.5736 + x)) - 3 * q) * (1 + 2 * log Z) := by gcongr
-    _ ≤ 1.04 * (0.20734 * (2.5736 + x)) * (4 * (0.20734 * (2.5736 + x)) - 3 * q) * (1 + 2 * x) := by
-        have hx0 : 0 ≤ x := h0.trans hx
-        have h2 : 0 ≤ 1.04 * (0.20734 * (2.5736 + x)) * (4 * (0.20734 * (2.5736 + x)) - 3 * q) := by
-          positivity
-        gcongr
-    _ ≤ q ^ 2 * (q + Y) := h
-    _ ≤ exp (-(1 / Z)) ^ 2 * (exp (-(1 / Z)) + Z) := by gcongr
-
-lemma good2_spec (Z Z' : ℚ) (p : ℚ × ℚ) (h : good2 Z Z' p = true) (u : ℝ) (h1 : (Z : ℝ) ≤ u)
-    (h2 : u ≤ Z') : Ineq2 u := by
-  obtain ⟨q, x⟩ := p
-  obtain ⟨g0, g1, g2, g3, g4, g5, g6⟩ := of_decide_eq_true h
-  simp only at g1 g2 g3 g4 g5 g6
-  have cast : ∀ {y z : ℚ}, y ≤ z → (y : ℝ) ≤ z := fun h => by exact_mod_cast h
-  have g0' : (1 : ℝ) ≤ Z := by exact_mod_cast g0
-  have g1' : (0 : ℝ) < q := by exact_mod_cast g1
-  have hZ0 : (0 : ℝ) < Z := by linarith
-  refine ineq2_of (g0'.trans h1) g1' (q := q) (x := x) (Y := Z) ?_ ?_ hZ0.le h1 ?_ ?_
-  · have e1 := le_expHi (q := 1 / Z) (by positivity) (by rw [div_le_one (by linarith)]; exact g0)
-    have e2 := cast g3
-    push_cast at e1 e2
-    have e3 : (q : ℝ) * exp (1 / Z) ≤ 1 := le_trans (by gcongr) e2
-    have e4 : (q : ℝ) ≤ exp (-(1 / Z)) := by
-      rw [exp_neg, ← one_div, le_div_iff₀ (exp_pos _)]; exact e3
-    refine e4.trans (exp_le_exp.mpr ?_)
-    have := one_div_le_one_div_of_le hZ0 h1
-    linarith
-  · rw [log_le_iff_le_exp (by linarith)]
-    exact h2.trans ((cast g4).trans (expLo_le g2))
-  · have := cast g6; push_cast at this; norm_num at this ⊢; linarith
-  · have := cast g5; push_cast at this; norm_num at this ⊢; linarith
-
-def slices2 : List (ℚ × ℚ × ℚ) :=
-  [(261/50, 41283/50000, 166639/100000), (5293/1000, 2587/3125, 168269/100000), (269/50,
-   83037/100000, 42473/25000), (1367/250, 41643/50000, 85897/50000), (5573/1000, 41787/50000,
-   174047/100000), (57/10, 20977/25000, 176679/100000), (1463/250, 21073/25000, 7191/4000),
-   (1509/250, 21183/25000, 183419/100000), (313/50, 21309/25000, 93529/50000), (1623/250,
-   21431/25000, 47831/25000), (271/40, 86277/100000, 196333/100000), (7123/1000, 86901/100000,
-   40439/20000), (7553/1000, 87599/100000, 209063/100000), (809/100, 22093/25000, 21593/10000),
-   (1733/200, 891/1000, 44793/20000), (939/100, 89897/100000, 233351/100000), (5157/500,
-   90759/100000, 48861/20000), (2877/250, 91677/100000, 257071/100000), (523/40, 23159/25000,
-   67983/25000), (1517/100, 4681/5000, 72301/25000), (1803/100, 23651/25000, 312391/100000),
-   (4547/200, 5981/6250, 343231/100000), (7737/250, 4841/5000, 11993/3125), (46421/1000,
-   24467/25000, 424321/100000), (69631/1000, 49287/50000, 116217/25000), (52223/500, 99047/100000,
-   505413/100000), (39167/250, 99363/100000, 545959/100000), (235001/1000, 3983/4000,
-   293253/50000), (352501/1000, 24929/25000, 599147/100000), (400, 0, 0)]
-
-lemma ineq2_mid {u : ℝ} (h1 : 5.22 < u) (h2 : u ≤ 400) : Ineq2 u := by
-  have hc : okChain good2 slices2 = true := by decide +kernel
-  have he : endOf slices2 = 400 := by decide +kernel
-  refine cover_chain good2_spec _ _ hc u ?_ ?_
-  · push_cast; norm_num at h1 ⊢; linarith
-  · refine h2.trans (le_of_eq ?_)
-    have := congrArg (fun q : ℚ => (q : ℝ)) he
-    push_cast at this; exact this.symm
-
-lemma ineq2_large {Z : ℝ} (h1 : 400 ≤ Z) : Ineq2 Z := by
-  have hZ0 : 0 < Z := by linarith
-  have hx : (5.99 : ℝ) ≤ log Z := by
-    rw [le_log_iff_exp_le hZ0]
-    have := exp_le_of_check (599 / 100) 8 12 400 (by decide +kernel)
-    push_cast at this; norm_num at this ⊢; linarith
-  have hexp : 390 * (1 + (log Z - 5.99) + (log Z - 5.99) ^ 2 / 2 + (log Z - 5.99) ^ 3 / 6
-      + (log Z - 5.99) ^ 4 / 24) ≤ Z := by
-    have h2 := exp_quartic (show 0 ≤ log Z - 5.99 by linarith)
-    have h3 : (390 : ℝ) ≤ exp 5.99 := by
-      have := exp_ge_of_check (599 / 100) 8 12 390 (by decide +kernel)
-      push_cast at this; norm_num at this ⊢; linarith
-    have h4 : Z = exp 5.99 * exp (log Z - 5.99) := by
-      rw [← exp_add]; rw [show 5.99 + (log Z - 5.99) = log Z by ring, exp_log hZ0]
-    have h0 : 0 ≤ 1 + (log Z - 5.99) + (log Z - 5.99) ^ 2 / 2 + (log Z - 5.99) ^ 3 / 6
-        + (log Z - 5.99) ^ 4 / 24 := by
-      have : 0 ≤ log Z - 5.99 := by linarith
-      positivity
-    calc _ ≤ exp 5.99 * exp (log Z - 5.99) := mul_le_mul h3 h2 h0 (exp_pos _).le
-      _ = Z := h4.symm
-  have hq : (0.99 : ℝ) ≤ exp (-(1 / Z)) := by
-    have := add_one_le_exp (-(1 / Z))
-    have h3 : 1 / Z ≤ 1 / 400 := one_div_le_one_div_of_le (by norm_num) h1
-    linarith
-  refine ineq2_of (by linarith) (by norm_num) hq le_rfl hZ0.le le_rfl ?_ (by linarith)
-  obtain ⟨z, hz⟩ : ∃ z, z = log Z - 5.99 := ⟨_, rfl⟩
-  have hz0 : 0 ≤ z := by linarith
-  have e1 : log Z = z + 5.99 := by linarith
-  rw [e1] at hexp ⊢
-  rw [show z + 5.99 - 5.99 = z by ring] at hexp
-  refine le_trans ?_ (show (0.99 : ℝ) ^ 2 * (0.99 + 390 * (1 + z + z ^ 2 / 2 + z ^ 3 / 6 + z ^ 4 / 24)) ≤ _
-    by gcongr)
-  ring_nf
-  have := pow_nonneg hz0 2; have := pow_nonneg hz0 3; have := pow_nonneg hz0 4
-  linarith
-
-theorem ineq2 {Z : ℝ} (h : 5.22 < Z) : Ineq2 Z :=
-  (le_or_gt Z 400).elim (ineq2_mid h) fun h => ineq2_large h.le
 
 end Crisis

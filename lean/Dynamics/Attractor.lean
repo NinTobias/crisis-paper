@@ -209,7 +209,7 @@ theorem lf_int : Integrable (lf i.c) (nuF i h) := by
 
 /-- One step of `T` in the two coordinates. -/
 lemma step_log {y : ℝ} (hy : y ∈ S.dom) : lf i.c (-xi i.b y) + lf i.c (f i.c (-xi i.b y)) ≥
-    log (1 / 0.981) + log (2 * Fm i y * xi i.b (Fm i y) ^ 2 / i.b) -
+    log (1 / 0.917) + log (2 * Fm i y * xi i.b (Fm i y) ^ 2 / i.b) -
       log (2 * y * xi i.b y ^ 2 / i.b) := by
   obtain ⟨t₁, t₂, R⟩ := A.R
   have hb := i.b_pos
@@ -265,13 +265,13 @@ lemma step_log {y : ℝ} (hy : y ∈ S.dom) : lf i.c (-xi i.b y) + lf i.c (f i.c
     rw [e1, log_abs, log_mul (left_ne_zero_of_mul hne) (right_ne_zero_of_mul hne), add_comm]
   have e4 := congrArg log e2
   rw [log_mul p3.ne' p1.ne', log_mul p4.ne' p2.ne'] at e4
-  have e5 : log (1 / 0.981) ≤ log |BrData.s' i.b (Tm i.c) (Tm' w i.c) y| := by
+  have e5 : log (1 / 0.917) ≤ log |BrData.s' i.b (Tm i.c) (Tm' w i.c) y| := by
     refine log_le_log (by norm_num) ?_
     rw [div_le_iff₀ (by norm_num)]; linarith
   rw [e3]; linarith
 
 /-- **Theorem 12 (2)**, the exponent is positive. -/
-theorem lyap_pos : log (1 / 0.981) / 2 ≤ ∫ x, lf i.c x ∂(nuF i h) := by
+theorem lyap_pos : log (1 / 0.917) / 2 ≤ ∫ x, lf i.c x ∂(nuF i h) := by
   have hPm := A.m0_prob
   have hb := i.b_pos
   have hbx : i.b < 1 := i.sub.H.b_lt_one
@@ -315,7 +315,7 @@ theorem lyap_pos : log (1 / 0.981) / 2 ≤ ∫ x, lf i.c x ∂(nuF i h) := by
     obtain ⟨k, hk⟩ := mem_iUnion.mp (hy2 n)
     exact (R.data k).sub hk
   -- the telescoping sum
-  have htel : ∀ n : ℕ, n * log (1 / 0.981) + G ((Fm i)^[n] y) - G y ≤
+  have htel : ∀ n : ℕ, n * log (1 / 0.917) + G ((Fm i)^[n] y) - G y ≤
       ∑ k ∈ Finset.range (2 * n), lf i.c ((f i.c)^[k] x) := by
     intro n
     induction n with
@@ -329,7 +329,7 @@ theorem lyap_pos : log (1 / 0.981) / 2 ≤ ∫ x, lf i.c x ∂(nuF i h) := by
       simp only [hG] at ih ⊢
       linarith
   -- visits happen at even times
-  have hvis : ∃ᶠ n : ℕ in atTop, log (1 / 0.981) / 2 - (|G (1 / 4)| + |G y| + |log (i.b / 2)|) / n ≤
+  have hvis : ∃ᶠ n : ℕ in atTop, log (1 / 0.917) / 2 - (|G (1 / 4)| + |G y| + |log (i.b / 2)|) / n ≤
       avg i.c (lf i.c) n x := by
     refine (hy3.and_eventually (eventually_gt_atTop 0)).mono fun n hn => ?_
     obtain ⟨hn, hn0⟩ := hn
@@ -354,16 +354,16 @@ theorem lyap_pos : log (1 / 0.981) / 2 ≤ ∫ x, lf i.c x ∂(nuF i h) := by
       unfold avg
       push_cast
       rw [le_inv_mul_iff₀ (by positivity)]
-      have e : 2 * (j : ℝ) * (log (1 / 0.981) / 2 - (|G (1 / 4)| + |G y| + |log (i.b / 2)|) / (2 * j)) =
-          j * log (1 / 0.981) - (|G (1 / 4)| + |G y| + |log (i.b / 2)|) := by field_simp
+      have e : 2 * (j : ℝ) * (log (1 / 0.917) / 2 - (|G (1 / 4)| + |G y| + |log (i.b / 2)|) / (2 * j)) =
+          j * log (1 / 0.917) - (|G (1 / 4)| + |G y| + |log (i.b / 2)|) := by field_simp
       rw [e]
       linarith [neg_abs_le (log (i.b / 2)), le_abs_self (G y), abs_nonneg (G (1 / 4))]
     · exfalso
       rw [Function.iterate_succ_apply', ← horb j] at hn
       have h5 := f_left_ge i (x := -xi i.b ((Fm i)^[j] y)) (by linarith [lt_xi hb (hmem j)])
       linarith [hn.2, i.sub.H.a_lt_b]
-  have hlim : Tendsto (fun n : ℕ => log (1 / 0.981) / 2 -
-      (|G (1 / 4)| + |G y| + |log (i.b / 2)|) / n) atTop (𝓝 (log (1 / 0.981) / 2 - 0)) :=
+  have hlim : Tendsto (fun n : ℕ => log (1 / 0.917) / 2 -
+      (|G (1 / 4)| + |G y| + |log (i.b / 2)|) / n) atTop (𝓝 (log (1 / 0.917) / 2 - 0)) :=
     tendsto_const_nhds.sub (tendsto_const_div_atTop_nhds_zero_nat _)
   rw [sub_zero] at hlim
   exact le_of_tendsto_of_tendsto_of_frequently hlim hy1 hvis
@@ -416,7 +416,7 @@ lemma attractor_aux {i : Idx w t₀ cs cs} {S : Sys} {h : ℝ → ℝ} (A : AtCr
   · exact A.unique m h2 h3 h4
   · exact A.ae_K (A.averages hψ)
   · refine lt_of_lt_of_le ?_ A.lyap_pos
-    have : 0 < log (1 / 0.981) := log_pos (by norm_num)
+    have : 0 < log (1 / 0.917) := log_pos (by norm_num)
     linarith
   · refine A.ae_K ?_
     filter_upwards [A.averages A.lf_int, A.ae_chain] with x h1 h2

@@ -3,8 +3,8 @@ import Dynamics.Slices
 /-!
 # Proposition 9: the second iterate is expanding
 
-`speed_right` and `speed_left` are the inequality `1.04 ≤ |S'|²` of the paper, multiplied out, for
-`t = |x| > 1` and for `b < t < 1`.
+`speed_right` and `speed_left` are the bounds `1.19 ≤ |S'|²` for `t = |x| > 1` and `1.2 ≤ |S'|²` for
+`b < t < 1`, multiplied out.
 -/
 
 open Real Set
@@ -197,17 +197,17 @@ lemma one_lt_log_three : 1 < log 3 := by
   rw [lt_log_iff_exp_lt (by norm_num)]
   exact lt_trans exp_one_lt_d9 (by norm_num)
 
-/-- The first inequality, for all `t > 1`. -/
+/-- The inequality for all `t > 1`. -/
 theorem ineq1 (W : IsOmega w) (ht : 1 < t) :
-    0.055 * (3.9045 + Dt w t) ^ 3 * Dt w t ≤ rr t ^ 2 * (t * (t - 1)) := by
+    0.063 * (3.9045 + Dt w t) ^ 3 * Dt w t ≤ rr t ^ 2 * (t * (t - 1)) := by
   have hD0 := Dt_nonneg W ht
   have hl := log_pos ht
   have hm := m_lo W
   have fin : ∀ κ : ℝ, 0 ≤ κ → κ * Dt w t ≤ rr t ^ 2 →
-      0.055 * (3.9045 + Dt w t) ^ 3 ≤ κ * (t * (t - 1)) →
-      0.055 * (3.9045 + Dt w t) ^ 3 * Dt w t ≤ rr t ^ 2 * (t * (t - 1)) := by
+      0.063 * (3.9045 + Dt w t) ^ 3 ≤ κ * (t * (t - 1)) →
+      0.063 * (3.9045 + Dt w t) ^ 3 * Dt w t ≤ rr t ^ 2 * (t * (t - 1)) := by
     intro κ _ h1 h2
-    calc 0.055 * (3.9045 + Dt w t) ^ 3 * Dt w t ≤ κ * (t * (t - 1)) * Dt w t := by gcongr
+    calc 0.063 * (3.9045 + Dt w t) ^ 3 * Dt w t ≤ κ * (t * (t - 1)) * Dt w t := by gcongr
       _ = κ * Dt w t * (t * (t - 1)) := by ring
       _ ≤ rr t ^ 2 * (t * (t - 1)) := by
         have : 0 ≤ t * (t - 1) := mul_nonneg (by linarith) (by linarith)
@@ -238,7 +238,7 @@ theorem ineq1 (W : IsOmega w) (ht : 1 < t) :
       unfold Dt; linarith
     have hhi := winv_hi W
     have h6 : 3.9045 + Dt w t ≤ 2.7645 + t := by linarith
-    calc 0.055 * (3.9045 + Dt w t) ^ 3 ≤ 0.055 * (2.7645 + t) ^ 3 := by gcongr
+    calc 0.063 * (3.9045 + Dt w t) ^ 3 ≤ 0.063 * (2.7645 + t) ^ 3 := by gcongr
       _ ≤ 9.7 * (t * (t - 1)) := by
         obtain ⟨z, hz⟩ : ∃ z, z = t - 1.36 := ⟨_, rfl⟩
         have e : t = z + 1.36 := by linarith
@@ -261,7 +261,7 @@ theorem ineq1 (W : IsOmega w) (ht : 1 < t) :
         rw [W.log_eq] at h5
         unfold Dt; linarith
       have h6 : 3.9045 + Dt w t ≤ 2.1413 + t := by linarith
-      calc 0.055 * (3.9045 + Dt w t) ^ 3 ≤ 0.055 * (2.1413 + t) ^ 3 := by gcongr
+      calc 0.063 * (3.9045 + Dt w t) ^ 3 ≤ 0.063 * (2.1413 + t) ^ 3 := by gcongr
         _ ≤ 5.1 * (t * (t - 1)) := by
           obtain ⟨z, hz⟩ : ∃ z, z = t - 1.7632 := ⟨_, rfl⟩
           have e : t = z + 1.7632 := by linarith
@@ -277,7 +277,7 @@ theorem ineq1 (W : IsOmega w) (ht : 1 < t) :
       have := log_nonneg h4
       unfold Dt; linarith
     have h6 : 3.9045 + Dt w t ≤ 1.5745 + t := by linarith
-    calc 0.055 * (3.9045 + Dt w t) ^ 3 * Dt w t ≤ 0.055 * (1.5745 + t) ^ 3 * (t - 2.33) := by gcongr
+    calc 0.063 * (3.9045 + Dt w t) ^ 3 * Dt w t ≤ 0.063 * (1.5745 + t) ^ 3 * (t - 2.33) := by gcongr
       _ ≤ (t - 1) ^ 2 * (t * (t - 1)) := by
         obtain ⟨z, hz⟩ : ∃ z, z = t - 3 := ⟨_, rfl⟩
         have e : t = z + 3 := by linarith

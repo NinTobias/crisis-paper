@@ -157,7 +157,7 @@ lemma gR_le_of (i : Idx w t₀ cs cm) (h1 : 1 < t) (h2 : t ≠ 1 / w) (hb : i.b 
     _ = _ := by ring
 
 lemma gR_le (i : Idx w t₀ cs cm) (h1 : 1 < t) (h2 : t ≠ 1 / w) (hb : i.b < tau w i.c t) :
-    gR w i.c i.b t ≤ 0.9804 :=
+    gR w i.c i.b t ≤ 0.917 :=
   gR_le_of i h1 h2 hb (by norm_num) (by norm_num) (speed_right i.sub h1)
 
 lemma gR_le_near (i : Idx w t₀ cs cm) (h1 : 1.76 ≤ t) (h1' : t ≤ 1.766) (h2 : t ≠ 1 / w)

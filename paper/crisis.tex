@@ -17,18 +17,24 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem*{maintheorem}{Main Theorem}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
+\newtheorem*{remark*}{Remark}
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\cstar}{c^{*}}
 \newcommand{\xcrit}{x_{*}}
+\newcommand{\Kbar}{\overline K}
+\newcommand{\cmin}{\underline c}
+\newcommand{\1}{\mathbf 1}
+\DeclareMathOperator{\Var}{Var}
 
 \title[A boundary crisis of $c\,e^{x}\ln|x|$]{An exactly located boundary crisis\\ in the family $c\,e^{x}\ln|x|$}
 \author{Tobias Hellmann}
 \thanks{The proofs, the Lean code and the text were produced by the AI system Claude (Anthropic) in dialogue
-with the author; see ``Code and disclosure'' on page~\pageref{sec:disclosure}.}
-\date{Draft of 29 December 2026. Not peer reviewed.}
+with the author; see the last section on page~\pageref{sec:disclosure}.}
+\date{Draft of 30 December 2026. Not peer reviewed.}
 
 \begin{document}
 
@@ -37,7 +43,8 @@ We study the real one-parameter family $f_c(x)=c\,e^{x}\ln|x|$, which has a loga
 singularity and a single critical point. For $0<c<c_1\approx0.24887$ an attracting
 fixed point coexists with a repelling $2$-cycle that bounds its immediate basin. We prove that
 there is exactly one parameter $\cstar=0.207331423184843\ldots$ at which the critical orbit lands on this
-$2$-cycle, and that a boundary crisis takes place there. At $\cstar$ there is a chaotic attractor,
+$2$-cycle, and that a boundary crisis takes place there. For $c>\cstar$ the chaotic region stays away from
+the basin, and the distance tends to $0$ as $c\downarrow\cstar$. At $\cstar$ there is a chaotic attractor,
 which carries an absolutely continuous invariant measure with positive Lyapunov exponent. Compactified, it
 has topological entropy $\frac12\ln3$. For $c<\cstar$ almost every orbit converges to the fixed point or to $+\infty$, and the
 mean lifetime of the chaotic transients is of exact order $(\cstar-c)^{-1/2}$. The key to these results is
@@ -61,19 +68,45 @@ collision between the critical orbit and a repelling $2$-cycle, and we locate it
 Collisions of this kind are called \emph{crises} and were described by Grebogi, Ott and
 Yorke~\cite{GOY83}, who also studied the lifetime of the transients that such a collision leaves
 behind~\cite{GOY86}. In their terminology a \emph{boundary crisis} is the collision of a chaotic
-attractor with an unstable periodic orbit on the boundary of its basin. \Cref{thm:attractor} shows
-that this is what happens at $\cstar$: there $\overline K$ is a chaotic attractor, and it contains
-the $2$-cycle that bounds the immediate basin of the fixed point. For $c<\cstar$ the attractor is
-gone (\cref{thm:ae}) and leaves chaotic transients. For one-dimensional maps with a quadratic
-maximum, a heuristic argument in~\cite[Section~2]{GOY83} gives a mean lifetime proportional to
-$|c-\cstar|^{-1/2}$. \Cref{thm:lifetime} proves this order of growth for the present family.
+attractor with an unstable periodic orbit on the boundary of its basin. We use the word attractor in the sense of
+Milnor~\cite{Milnor85}: a closed set $\mathcal A$ is an \emph{attractor} if the set of points whose orbits have all
+their limit points in $\mathcal A$ has positive Lebesgue measure, and if no strictly smaller closed set has the same
+such set of points up to measure zero.
+
+\begin{maintheorem}
+Let $f=f_c$ and $0<c<c_1$, with $c_1\approx0.24887$ from~\eqref{eq:c1}. Then $f$ has an attracting fixed point $-s$ and a repelling $2$-cycle
+$\{-a,-b\}$ with $-1<-b<-s<-a<0$, and every orbit that starts in $(-b,-a)$ converges to $-s$. Let $v$ be the value of $f$ at its
+critical point, and let
+\[
+  K=(-\infty,-b]\cup[-a,0)\cup(0,v] .
+\]
+There is exactly one parameter $\cstar\in(0,c_1)$, $\cstar\approx0.2073$, for which the critical orbit
+lands on the $2$-cycle, and the following holds.
+\begin{enumerate}
+  \item \emph{Above $\cstar$.} For $\cstar<c<c_1$ no orbit in $K$ converges to $-s$. All orbits in $K$ except
+        the $2$-cycle itself end up in a closed forward invariant set, whose distance from $[-b,-a]$ is positive
+        and tends to $0$ as $c\downarrow\cstar$.
+  \item \emph{At $\cstar$.} For $c=\cstar$ the set $K$ carries exactly one absolutely
+        continuous $f$-invariant probability measure. It is ergodic and its Lyapunov exponent is positive. Together with the points
+        $-\infty$ and $0$, to which $f$ extends continuously, $K$ is an attractor.
+  \item \emph{Below $\cstar$.} For $c<\cstar$ almost every orbit converges to $-s$ or tends to $+\infty$.
+  \item \emph{Lifetime.} For $c<\cstar$ the mean number of steps before an orbit enters $(-b,-a)$ has the exact order
+        $(\cstar-c)^{-1/2}$ as $c\to\cstar$, for starting points that are uniformly distributed in a compact interval
+        in $(-\infty,-b(\cstar))$.
+\end{enumerate}
+\end{maintheorem}
+
+The first part and the statements before it are contained in \cref{thm:fixed,thm:cycle,cor:basin,thm:crisis}, the others are
+\cref{thm:attractor,thm:ae,thm:lifetime}. So the chaotic set approaches the basin of $-s$ from one side of $\cstar$ and
+touches its boundary at $\cstar$, and on the other side only transients are left. This is a boundary crisis. For
+one-dimensional maps with a quadratic maximum, a heuristic argument in~\cite[Section~2]{GOY83} gives a mean
+lifetime proportional to $|c-\cstar|^{-1/2}$. \Cref{thm:lifetime} proves this order of growth for the present family.
 
 Chaos in the logarithmic map $\ln(a|x|)$ was studied by Kawabe and
 Kondo~\cite{KK91}, singular maps $b-|x|^{z}$ by Cosenza and Alvarez-Llamoza~\cite{CA08}, and the
 family $x+(1-\lambda x)\ln(ax)$ by Sajid~\cite{Sajid20}. Takahasi and Wang~\cite{TW12} consider
-circle maps $x+a+L\ln|\Phi(x)|$, which also have critical points and logarithmic singularities, and
-show that for large $L$ they are nonuniformly expanding for a set of parameters $a$ of positive
-measure. We are not aware of earlier work on~\eqref{eq:family}.
+families of circle maps that also have critical points and logarithmic singularities. If the logarithmic term is large, they
+prove nonuniform expansion for a set of parameters of positive measure. We are not aware of earlier work on~\eqref{eq:family}.
 
 The family is related to the logarithmic map by a change of scale. With $y=x/c$, the map
 $c\ln|x|$ becomes $\ln(c|y|)$, which is the map of~\cite{KK91}, and~\eqref{eq:family} becomes
@@ -86,26 +119,26 @@ of topological entropy. These parts use only calculus and interval maps. \Cref{s
 orbits. Its key is a coordinate in which $f^{2}$ is uniformly expanding; the one long calculation behind
 this is in \cref{app:expansion}.
 
-Throughout, orbits that hit $0$ exactly are left out; only countably many starting points are
-affected.
+Orbits of $f$ that hit $0$ exactly are left out; only countably many starting points are affected. When whole
+sets are mapped, we use a continuous extension $\hat f$ of $f$, which is defined in \cref{sec:crisis}.
 
 \section{Notation}
 
-For $t\in(0,1)$ let $L(t)=\ln(1/t)>0$. On $(-1,0)$ we have $f(-t)=-\varphi(t)$ with
+For $t\in(0,1)$ let $L(t)=\ln(1/t)>0$. For such $t$ we have $f(-t)=-\varphi(t)$ with
 \[
   \varphi(t)=c\,e^{-t}L(t),
 \]
-and $\varphi$ decreases strictly from $+\infty$ to $0$. Set
-\begin{equation}\label{eq:Ah}
-  A(t)=t+\frac{1}{L(t)},\qquad h(t)=t\,L(t)\,e^{-t}.
-\end{equation}
-A short computation gives
+and $\varphi$ decreases strictly from $+\infty$ to $0$. Two further functions carry the first part of this note:
+\[
+  h(t)=t\,L(t)\,e^{-t},\qquad A(t)=t+\frac{1}{L(t)} .
+\]
+We shall see that $-a$ and $-b$ form a $2$-cycle for some $c$ exactly if $h(a)=h(b)$, and that the
+multiplier of this cycle is $A(a)A(b)$. The reason for the second statement is that $A$ measures relative rates of change:
 \begin{equation}\label{eq:logder}
   \varphi'(t)=-\frac{\varphi(t)}{t}\,A(t),\qquad\text{that is,}\quad
   A=-\frac{d\ln\varphi}{d\ln t} .
 \end{equation}
-So $A$ measures relative rates of change, and multipliers of periodic orbits in $(-1,0)$ will be products of
-values of $A$. The function $A$ increases strictly from $0$ to $\infty$, so $A(t_0)=1$ for exactly one
+The function $A$ increases strictly from $0$ to $\infty$, so $A(t_0)=1$ for exactly one
 $t_0\in(0,1)$, and $t_0\approx 0.259246$. Since
 \begin{equation}\label{eq:hprime}
   h'(t)=e^{-t}L(t)\,\bigl(1-A(t)\bigr),
@@ -117,7 +150,7 @@ The equation $f'(x)=0$ holds only for $x<0$ with $|x|\ln|x|=1$, that is, at
 $\xcrit=-1/\Omega\approx-1.76322$, where $\Omega=W(1)\approx 0.567143$ is the omega constant.
 Its image is
 \[
-  v=f(\xcrit)=\kappa c,\qquad \kappa=\Omega\,e^{-1/\Omega}\approx 0.0972601 .
+  v=f(\xcrit)=\Omega\,e^{-1/\Omega}\,c\approx 0.0972601\,c .
 \]
 On $(-\infty,\xcrit]$ the map $f$ increases from $0$ to $v$, and on $[\xcrit,-1]$ it decreases
 from $v$ to $0$.
@@ -166,31 +199,25 @@ If $0<a<t_0<b<1$ and $h(a)=h(b)$, then $A(a)A(b)>1$.
 \end{lemma}
 
 \begin{proof}
-The idea is to add to $\ln h$, which takes the same value at $a$ and $b$, a function of $A$ that makes the
-sum strictly increasing. Let $e_0=E(t_0)$ and consider
+We use $\alpha=\ln A$ as a coordinate on $(0,1)$. It increases from $-\infty$ to $\infty$, and $\alpha(t_0)=0$. Let
+$\gamma=E/A^{3/2}$. By~\eqref{eq:hprime}, $h'/h=(1-A)/t$, and $A'=E/t$. Hence
 \[
-  \Psi(t)=\ln h(t)+\frac{2}{e_0}\Bigl(\sqrt{A(t)}+\frac{1}{\sqrt{A(t)}}\Bigr),\qquad 0<t<1 .
+  \frac{d\ln h}{d\alpha}=\frac{(1-A)\,A}{E}=\frac{A^{-1/2}-A^{1/2}}{\gamma}=-\frac{2\sinh(\alpha/2)}{\gamma} .
 \]
-By~\eqref{eq:hprime}, $h'/h=(1-A)/t$. With $A'=E/t$ this gives
+By \cref{lem:monotone}, $\gamma<\gamma(t_0)$ on $(0,t_0)$ and $\gamma>\gamma(t_0)$ on $(t_0,1)$. We integrate from $t_0$ to
+$b$ and from $t_0$ to $a$:
 \[
-  \Psi'(t)=\frac{1-A(t)}{t}\left(1-\frac{E(t)}{e_0\,A(t)^{3/2}}\right).
+  \ln\frac{h(t_0)}{h(b)}<\frac{4}{\gamma(t_0)}\Bigl(\cosh\frac{\alpha(b)}2-1\Bigr),\qquad
+  \ln\frac{h(t_0)}{h(a)}>\frac{4}{\gamma(t_0)}\Bigl(\cosh\frac{\alpha(a)}2-1\Bigr) .
 \]
-Since $A(t_0)=1$, \cref{lem:monotone} shows that $E/A^{3/2}$ is smaller than $e_0$ on $(0,t_0)$ and
-larger than $e_0$ on $(t_0,1)$. Hence both factors are positive on $(0,t_0)$ and both are negative on
-$(t_0,1)$, so $\Psi$ is strictly increasing on $(0,1)$ and $\Psi(a)<\Psi(b)$. As $h(a)=h(b)$, the
-function $q(x)=x+1/x$ satisfies
-\[
-  q\bigl(1/\sqrt{A(a)}\bigr)=q\bigl(\sqrt{A(a)}\bigr)<q\bigl(\sqrt{A(b)}\bigr).
-\]
-Both $1/\sqrt{A(a)}$ and $\sqrt{A(b)}$ are larger than $1$, where $q$ is strictly increasing. So
-$1/\sqrt{A(a)}<\sqrt{A(b)}$, that is, $A(a)A(b)>1$.
+The left-hand sides are equal, so $\cosh\frac{\alpha(b)}2>\cosh\frac{\alpha(a)}2$. Since $\alpha(a)<0<\alpha(b)$, this
+means $\alpha(b)>-\alpha(a)$, that is, $A(a)A(b)>1$.
 \end{proof}
 
 \begin{theorem}\label{thm:cycle}
-For $0<c<c_1$ the map $f$ has exactly one $2$-cycle $\{-a,-b\}\subset(-1,0)$, and
-$a<t_0<b$. Its multiplier is $A(a)A(b)>1$, so it is repelling. The function $b=b(c)$ is continuous
-and strictly decreasing, with $b\to1$ as $c\to0$ and $b\to t_0$ as $c\to c_1$. For $c\ge c_1$ there
-is no $2$-cycle in $(-1,0)$.
+For $0<c<c_1$ the map $f$ has exactly one $2$-cycle that is contained in $(-1,0)$. We write it as $\{-a,-b\}$ with
+$a<b$. Then $a<t_0<b$, and the multiplier is $A(a)A(b)>1$, so the cycle is repelling. As functions of $c$, both $a$ and $b$ are
+continuously differentiable, with $a'>0$ and $b'<0$. Moreover, $b\to1$ as $c\to0$ and $b\to t_0$ as $c\to c_1$.
 \end{theorem}
 
 \begin{proof}
@@ -206,10 +233,9 @@ By~\eqref{eq:logder} the multiplier is
 \]
 which exceeds $1$ by \cref{lem:multiplier}.
 
-It remains to show that $c$ is a decreasing function of $b$. From $h(a)=h(b)$
-and~\eqref{eq:hprime},
+It remains to study the dependence on $c$. We first use $b$ as the parameter. From $h(a)=h(b)$ and~\eqref{eq:hprime},
 \[
-  \frac{a'(b)}{a}=\frac{1-A(b)}{b\,(1-A(a))} .
+  \frac1a\,\frac{da}{db}=\frac{1-A(b)}{b\,(1-A(a))}<0 .
 \]
 Differentiating $\ln c=\ln a+b-\ln L(b)$ gives
 \[
@@ -217,8 +243,11 @@ Differentiating $\ln c=\ln a+b-\ln L(b)$ gives
                    =\frac{1-A(a)A(b)}{b\,(1-A(a))}<0 .
 \]
 As $b\to t_0$ also $a\to t_0$ and $c\to t_0e^{t_0}/L(t_0)=c_1$. As $b\to1$ we have $a\to0$ and
-$c=b\,e^{a}/L(a)\to0$. Hence $b\mapsto c$ is a decreasing bijection from $(t_0,1)$ onto $(0,c_1)$.
+$c=b\,e^{a}/L(a)\to0$. Hence $b\mapsto c$ is a bijection from $(t_0,1)$ onto $(0,c_1)$ with negative derivative. Its
+inverse is the function $b(c)$, with $b'<0$, and $a'=\frac{da}{db}\,b'>0$.
 \end{proof}
+
+The bijection also shows that $(-1,0)$ contains no $2$-cycle for $c\ge c_1$.
 
 \begin{corollary}\label{cor:basin}
 For $0<c<c_1$ every point of $(-b,-a)$ converges to the fixed point $-s$ under iteration of $f$.
@@ -230,56 +259,97 @@ By \cref{thm:fixed,thm:cycle} its only fixed points there are $-b$, $-s$ and $-a
 attracting, $f^{2}(x)>x$ on $(-b,-s)$ and $f^{2}(x)<x$ on $(-s,-a)$, and the claim follows.
 \end{proof}
 
-\section{The crisis}
+\section{The crisis}\label{sec:crisis}
 
-Let
+\subsection*{The compactified map}
+From now on let $0<c<c_1$. We extend $f$ to a map of a compact interval,
+\[
+  \hat f:[-\infty,1]\to[-\infty,1],\qquad
+  \hat f(-\infty)=0,\quad \hat f(0)=-\infty,\quad \hat f(x)=f(x)\ \text{otherwise}.
+\]
+This map is continuous because $c\,e^{x}\ln|x|$ tends to $0$ as $x\to-\infty$ and to $-\infty$ as
+$x\to0$. The two added values form the $2$-cycle $\{-\infty,0\}$ of $\hat f$. Let $T=\hat f^{\,2}$ and
 \begin{equation}\label{eq:K}
-  \beta(c)=-f(v)=c\,e^{\kappa c}L(\kappa c),\qquad
-  K=(-\infty,-b]\cup[-a,0)\cup(0,v] .
+  X=[-\infty,-b],\qquad Y=[-a,v],\qquad \Kbar=X\cup Y,\qquad K=\Kbar\setminus\{-\infty,0\} .
 \end{equation}
+The three pieces
+\begin{equation}\label{eq:pieces}
+  X_1=[-\infty,\xcrit],\qquad X_2=[\xcrit,-1],\qquad X_3=[-1,-b]
+\end{equation}
+of $X$ will be used throughout. Finally, let $\beta(c)=-f(v)=c\,e^{v}L(v)$, so that $f^{2}(\xcrit)=-\beta$.
 
 \begin{theorem}\label{thm:crisis}
-There is exactly one $\cstar\in(0,c_1)$ with $\beta(\cstar)=b(\cstar)$, and
-$\cstar=0.207331423184843\ldots$
+The function $\beta$ increases strictly on $(0,c_1)$, and $0<\beta<1$. There is exactly one $\cstar\in(0,c_1)$ with
+$\beta(\cstar)=b(\cstar)$. Its digits are given in \cref{sec:digits}.
 \begin{enumerate}
-  \item If $\cstar\le c<c_1$, then $f(K)\subset K$, and no orbit starting in $K$ converges to $-s$.
-  \item If $0<c<\cstar$, then $f(K)\not\subset K$, and the orbit of the critical point $\xcrit$
-        converges to $-s$.
+  \item If $\cstar\le c<c_1$, then $\hat f(\Kbar)\subset\Kbar$, and no orbit starting in $K$ converges to $-s$.
+  \item If $0<c<\cstar$, then $a<\beta<b$. We have $\hat f(\Kbar)\not\subset\Kbar$, and the orbit of the critical point
+        $\xcrit$ converges to $-s$.
   \item If $c=\cstar$, then $f^{2}(\xcrit)=-b$: the critical orbit lands on the repelling $2$-cycle.
+  \item If $\cstar<c<c_1$, then $b<\beta$ and $\varphi(\beta)<a$, and the closed set
+        \[
+          K'=[-\infty,-\beta]\cup[-\varphi(\beta),v]\subset\Kbar
+        \]
+        satisfies $\hat f(K')\subset K'$. It contains the critical orbit, and every orbit that starts in $\Kbar$ outside of
+        $\{-a,-b\}$ enters it. The distance of $K'$ from $[-b,-a]$ tends to $0$ as $c\downarrow\cstar$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-\emph{Images of the pieces of $K$.} Points of $(-\infty,-1)$ are mapped into $(0,v]$, points of
-$(-1,-b]$ into $[-a,0)$, and points of $[-a,0)$ into $(-\infty,-b]$. On $(0,v]$ the map $f$ is
-increasing, because $\ln x+1/x>0$ for $x>0$, so $f((0,v])=(-\infty,-\beta]$. Therefore
-$f(K)\subset K$ if and only if $\beta\ge b$.
+\emph{The parameter $\cstar$.} Since $v$ is proportional to $c$,
+\begin{equation}\label{eq:beta}
+  \frac{d\ln\beta}{d\ln c}=1+v-\frac{1}{L(v)}>0,
+\end{equation}
+because $v<1/e$ gives $L(v)>1$. So $\beta$ increases, while $b$ decreases by \cref{thm:cycle}. As $c\to0$,
+$\beta\to0$ and $b\to1$; as $c\to c_1$, $\beta\to0.9487\ldots$ and $b\to t_0<0.26$. Hence $\beta<1$, the graphs cross
+exactly once, and $\beta\ge b$ holds exactly for $c\ge\cstar$. For $c=\cstar$ we have $f^{2}(\xcrit)=-\beta=-b$, which is~(3).
 
-\emph{Uniqueness of $\cstar$.} We have
+\emph{Images of the pieces.} By the monotonicity of $f$ on the intervals involved,
+\begin{equation}\label{eq:images}
+  \hat f(X_1)=\hat f(X_2)=[0,v],\quad \hat f(X_3)=[-a,0],\quad
+  \hat f([-a,0])=X,\quad \hat f([0,v])=[-\infty,-\beta] .
+\end{equation}
+For the last one note that $\ln x+1/x>0$ for $x>0$. Therefore $\hat f(\Kbar)\subset\Kbar$ if and only if $\beta\ge b$.
+
+\emph{Case $c\ge\cstar$.} Then $\hat f(\Kbar)\subset\Kbar$. The fixed point $-s\in(-b,-a)$ has positive
+distance from $\Kbar$, so no orbit in $K$ converges to it.
+
+\emph{Case $c<\cstar$.} Then $\beta<b$. Since $v<t_0<b$, we also have
 \[
-  \frac{d\ln\beta}{dc}=\frac1c+\kappa-\frac{1}{c\,L(\kappa c)}>0,
+  a=\varphi(b)=c\,e^{-b}L(b)<c\,L(v)<c\,e^{v}L(v)=\beta .
 \]
-since $\kappa c<1/e$ gives $L(\kappa c)>1$. So $\beta$ increases while $b$ decreases by
-\cref{thm:cycle}. As $c\to0$, $\beta\to0$ and $b\to1$; as $c\to c_1$, $\beta\to0.9487\ldots$ and
-$b\to t_0<0.26$. The graphs cross exactly once, and $\beta\ge b$ holds exactly for $c\ge\cstar$.
+So $f^{2}(\xcrit)=-\beta$ lies in $(-b,-a)$, and by \cref{cor:basin} its orbit converges to $-s$.
 
-\emph{Case $c\ge\cstar$.} Then $f(K)\subset K$. The fixed point $-s\in(-b,-a)$ has positive
-distance from $K$, so no orbit in $K$ converges to it.
+\emph{Case $c>\cstar$.} Then $b<\beta<1$, hence $\varphi(\beta)<\varphi(b)=a$. We claim that
+\begin{equation}\label{eq:push}
+  \varphi(\varphi(t))>t\qquad\text{for }b<t<1 .
+\end{equation}
+Indeed, by \cref{thm:fixed,thm:cycle} the map $\varphi\circ\varphi$ has no fixed point in $(b,1)$, and at its fixed point $b$ it has
+the derivative $A(a)A(b)>1$. Now $\hat f$ maps
+\begin{itemize}
+  \item $[-\infty,-1]$ into $[0,v]$ and $[-1,-\beta]$ onto $[-\varphi(\beta),0]$,
+  \item $[-\varphi(\beta),0]$ onto $[-\infty,-\varphi(\varphi(\beta))]\subset[-\infty,-\beta]$ by~\eqref{eq:push}, and
+        $[0,v]$ onto $[-\infty,-\beta]$.
+\end{itemize}
+So $\hat f(K')\subset K'$. Since $\xcrit<-1<-\beta$, the critical orbit lies in $K'$.
 
-\emph{Case $c<\cstar$.} Then $\beta<b$. We claim $\beta>s$. The function $e^{-t}L(t)$ is
-decreasing and $s<t_0$, so $s=c\,e^{-s}L(s)>c\,e^{-t_0}L(t_0)>1.04\,c>\kappa c$. Hence
-$L(\kappa c)>L(s)$ and
-\[
-  \beta>c\,L(\kappa c)>c\,e^{-s}L(s)=s .
-\]
-So $f^{2}(\xcrit)=-\beta\in(-b,-s)$. This point is not in $K$, and by \cref{cor:basin} its orbit
-converges to $-s$.
+The points of $\Kbar$ outside of $K'\cup\{-a,-b\}$ are the $-t$ with $b<t<\beta$ or $\varphi(\beta)<t<a$. In the first case the
+iterates of $t$ under $\varphi\circ\varphi$ increase by~\eqref{eq:push} as long as they are at most $\beta$. They cannot converge
+to a point of $(b,\beta]$, as this would be a fixed point. So one of them exceeds $\beta$, and the orbit of $-t$ enters $K'$. In the
+second case $\hat f(-t)=-\varphi(t)$ with $\varphi(t)>b$, and this point is in $K'$ or belongs to the first case.
 
-\emph{Case $c=\cstar$.} Here $f^{2}(\xcrit)=-\beta=-b$.
+The distance of $K'$ from $[-b,-a]$ is the smaller one of $\beta-b$ and $a-\varphi(\beta)$. Both are positive. They tend to $0$ as
+$c\downarrow\cstar$, because $\beta(\cstar)=b(\cstar)$ and all functions involved are continuous.
 \end{proof}
 
 At $\cstar$ one finds $a=0.0173682734\ldots$, $b=0.8258678978\ldots$ and the multiplier
 $A(a)A(b)=1.598472\ldots$
+
+\begin{remark*}
+There are $2$-cycles that are not contained in $(-1,0)$. Since $T(\xcrit)=-\beta>\xcrit$ and $T(-1)=-\infty$, the map $T$ has a
+fixed point in $(\xcrit,-1)$ for every $c<c_1$. At $\cstar$ it belongs to the cycle $\{-1.0824\ldots,\,0.00556\ldots\}$. Such a
+cycle lies in $K$ and plays no role in the crisis.
+\end{remark*}
 
 \begin{figure}[t]
   \centering
@@ -296,50 +366,36 @@ $A(a)A(b)=1.598472\ldots$
 
 \section{Topological entropy}
 
-So far $f$ is defined on $\R\setminus\{0\}$. In this section we work with a continuous extension to a
-compact interval and denote it by a separate symbol. For $0<c<c_1$ let
-\[
-  \hat f:[-\infty,1]\to[-\infty,1],\qquad
-  \hat f(-\infty)=0,\quad \hat f(0)=-\infty,\quad \hat f(x)=f(x)\ \text{otherwise}.
-\]
-This map is continuous because $c\,e^{x}\ln|x|$ tends to $0$ as $x\to-\infty$ and to $-\infty$ as
-$x\to0$. The two added values form the $2$-cycle $\{-\infty,0\}$ of $\hat f$. Let
-$\overline K=X\cup Y$ with $X=[-\infty,-b]$ and $Y=[-a,v]$, and let $T=\hat f^{\,2}$.
-
 \begin{theorem}\label{thm:entropy}
 \begin{enumerate}
-  \item At $c=\cstar$ the restriction of $\hat f$ to $\overline K$ has topological entropy
+  \item At $c=\cstar$ the restriction of $\hat f$ to $\Kbar$ has topological entropy
         $\frac12\ln3$.
   \item For $0<c<\cstar$ the map $\hat f$ has topological entropy at least $\frac12\ln3$.
-  \item For $\cstar\le c<c_1$ the entropy of $\hat f$ on $\overline K$ lies between $\frac12\ln2$ and
+  \item For $\cstar\le c<c_1$ the entropy of $\hat f$ on $\Kbar$ lies between $\frac12\ln2$ and
         $\frac12\ln3$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Split $X$ into $X_1=[-\infty,\xcrit]$, $X_2=[\xcrit,-1]$ and $X_3=[-1,-b]$. On each of these
-intervals $T$ is continuous and strictly monotone, as a composition of monotone branches of
-$\hat f$, and
+By~\eqref{eq:images}, $T$ is continuous and strictly monotone on each of the pieces $X_i$ in~\eqref{eq:pieces}, and
 \[
   T(-\infty)=T(-1)=-\infty,\qquad T(\xcrit)=-\beta,\qquad T(-b)=-b .
 \]
+We use the following fact about \emph{horseshoes}. If a continuous map $T$ of a compact interval into itself has $p$ closed subintervals with
+disjoint interiors, and the image of each of them contains all of them, then the entropy of $T$ is at least
+$\ln p$~\cite[Proposition~4.6]{Ruette17}.
 
-(1) If $c=\cstar$, then $\beta=b$ and $T$ maps each $X_i$ onto $X$. By induction $T^{n}|_X$ has
-exactly $3^{n}$ maximal intervals of monotonicity, and it maps each of them onto $X$. By the
-theorem of Misiurewicz and Szlenk~\cite{MS80}, the entropy of $T|_X$ is
-$\lim_{n}\frac1n\ln 3^{n}=\ln3$. The map $\hat f$ sends $X$ onto $Y$ and $Y$ onto $X$. So $T|_X$ and
-$T|_Y$ are factors of each other and have the same entropy, and $\hat f^{\,2}=T$ has entropy $\ln3$ on
-$\overline K=X\cup Y$. The entropy of $\hat f$ is half of this.
+\emph{Lower bound for $c\le\cstar$.} Here $-\beta\ge-b$, so $T(X_i)\supset X$ for $i=1,2,3$. This is a horseshoe with three
+intervals. So $T$ has entropy at least $\ln3$ and $\hat f$ at least $\frac12\ln3$. This is~(2). For $c=\cstar$ all of this takes
+place in the invariant set $\Kbar$.
 
-(2) If $c<\cstar$, then $-\beta>-b$. So $T(X_1)$ and $T(X_2)$ contain $X$, and $T(X_3)=X$. Thus
-$X_1,X_2,X_3$ contain closed intervals with disjoint interiors, each of which $T$ maps onto $X$.
-Such a horseshoe gives entropy at least $\ln3$ for $T$ and at least $\frac12\ln3$ for $\hat f$.
+\emph{Upper bound for $c\ge\cstar$.} Here $T$ maps $X$ into itself with three monotone pieces, so $T^{n}|_X$ has at most $3^{n}$. By
+the theorem of Misiurewicz and Szlenk~\cite{MS80} the entropy of $T|_X$ is at most $\lim_n\frac1n\ln3^{n}=\ln3$. The map $\hat f$ sends
+$X$ onto $Y$ and $Y$ into $X$. So $T|_Y$ is a factor of $T|_X$ and has at most the same entropy. Hence $T=\hat f^{\,2}$ has entropy at
+most $\ln3$ on $\Kbar=X\cup Y$, and $\hat f$ has at most half of this.
 
-(3) If $c\ge\cstar$, then $T$ maps $X$ into itself with three monotone pieces, so $T^{n}|_X$ has at most
-$3^{n}$ and the upper bound follows as in part~(1). For the lower bound note that $\beta<1$ by the proof of
-\cref{thm:crisis}. So $T(X_1)$ and $T(X_2)$ both contain $Z=[-\infty,-1]=X_1\cup X_2$. The closed sets
-$X_i\cap T^{-1}(Z)$, $i=1,2$, are disjoint, because $T(\xcrit)=-\beta\notin Z$, and $T$ maps each of them
-onto $Z$. As in part~(2), the entropy of $T|_X$ is at least $\ln2$.
+Together the two bounds give~(1). It remains to prove the lower bound in~(3). Since $\beta<1$, the images $T(X_1)$ and $T(X_2)$ both
+contain $[-\infty,-1]=X_1\cup X_2$. This is a horseshoe with two intervals, and $T|_X$ has entropy at least $\ln2$.
 \end{proof}
 
 \begin{remark}
@@ -350,7 +406,7 @@ $\{-\infty,0\}$ and has entropy $0$, or it is an invariant measure of $f$ itself
 
 \section{An expanding coordinate and its consequences}\label{sec:expansion}
 
-The entropy says that $f$ has many chaotic orbits on $\overline K$, but not that typical orbits are
+The entropy says that $f$ has many chaotic orbits on $\Kbar$, but not that typical orbits are
 chaotic. For this we need that $T$ expands distances. As it stands $T$ does not: it has a critical point.
 But at $\cstar$ the critical value of $T$ is the end point $-b$ of $X$, and a coordinate that behaves like
 a square root there turns the smooth maximum into a corner (\cref{fig:S}). In this coordinate $T$ is
@@ -358,15 +414,14 @@ uniformly expanding. The rest is then a standard argument for densities, in whic
 are treated together: at $\cstar$ mass is conserved, and below $\cstar$ it leaks out through a small hole.
 
 \subsection{The coordinate}
-Throughout this section $0<c\le\cstar$, and $a$, $b$ belong to the $2$-cycle of \cref{thm:cycle}. As
-before, $X=[-\infty,-b]$, $T=\hat f^{\,2}$, and $X_1,X_2,X_3$ are the pieces of $X$ from the proof of
-\cref{thm:entropy}. Let
+Throughout this section $0<c\le\cstar$. We use $X$, $T=\hat f^{\,2}$ and the pieces $X_1,X_2,X_3$ from~\eqref{eq:K}
+and~\eqref{eq:pieces}. Let
 \[
   y=\eta(x)=\sqrt{1-b/|x|}\in J=[0,1],\qquad \eta(-b)=0,\quad \eta(-\infty)=1 .
 \]
 The \emph{hole} $H=\{y\in J: T(\eta^{-1}(y))>-b\}$ is empty for $c=\cstar$. For $c<\cstar$ it is an open
-interval around $\eta(\xcrit)$, because $T$ has its maximum $-\beta>-b$ on $X_1\cup X_2$ at $\xcrit$. Points
-of $H$ are mapped into $(-b,-a)$, so by \cref{cor:basin} their orbits converge to $-s$.
+interval around $\eta(\xcrit)$, because $T$ has its maximum $-\beta>-b$ on $X_1\cup X_2$ at $\xcrit$. By
+\cref{thm:crisis}(2), $\beta>a$. So points of $H$ are mapped into $(-b,-a)$, and by \cref{cor:basin} their orbits converge to $-s$.
 
 On $J\setminus H$ let $S=\eta\circ T\circ\eta^{-1}$. This is $T$ in the coordinate $y$, restricted to the
 points that $T$ maps into $X$. On each $X_i$ the map $T$ is monotone, and its values include all of $X$. So
@@ -384,17 +439,23 @@ $S(0)=0$.
 \end{figure}
 
 \begin{proposition}\label{prop:expansion}
-For $0<c\le\cstar$ we have $|S'|>1.019$ on $J\setminus H$, and $|S'|>2.02$ at the points $\eta(x)$ with
+For $0<c\le\cstar$ we have $|S'|>1.09$ on $J\setminus H$, and $|S'|>2.02$ at the points $\eta(x)$ with
 $1.76\le|x|\le1.766$. The value $\infty$ is allowed, and at $\eta(\xcrit)$ for $c=\cstar$ one-sided
 derivatives are meant.
 \end{proposition}
 
-The second bound concerns a neighbourhood of $\xcrit$. With $t=|x|$, $u=f(x)$, $\Lambda=\ln(1/|u|)$ and
-$\tau=|T(x)|=c\,e^{u}\Lambda$, the chain rule gives
+The second bound concerns a neighbourhood of $\xcrit$. It is needed for \cref{lem:LY}, and it is explained there. With $t=|x|$,
+$u=f(x)$ and $\tau=|T(x)|=c\,e^{u}L(|u|)$, the chain rule gives
 \begin{equation}\label{eq:Sprime}
-  |S'|^{2}=\Bigl(\frac1\Lambda-u\Bigr)^{2}\Bigl(t-\frac1{\ln t}\Bigr)^{2}
+  |S'|^{2}=\Bigl(\frac1{L(|u|)}-u\Bigr)^{2}\Bigl(t-\frac1{\ln t}\Bigr)^{2}
   \frac{t\,(t-b)}{\tau\,(\tau-b)} .
 \end{equation}
+For $t<1$ the first two factors are $A(|u|)^{2}$ and $A(t)^{2}$. For $t>1$ let $t_*=|\xcrit|$ and
+\begin{equation}\label{eq:D}
+  D(t)=t-\ln\ln t-(t_*+\ln t_*),\qquad\text{so that}\qquad L(u)=L(v)+D(t) ,
+\end{equation}
+because $u=c\,e^{-t}\ln t$ and $t_*\ln t_*=1$. The function $D\ge0$ does not depend on $c$, and its only zero is a double zero at $t_*$.
+
 It remains to estimate a function of $t$ and $c$. This is done in \cref{app:expansion}, where the worst
 case turns out to be $c=\cstar$.
 
@@ -406,128 +467,137 @@ For integrable $\rho$ on $J$ put
   \int_F\mathcal P\rho=\int_{S^{-1}(F)}\rho\quad\text{for measurable }F\subset J .
 \]
 If $\rho$ is the density of a random point $y$, then $\mathcal P\rho$ is the density of $S(y)$, where
-points in the hole are lost. Let $\operatorname{Var}$ denote the variation on $J$. The next estimate is of
+points in the hole are lost. Let $\Var$ denote the variation on $J$. The next estimate is of
 the type introduced by Lasota and Yorke~\cite{LY73}.
 
 \begin{lemma}\label{lem:LY}
-Let $0<c_0\le\cstar$. There are $\theta<1$ and $C$ such that for all $c\in[c_0,\cstar]$ and all
+Let $0<\cmin\le\cstar$. There are $\theta<1$ and $C$ such that for all $c\in[\cmin,\cstar]$ and all
 $\rho\ge0$ of bounded variation
 \[
-  \operatorname{Var}(\mathcal P\rho)\le\theta\operatorname{Var}\rho+C\int_J\rho .
+  \Var(\mathcal P\rho)\le\theta\Var\rho+C\int_J\rho .
 \]
 \end{lemma}
 
+The proof has to deal with one difficulty. Below $\cstar$ the weight $g$ has a square-root zero at each end of the hole, and these
+points move with $c$. As $c\to\cstar$, $g$ climbs from $0$ to its usual size on shorter and shorter intervals. So on a short interval $Q$
+near $\eta(\xcrit)$ the variation of $g$ can be about as large as $\sup_Qg$. The sum of both must be less than $1$. This is why we need
+$|S'|>2$ there.
+
 \begin{proof}
 \emph{Step 1: reduction to short intervals.} Divide the $I_i$ into closed intervals $Q$. Each $\sigma_i$ is
-monotone and defined on all of $J$, so $\operatorname{Var}(\mathcal P\rho)\le\sum_Q\operatorname{Var}_Q(g\rho)$.
+monotone and defined on all of $J$, so $\Var(\mathcal P\rho)\le\sum_Q\Var_Q(g\rho)$.
 For each $Q$ we have
 \[
-  \operatorname{Var}_Q(g\rho)\le\sup_Qg\,\operatorname{Var}_Q\rho+\operatorname{Var}_Qg\,\sup_Q\rho,\qquad
-  \sup_Q\rho\le\operatorname{Var}_Q\rho+\frac1{|Q|}\int_Q\rho .
+  \Var_Q(g\rho)\le\sup_Qg\,\Var_Q\rho+\Var_Qg\,\sup_Q\rho,\qquad
+  \sup_Q\rho\le\Var_Q\rho+\frac1{|Q|}\int_Q\rho .
 \]
-Suppose that there are $\theta<1$ and $r>0$, both independent of $c$, with
+Suppose that there are $\theta<1$ and $\ell>0$, both independent of $c$, with
 \begin{equation}\label{eq:short}
-  \sup_Qg+\operatorname{Var}_Qg\le\theta\qquad\text{for every interval }Q\subset I_i\text{ with }|Q|\le r .
+  \sup_Qg+\Var_Qg\le\theta\qquad\text{for every interval }Q\subset I_i\text{ with }|Q|\le\ell .
 \end{equation}
 Then the claim follows with $C=1/\min_Q|Q|$. This is bounded, because the lengths of the $I_i$ are bounded
-below for $c\in[c_0,\cstar]$, so that $\min_Q|Q|$ can be bounded below as well.
+below for $c\in[\cmin,\cstar]$, so that $\min_Q|Q|$ can be bounded below as well.
 
 To prove~\eqref{eq:short} we use the coordinate $t=|x|\in[b,\infty]$. Suprema and variations do not change, and an
 interval that is short in $y$ is also short in $1/t=(1-y^{2})/b$. By \cref{prop:expansion} we have
-$\sup g\le1/1.019$. So~\eqref{eq:short} holds wherever $\operatorname{Var}_Qg$ tends to $0$ with the length of
-$Q$, uniformly in $c$. We show that this is true away from the critical point $t_*=|\xcrit|$, and we treat a
+$\sup g\le1/1.09$. So~\eqref{eq:short} holds wherever $\Var_Qg$ tends to $0$ with the length of
+$Q$, uniformly in $c$. We show that this is true away from the critical point $t_*$, and we treat a
 neighbourhood of $t_*$ separately.
 
 \emph{Step 2: the case $t<1$.} The factor $\tau-b$ in~\eqref{eq:Sprime} has a simple zero at $t=b$, which
 cancels the zero of $t-b$. So $g$ is smooth on $[b,1)$. As $t\to1$ we have
 $\partial_tg=O(\ln^{2}(1-t))$, which is integrable. Both statements are uniform in $c$, so
-$\operatorname{Var}_Qg\le\int_Q|\partial_tg|\,dt$ is uniformly small for short $Q$.
+$\Var_Qg\le\int_Q|\partial_tg|\,dt$ is uniformly small for short $Q$.
 
-\emph{Step 3: the case $t>1$.} At an end point of the hole $g$ vanishes like a square root, and the end points
-depend on $c$. We therefore split $g$ into a monotone factor that contains the square root and a factor that is
-smooth uniformly in $c$. Let
-\[
-  D(t)=t-\ln\ln t-(t_*+\ln t_*),\qquad \Lambda_*=\ln(1/v),
-\]
-so that $\Lambda=\Lambda_*+D$. The function $D$ does not depend on $c$, and its only zero is a double zero at
-$t_*$. By~\eqref{eq:Sprime}, $g=\sqrt R\;\omega$ with
+\emph{Step 3: the case $t>1$.} We split $g$ into a monotone factor that contains the square root and a factor that is
+smooth uniformly in $c$. With $D$ from~\eqref{eq:D} we have $g=\sqrt R\;\omega$, where
 \[
   R=\frac{\tau-b}{D},\qquad
-  \omega=\frac{\sqrt{D}}{|t-1/\ln t|}\cdot\frac{\sqrt\tau}{(1/\Lambda-u)\sqrt{t\,(t-b)}} .
+  \omega=\frac{\sqrt{D}}{|t-1/\ln t|}\cdot\frac{\sqrt\tau}{(1/L(u)-u)\sqrt{t\,(t-b)}} .
 \]
 \begin{itemize}
   \item \emph{The factor $\omega$.} We have $t-1/\ln t=t\,D'(t)$. At $t_*$ both $\sqrt D$ and $|D'|$ vanish to
-        first order, so their quotient is smooth there. Hence $\omega$ is smooth on $(1,\infty)$. Moreover,
-        $\partial_t\omega$ is $O(\ln^{2}(t-1))$ at $1$ and $O(t^{-2}\ln t)$ at $\infty$, uniformly in $c$. So
-        $\operatorname{Var}_Q\omega$ is uniformly small for short $Q$.
-  \item \emph{The factor $\sqrt R$.} As a function of $D$, $\tau$ is convex because $\Lambda>2$, and its value
+        first order, so their quotient is smooth there. Hence $\omega$ is smooth on $(1,\infty)$. For its behaviour at the ends we
+        write $\omega'/\omega$ as the sum of the logarithmic derivatives of the factors. Let $\varepsilon=t-1\to0$. Then
+        $D$ and $L(u)$ are $\ln\frac1\varepsilon+O(1)$, their derivatives are $O(1/\varepsilon)$, and $t-1/\ln t$ is of the exact order
+        $1/\varepsilon$. So $\omega=O(\varepsilon\ln^{2}\frac1\varepsilon)$ and $\omega'/\omega=O(1/\varepsilon)$, which
+        gives $\omega'=O(\ln^{2}\frac1\varepsilon)$. As $t\to\infty$, $D$ and $L(u)$ are $t+O(\ln t)$ with derivative
+        $1+O(1/t)$, and $u$ is exponentially small. The logarithmic derivatives of
+        $\sqrt D$, $(t-1/\ln t)^{-1}$, $\sqrt\tau$, $(1/L(u)-u)^{-1}$, $t^{-1/2}$ and $(t-b)^{-1/2}$ are
+        \[
+          \frac1{2t},\quad-\frac1t,\quad\frac1{2t},\quad\frac1t,\quad-\frac1{2t},\quad-\frac1{2t},
+        \]
+        each up to $O(t^{-2}\ln t)$. Their sum is $O(t^{-2}\ln t)$. So $\omega$ is bounded and $\omega'=O(t^{-2}\ln t)$. All constants
+        are uniform, because $c$ enters only through $b$ and through $L(v)=\ln\frac1c+\mathrm{const}$, which are bounded for
+        $c\in[\cmin,\cstar]$. So $\Var_Q\omega$ is uniformly small for short $Q$.
+  \item \emph{The factor $\sqrt R$.} By~\eqref{eq:D}, $\tau$ is a function of $D$. It is convex because $L(u)\ge L(v)>3.9$, and its value
         at $D=0$ is $\beta\le b$. So the slope $R=(\tau-b)/D$ increases with $D$. It tends to $c$ as
         $D\to\infty$. Hence $\sqrt R\le\sqrt c$, and $\sqrt R$ is monotone on each side of $t_*$. Outside any
         fixed neighbourhood of $t_*$ it is uniformly continuous, uniformly in $c$.
 \end{itemize}
-Together this shows that $\operatorname{Var}_Qg$ is uniformly small for short $Q$ outside any fixed
+Together this shows that $\Var_Qg$ is uniformly small for short $Q$ outside any fixed
 neighbourhood of $t_*$.
 
 \emph{Step 4: near the critical point.} It remains to consider short $Q\subset[1.76,1.766]$. There
-$\operatorname{Var}_Qg$ need not be small, but $\sup_Qg\le1/2.02$. A nonnegative monotone function has variation
+$\Var_Qg$ need not be small, but $\sup_Qg\le1/2.02$. A nonnegative monotone function has variation
 at most its supremum, so
 \[
-  \operatorname{Var}_Qg\le\sup_Q\omega\,\sup_Q\sqrt R+\sqrt c\,\operatorname{Var}_Q\omega
-  \le\sup_Qg+2\sqrt c\,\operatorname{Var}_Q\omega .
+  \Var_Qg\le\sup_Q\omega\,\sup_Q\sqrt R+\sqrt c\,\Var_Q\omega
+  \le\sup_Qg+2\sqrt c\,\Var_Q\omega .
 \]
-Therefore $\sup_Qg+\operatorname{Var}_Qg\le\frac2{2.02}+2\sqrt c\,\operatorname{Var}_Q\omega$, which is less than a
+Therefore $\sup_Qg+\Var_Qg\le\frac2{2.02}+2\sqrt c\,\Var_Q\omega$, which is less than a
 constant $\theta<1$ for short $Q$.
 \end{proof}
 
-For $B>0$ let $\mathcal E_B$ be the set of all $\rho\ge0$ on $J$ with
-$\operatorname{Var}\rho\le B\int_J\rho$. Such a function is not concentrated on small sets:
+For $B>0$ let $\mathcal C_B$ be the set of all $\rho\ge0$ on $J$ with $\int_J\rho>0$ and
+$\Var\rho\le B\int_J\rho$. Such a function is not concentrated on small sets:
 $\rho\le(B+1)\int_J\rho$. The next lemma says that $\mathcal P$ spreads its mass over $J$, and into the
 hole if there is one.
 
 \begin{lemma}\label{lem:cover}
 Let $B>0$.
 \begin{enumerate}
-  \item For $0<\delta<\frac12$ there are $n\ge1$, $\alpha>0$ and $c_0<\cstar$ such that
+  \item There are $n\ge1$ and $\cmin<\cstar$, and for every $\delta\in(0,\frac12)$ there is $\alpha>0$, such that
         $\mathcal P^{n}\rho\ge\alpha\int_J\rho$ on $[\delta,1-\delta]$ for all
-        $c\in[c_0,\cstar]$ and $\rho\in\mathcal E_B$.
+        $c\in[\cmin,\cstar]$ and $\rho\in\mathcal C_B$.
   \item For $c<\cstar$ there are $n\ge1$ and $\varepsilon>0$ with
-        $\int_J\mathcal P^{n}\rho\le(1-\varepsilon)\int_J\rho$ for all $\rho\in\mathcal E_B$.
+        $\int_J\mathcal P^{n}\rho\le(1-\varepsilon)\int_J\rho$ for all $\rho\in\mathcal C_B$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-\emph{An interval with enough mass.} Divide $J$ into $\ell>2B$ intervals of length $1/\ell$. On at least one of
+\emph{An interval with enough mass.} Divide $J$ into $N_0>2B$ intervals of length $1/N_0$. On at least one of
 them $\rho\ge\frac12\int_J\rho$, since otherwise
-$\int_J\rho<\frac12\int_J\rho+\frac1\ell\operatorname{Var}\rho\le\int_J\rho$. Call this interval $I$ and its
-midpoint $z$.
+$\int_J\rho<\frac12\int_J\rho+\frac1{N_0}\Var\rho\le\int_J\rho$. Call this interval $W$ and its
+midpoint $y_0$.
 
 \emph{Cylinders.} A \emph{cylinder} of level $n$ is an image $\sigma(J)$, where $\sigma$ is a
 composition of $n$ of the maps $\sigma_i$. The map $S^{n}$ sends it onto $J$, and by \cref{prop:expansion} its
-length is at most $1.019^{-n}$. A point lies in a cylinder of level $n$ exactly if its orbit does not enter $H$
-before time $n$. Choose $n$ with $1.019^{-n}\le\frac1{8\ell}$. Then a cylinder of level $n$ that contains
-$z$, or a point at distance at most $\frac1{8\ell}$ from $z$, is contained in $I$.
+length is at most $1.09^{-n}$. A point lies in a cylinder of level $n$ exactly if its orbit does not enter $H$
+before time $n$. Choose $n$ with $1.09^{-n}\le\frac1{8N_0}$. Then a cylinder of level $n$ that contains
+$y_0$, or a point at distance at most $\frac1{8N_0}$ from $y_0$, is contained in $W$.
 
-(1) Let $c$ be so close to $\cstar$ that $|H|\le\frac1{8\ell}$. We claim that $I$ contains a cylinder of level
-$n$. If $z$ lies in one, this is clear. Otherwise the orbit of $z$ enters $H$ at a first time $k<n$, and $z$ lies
-in a cylinder of level $k$. Let $z'$ be the point of the same cylinder for which $S^{k}(z')$ is an end point of
-$H$. Since the $\sigma_i$ are contractions, $|z'-z|\le|S^{k}(z')-S^{k}(z)|\le|H|$. The orbit of $z'$ goes from
-the end point of $H$ to $0$ and stays there. So it never enters $H$, and $z'$ lies in a cylinder of level $n$. This
-proves the claim.
+(1) Let $c$ be so close to $\cstar$ that $|H|\le\frac1{8N_0}$. We claim that $W$ contains a cylinder of level
+$n$. If $y_0$ lies in one, this is clear. Otherwise the orbit of $y_0$ enters $H$ at a first time $k<n$, and $y_0$ lies
+in a cylinder of level $k$. Let $y_1$ be the point of the same cylinder for which $S^{k}(y_1)$ is an end point of
+$H$. Since the $\sigma_i$ are contractions, $|y_1-y_0|\le|S^{k}(y_1)-S^{k}(y_0)|\le|H|$. The orbit of $y_1$ goes from
+the end point of $H$ to $0$ and stays there. So it never enters $H$, and $y_1$ lies in a cylinder of level $n$. This
+proves the claim. So far all choices depend only on $B$.
 
-Let $\sigma(J)\subset I$ be the cylinder found. Of the $3^{n}$ terms of $\mathcal P^{n}\rho$ we keep only the
+Let $\sigma(J)\subset W$ be the cylinder found. Of the $3^{n}$ terms of $\mathcal P^{n}\rho$ we keep only the
 one that belongs to $\sigma$:
 \[
   \mathcal P^{n}\rho\ge|\sigma'|\cdot(\rho\circ\sigma)\ge\tfrac12\,|\sigma'|\int_J\rho .
 \]
 It remains to bound $|\sigma'|$ from below on $[\delta,1-\delta]$. The $\sigma_i$ map $(0,1)$ into itself, and there
 $\sigma_i'$ is continuous in $(y,c)$ and has no zeros. By compactness $|\sigma'|$ has a positive lower bound on
-$[\delta,1-\delta]$ that serves for all $c\in[c_0,\cstar]$ and all $3^{n}$ choices of $\sigma$.
+$[\delta,1-\delta]$ that serves for all $c\in[\cmin,\cstar]$ and all $3^{n}$ choices of $\sigma$.
 
-(2) Either the orbit of $z$ enters $H$ before time $n$, or $z$ lies in a cylinder of level $n$. In the second case
-the cylinder is contained in $I$, and $S^{n}$ maps it onto $J\supset H$. So in both cases the points of $I$ whose
+(2) Either the orbit of $y_0$ enters $H$ before time $n$, or $y_0$ lies in a cylinder of level $n$. In the second case
+the cylinder is contained in $W$, and $S^{n}$ maps it onto $J\supset H$. So in both cases the points of $W$ whose
 orbits enter $H$ up to time $n$ form a set of positive measure. On this set $\rho\ge\frac12\int_J\rho$, and its mass
 is lost after $n+1$ steps. So the claim holds for $n+1$ in place of $n$, with $\varepsilon$ equal to half the
-smallest of these measures for the $\ell$ possible intervals $I$.
+smallest of these measures for the $N_0$ possible intervals $W$.
 \end{proof}
 
 \subsection{At the crisis}
@@ -541,40 +611,44 @@ Let $c=\cstar$.
         $\frac1n\sum_{k<n}\psi(f^{k}(x))$ converge to $\int\psi\,d\nu$. For Lebesgue-almost every
         $x\in K$ the orbit of $x$ is dense in $K$ and $\lim_n\frac1n\ln|(f^{n})'(x)|=\lambda$, where
         $0<\lambda<\infty$ does not depend on $x$.
+  \item $\Kbar$ is an attractor of $\hat f$. For Lebesgue-almost every $x\in K$ the limit points of the orbit of $x$
+        are exactly the points of $\Kbar$.
 \end{enumerate}
 \end{theorem}
 
+This attractor does not attract a neighbourhood: points just to the right of $-b$ converge to $-s$ by \cref{cor:basin}.
+
 \begin{proof}
 \emph{Step 1: densities converge.} Now $H=\emptyset$ and $\int_J\mathcal P\rho=\int_J\rho$. Take
-$\theta,C$ from \cref{lem:LY} and $B$ with $B_1:=\theta B+C<B$. Then $\mathcal P$ maps $\mathcal E_B$ into
-$\mathcal E_{B_1}\subset\mathcal E_B$. Let $\rho_1,\rho_2\in\mathcal E_B$ have the same integral $m$. By
+$\theta,C$ from \cref{lem:LY} and $B$ with $\theta B+C<B$. Then $\mathcal P$ maps $\mathcal C_B$ into
+itself. Let $\rho_1,\rho_2\in\mathcal C_B$ have the same integral $m$. By
 \cref{lem:cover}(1) with $\delta=\frac14$, both $\mathcal P^{n}\rho_1$ and $\mathcal P^{n}\rho_2$ are at least
 $\alpha m$ on $[\frac14,\frac34]$. We remove this common part: for $0<\varepsilon\le\alpha/2$ let
-$r_j=\mathcal P^{n}\rho_j-2\varepsilon m\,1_{[1/4,3/4]}\ge0$. Then
+$r_j=\mathcal P^{n}\rho_j-2\varepsilon m\,\1_{[1/4,3/4]}\ge0$. Then
 \[
   \mathcal P^{n}(\rho_1-\rho_2)=r_1-r_2,\qquad \int_J r_j=(1-\varepsilon)m,\qquad
-  \operatorname{Var}r_j\le(B_1+4\varepsilon)\,m .
+  \Var r_j\le(\theta B+C+4\varepsilon)\,m .
 \]
-For small $\varepsilon$ this gives $r_j\in\mathcal E_B$, and we can repeat the step with $r_1,r_2$. Hence
+For small $\varepsilon$ this gives $r_j\in\mathcal C_B$, and we can repeat the step with $r_1,r_2$. Hence
 \begin{equation}\label{eq:contraction}
   \|\mathcal P^{kn}(\rho_1-\rho_2)\|_{L^1}\le2(1-\varepsilon)^{k}m\qquad(k\ge0).
 \end{equation}
 With $\rho_2=\mathcal P^{i}\rho_1$, $i\ge1$, this shows that $(\mathcal P^{k}\rho_1)_k$ is a Cauchy sequence in
-$L^{1}(J)$. By~\eqref{eq:contraction} its limit depends only on $m$, so it has the form $m\,h$. Here
-$\int_Jh=1$, $\mathcal Ph=h$, and $h\in\mathcal E_B$ after a change on a null set. We have shown that
+$L^{1}(J)$. By~\eqref{eq:contraction} its limit depends only on $m$, so it has the form $m\,\rho_*$. Here
+$\int_J\rho_*=1$, $\mathcal P\rho_*=\rho_*$, and $\rho_*\in\mathcal C_B$ after a change on a null set. We have shown that
 \begin{equation}\label{eq:mixing}
-  \mathcal P^{k}\rho\to h\int_J\rho\quad\text{in }L^{1}(J)
+  \mathcal P^{k}\rho\to\rho_*\int_J\rho\quad\text{in }L^{1}(J)
 \end{equation}
-for all $\rho\in\mathcal E_B$. Every function of bounded variation becomes an element of $\mathcal E_B$ after
+for all $\rho\in\mathcal C_B$. Every function of bounded variation becomes an element of $\mathcal C_B$ after
 adding a large constant, so by linearity and density~\eqref{eq:mixing} holds for all $\rho\in L^{1}(J)$.
-Finally, $h=\mathcal P^{n}h$ is positive on $(0,1)$ by \cref{lem:cover}(1), as $\delta$ was arbitrary there.
+Finally, $\rho_*=\mathcal P^{n}\rho_*$ is positive on $(0,1)$ by \cref{lem:cover}(1), as $\delta$ was arbitrary there.
 
-\emph{Step 2: the measure for $S$.} By~\eqref{eq:mixing} $h$ is the only invariant density of $S$. It is also
+\emph{Step 2: the measure for $S$.} By~\eqref{eq:mixing} $\rho_*$ is the only invariant density of $S$. It is also
 ergodic: if $S^{-1}(F)=F$ up to a null set, then
-$\int_F\rho=\int_F\mathcal P^{k}\rho\to\int_Fh\cdot\int_J\rho$ for all $\rho\in L^{1}(J)$. So $1_F$ is constant
+$\int_F\rho=\int_F\mathcal P^{k}\rho\to\int_F\rho_*\cdot\int_J\rho$ for all $\rho\in L^{1}(J)$. So $\1_F$ is constant
 almost everywhere.
 
-\emph{Step 3: from $S$ to $f$.} Let $\mu$ be the measure on $X$ that corresponds to $h\,dy$, and let
+\emph{Step 3: from $S$ to $f$.} Let $\mu$ be the measure on $X$ that corresponds to $\rho_*\,dy$, and let
 $\nu=\frac12(\mu+f_*\mu)$. Up to a null set, $f$ maps $X$ onto $Y$ and $Y$ onto $X$, and it is piecewise a
 diffeomorphism. So $\nu$ has a density that is positive almost everywhere on $K$, and it is $f$-invariant because
 $T_*\mu=\mu$. If $F\subset K$ is $f$-invariant, then $F\cap X$ is $T$-invariant and therefore null or of full measure in
@@ -582,29 +656,33 @@ $X$. Since $F\cap Y=Y\cap f^{-1}(F\cap X)$, the same alternative holds in $Y$. S
 let $\nu'$ be another such measure. It gives mass $\frac12$ to $X$ and to $Y$, and $2\nu'|_X$ is $T$-invariant,
 hence equal to $\mu$. Then $2\nu'|_Y=f_*\mu$ and $\nu'=\nu$. This proves~(1).
 
-\emph{Step 4: $|x|$ is $\mu$-integrable.} Let $x\in X$ and $u=f(x)$. Then $|T(x)|=c\,e^{u}\Lambda$ with
-$\Lambda=\ln(1/|u|)=|x|+\ln\frac1c-\ln\bigl|\ln|x|\bigr|$. Since $u\le v$ and $c\,e^{v}<\frac12$, this gives
-\[
-  |T(x)|\le\tfrac12|x|+q(x),\qquad q(x)=C'+\bigl|\ln\bigl||x|-1\bigr|\bigr|
-\]
-with a constant $C'$. As $h$ is bounded and $\eta'(x)=O(x^{-2})$ at $-\infty$, $q$ is $\mu$-integrable. For $R>0$
-we have $\min(|T(x)|,R)\le\min(\frac12|x|,R)+q(x)$, so the invariance of $\mu$ gives
-\[
-  0=\int\bigl(\min(|x|,R)-\min(|T(x)|,R)\bigr)d\mu\ge\int_{|x|\le R}\tfrac12|x|\,d\mu-\int q\,d\mu .
-\]
-Letting $R\to\infty$ we obtain $\int|x|\,d\mu\le2\int q\,d\mu<\infty$.
-
-It follows that $\ln|f'|$ is $\nu$-integrable, that is, $\ln|f'|$ and $\ln|f'\circ f|$ are $\mu$-integrable: as
-functions on $X$ they grow at most linearly at $-\infty$, and their only other singularities are logarithmic, at
-$\xcrit$ and at $-1$. The same holds for $\ln\eta'$, which is singular at $-b$.
-
-\emph{Step 5: time averages.} By Birkhoff's theorem the averages of a $\nu$-integrable function converge to its
+\emph{Step 4: time averages.} By Birkhoff's theorem the averages of a $\nu$-integrable function converge to its
 integral for $\nu$-almost every $x$. By~(1) this means Lebesgue-almost every $x\in K$, and almost every orbit is
-dense. In particular the Lyapunov exponent exists and is $\lambda=\int\ln|f'|\,d\nu=\frac12\int\ln|T'|\,d\mu$. Since
-$\ln|T'|=\ln|S'|\circ\eta+\ln\eta'-\ln\eta'\circ T$ and $\mu$ is invariant,
+dense in $K$. Such an orbit has all points of $\Kbar$ as limit points, and no others, because $\Kbar$ is closed and invariant. So the set
+of points whose limit points all lie in $\Kbar$ contains $K$ and has positive measure. For a closed set strictly smaller than $\Kbar$
+almost all points of $K$ are missing from the corresponding set. This proves~(3).
+
+\emph{Step 5: the Lyapunov exponent.} By the chain rule
+\begin{equation}\label{eq:cocycle}
+  \ln|T'|=\ln|S'|\circ\eta+\ln\eta'-\ln\eta'\circ T .
+\end{equation}
+In the coordinate $y$ the functions $\ln|S'|$ and $\ln\eta'$ have only logarithmic singularities. As $\rho_*$ is bounded,
+$\ln|S'|\circ\eta$ and $\ln\eta'$ are $\mu$-integrable, and so is $\ln|T'|$. Since $\mu$ is invariant,~\eqref{eq:cocycle} gives
 \[
-  \lambda=\tfrac12\int\ln|S'|\circ\eta\,d\mu\ge\tfrac12\ln1.019>0 .\qedhere
+  \lambda:=\tfrac12\int\ln|T'|\,d\mu=\tfrac12\int\ln|S'|\circ\eta\,d\mu\ge\tfrac12\ln1.09>0 .
 \]
+By Birkhoff's theorem for $T$, $\frac1{2k}\ln|(f^{2k})'(x)|=\frac1{2k}\ln|(T^{k})'(x)|\to\lambda$ for almost every $x\in X$. This is the claim for even $n$.
+
+For odd $n$ we have to show that one further factor $f'(T^{k}(x))$ does no harm, that is, $\ln|f'(T^{k}(x))|=o(k)$. This is not obvious,
+because $\ln|f'(x)|$ grows like $|x|$ at $-\infty$. If $\psi$ is $\mu$-integrable, then Birkhoff's theorem implies
+$\psi(T^{k}(x))=o(k)$ for almost every $x$. From
+\[
+  |T(x)|=c\,e^{u}L(|u|),\qquad u=f(x)\le v,\qquad L(|u|)=|x|+\ln\tfrac1c-\ln\bigl|\ln|x|\bigr|
+\]
+and $c\,e^{v}<\frac12$, $\ln\frac1c<2$ we get $|T(x)|\le\frac12|x|+\zeta(x)$ with $\zeta(x)=1+\bigl|\ln|\ln|x||\bigr|$. The function $\zeta$ is
+$\mu$-integrable. So $|T^{k+1}(x)|\le\frac12|T^{k}(x)|+o(k)$, and hence $T^{k}(x)=o(k)$ for almost every $x$. Since
+$f'(x)=c\,e^{x}(\ln|x|+1/x)$ and $\ln\bigl|\ln|x|+1/x\bigr|$ is $\mu$-integrable, the claim follows for almost every $x\in X$. As $f$ maps $Y$ into $X$, it follows for almost
+every $x\in Y$ as well.
 \end{proof}
 
 \subsection{Below the crisis}
@@ -620,51 +698,50 @@ $-\infty$ to $\infty$. So $q$ is unique, $f(x)>x$ for $x>q$, and $f(x)<x$ for $1
 claim, and it shows that orbits starting in $(1,q)$ reach $(0,1]$. A point of $(0,1)$ is mapped to a
 negative number, and a point of $[-a,0)$ is mapped into $X$. Points of $(-b,-a)$ converge to $-s$ by
 \cref{cor:basin}. Since $f$ is analytic and not constant on both sides of $0$, preimages of null sets are
-null sets. So it remains to show that $S$-almost every orbit enters $H$.
+null sets. So it remains to show that almost every $S$-orbit enters $H$.
 
-\emph{Almost every orbit enters $H$.} Let $m_k=\int_J\mathcal P^{k}1$. This is the measure of the set of points whose orbits do not enter $H$ before
-time $k$. Suppose that $m_k$ decreases to a limit $m>0$. By \cref{lem:LY},
-$\operatorname{Var}(\mathcal P^{k}1)\le\frac{C}{1-\theta}$ for all $k$, so $\mathcal P^{k}1\in\mathcal E_B$ with
+\emph{Almost every orbit enters $H$.} Let $\1$ be the constant function $1$ and $m_k=\int_J\mathcal P^{k}\1$. This is the measure of the set
+of points whose orbits do not enter $H$ before time $k$. Suppose that $m_k$ decreases to a limit $m>0$. By \cref{lem:LY},
+$\Var(\mathcal P^{k}\1)\le\frac{C}{1-\theta}$ for all $k$, so $\mathcal P^{k}\1\in\mathcal C_B$ with
 $B=\frac{C}{(1-\theta)m}$. Now \cref{lem:cover}(2) gives $m_{k+n}\le(1-\varepsilon)m_k$ for all $k$, hence
 $m=0$, a contradiction.
 \end{proof}
 
-Expanding maps that lose mass through a small set were studied by Pianigiani and Yorke~\cite{PY79}.
-Here the two lemmas give the order of the lifetime directly.
+Expanding maps that lose mass through a small set were studied by Pianigiani and Yorke~\cite{PY79}. For small holes, Keller and
+Liverani~\cite{KL09} compute the leading term of the escape rate. Their results may turn the bounds of the next theorem into an
+asymptotic formula, but we have not checked their hypotheses here. The order of the lifetime follows directly from the two lemmas.
 
 \begin{theorem}[Lifetime of the transients]\label{thm:lifetime}
 Let $M\subset(-\infty,-b(\cstar))$ be a compact interval of positive length, and let $x$ be uniformly
-distributed in $M$. For $c<\cstar$ let $N$ be the first $n\ge0$ with $f^{n}(x)\in(-b,-a)$. There are
-constants $C_1,C_2>0$ and $c_0<\cstar$ with
+distributed in $M$. For $c<\cstar$ let $N$ be the first $n\ge0$ with $f^{n}(x)\in(-b,-a)$. By \cref{thm:ae}, $N$ is finite almost
+surely. There are $\cmin<\cstar$ and constants $C_1,C_2>0$, which do not depend on $c$, with
 \[
-  C_1(\cstar-c)^{-1/2}\le\mathbb E\,N\le C_2(\cstar-c)^{-1/2}\qquad(c_0\le c<\cstar).
+  C_1(\cstar-c)^{-1/2}\le\mathbb E\,N\le C_2(\cstar-c)^{-1/2}\qquad(\cmin\le c<\cstar).
 \]
 \end{theorem}
 
 \begin{proof}
-\emph{The hole.} We show that $|H|$ has the exact order $(\cstar-c)^{1/2}$. By \cref{thm:cycle}, $-b$ is a fixed
-point of $f^{2}$ with multiplier different from $1$. So by the implicit function theorem $b$ is a differentiable
-function of $c$. Here $b'\le0<\beta'$, and $b-\beta$ vanishes at $\cstar$. Hence $b-\beta$ has the exact order
-$\cstar-c$. The function $T$ has a nondegenerate maximum with value $-\beta$ at $\xcrit$, because
+\emph{The hole.} We show that $|H|$ has the exact order $(\cstar-c)^{1/2}$. The function $b-\beta$ vanishes at $\cstar$. By \cref{thm:cycle} and~\eqref{eq:beta} it is
+continuously differentiable with negative derivative. So it has the exact order $\cstar-c$. The function $T$ has a nondegenerate maximum with value $-\beta$ at $\xcrit$, because
 $f''(\xcrit)\ne0$ and $f'(v)>0$. So $T(x)>-b$ means that $|x-\xcrit|$ is at most of the order $(b-\beta)^{1/2}$,
 and this order is exact. It now suffices to compare $\mathbb E\,N$ with $1/|H|$.
 
 \emph{The mass.} For $c$ close to $\cstar$ we have $M\subset X$. Let $\rho_0$ be the density of $\eta(x)$,
 $\rho_k=\mathcal P^{k}\rho_0$ and $m_k=\int_J\rho_k$, the probability that the $S$-orbit does not enter $H$
 before time $k$. Since $f(X)\subset Y$, an orbit that enters $H$ at time $j$ has $N=2(j+1)$. So $N>2k$ with
-probability $m_k$, and $\mathbb E\,N=2\sum_{k\ge0}m_k$. The mass lost in one step is $m_k-m_{k+1}=\int_H\rho_k$.
+probability $m_k$, and $\mathbb E\,N=2\sum_{k\ge0}m_k$. The mass lost in one step is $\Delta_k:=m_k-m_{k+1}=\int_H\rho_k$.
 
 The variation of $\rho_0$ is bounded uniformly in $c$. With $\theta,C$ from \cref{lem:LY} choose $B$ with
-$\rho_0\in\mathcal E_B$ and $\theta B+C<B$. If $\rho_k\in\mathcal E_B$, then
-$\rho_k\le(B+1)m_k$, so $m_{k+1}\ge(1-(B+1)|H|)\,m_k$ and $\operatorname{Var}\rho_{k+1}\le(\theta B+C)\,m_k\le B\,m_{k+1}$ for
-small $|H|$. So all $\rho_k$ belong to $\mathcal E_B$ when $c$ is close to $\cstar$.
-
-\emph{Lower bound.} We have $m_k-m_{k+1}\le(B+1)|H|\,m_k$. If $\sum m_k<\infty$, summation over $k$ gives
-$1\le(B+1)|H|\sum m_k$.
+$\rho_0\in\mathcal C_B$ and $\theta B+C<B$. If $\rho_k\in\mathcal C_B$, then
+$\rho_k\le(B+1)m_k$, so $m_{k+1}\ge(1-(B+1)|H|)\,m_k$ and $\Var\rho_{k+1}\le(\theta B+C)\,m_k\le B\,m_{k+1}$ for
+small $|H|$. So all $\rho_k$ belong to $\mathcal C_B$ when $c$ is close to $\cstar$.
 
 \emph{Upper bound.} Choose $\delta$ such that $H\subset[\delta,1-\delta]$ for all $c$ close to $\cstar$. By
-\cref{lem:cover}(1), $\rho_{k+n}\ge\alpha m_k$ on $H$. So
-$\alpha|H|\,m_k\le m_{k+n}-m_{k+n+1}$, and summation gives $\alpha|H|\sum m_k\le1$.
+\cref{lem:cover}(1), $\rho_{k+n}\ge\alpha m_k$ on $H$. So $\alpha|H|\,m_k\le\Delta_{k+n}$, and summation over $k$ gives
+$\alpha|H|\sum m_k\le m_n\le1$.
+
+\emph{Lower bound.} In particular $m_k\to0$, and therefore $\sum\Delta_k=m_0=1$. From $\Delta_k\le(B+1)|H|\,m_k$ we get
+$1\le(B+1)|H|\sum m_k$.
 \end{proof}
 
 \section{Numerical observations}\label{sec:numerics}
@@ -676,25 +753,23 @@ behaviour alternates with windows of stable cycles. It would be interesting to k
 $c>\cstar$ with an absolutely continuous invariant measure on $K$ have positive measure, as in the setting
 of~\cite{TW12}.
 
-\section{Certified digits}
+\section{Certified digits}\label{sec:digits}
 
-By \cref{thm:crisis} and \cref{thm:cycle}, $\cstar$ is the only zero in $(0,c_1)$ of
+By \cref{thm:cycle,thm:crisis}, $\cstar$ is the only zero of
 \[
-  H(c)=h\bigl(c\,e^{-\beta(c)}L(\beta(c))\bigr)-h(\beta(c))
+  G(c)=h\bigl(\varphi(\beta(c))\bigr)-h(\beta(c))
 \]
-with $t_0<\beta(c)<1$. Evaluating $H$ with rigorous error bounds gives $H<0$ at the left and $H>0$ at
-the right end point of the following interval, so $\cstar$ lies between them:
+among all $c\in(0,c_1)$ with $t_0<\beta(c)<1$. Since $\beta$ increases and is less than $1$, this condition holds on all of $[c',c_1)$ as soon as
+$\beta(c')>t_0$. Let $c'<c''$ be the end points in
 \[
   0.2073314231848433764952324<\cstar<0.2073314231848433764952325 .
 \]
-The other constants in \cref{tab:constants} are enclosed in the same way. The file
-\texttt{lean/CrisisDigits.lean} proves these bounds in exact rational arithmetic. Its numerical part
-is generated by the script \texttt{generate\_digits.py}. The script
-\texttt{certify.py} obtains them independently with interval arithmetic.
+Rigorous error bounds give $\beta(c')>0.82>t_0$ and $G(c')<0<G(c'')$. As $G$ is continuous, $\cstar$ lies between $c'$ and $c''$. \Cref{tab:constants}
+lists the other constants, which are enclosed in the same way.
 
 \begin{table}[h]
   \centering
-  \caption{Constants, truncated. All digits shown are proved in Lean.}
+  \caption{Further constants, truncated. All digits shown are proved in Lean.}
   \label{tab:constants}
   \begin{tabular}{@{}lll@{}}
     \toprule
@@ -702,31 +777,31 @@ is generated by the script \texttt{generate\_digits.py}. The script
     \midrule
     $\xcrit$ & critical point, $-1/W(1)$ & $-1.763222834351896$ \\
     $t_0$    & $(1-t_0)\ln(1/t_0)=1$ & $\phantom{-}0.259246356648304$ \\
-    $\cstar$ & $\beta(\cstar)=b(\cstar)$ & $\phantom{-}0.207331423184843$ \\
     $c_1$    & $t_0(1-t_0)e^{t_0}$ & $\phantom{-}0.248871817846781$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section*{Formal verification}
+\section*{Formal verification, code and use of AI}\label{sec:disclosure}
 
-All lemmas, propositions, theorems and corollaries of this note are proved formally in the directory
+\emph{Lean.} All lemmas, propositions, theorems and corollaries of this note are proved formally in the directory
 \texttt{lean}, checked by Lean~4.33.0 with Mathlib~\cite{Mathlib20}. The proofs contain no
-\texttt{sorry}, use only the standard axioms of Lean, and follow the arguments given here. The file
-\texttt{README.md} lists the Lean name of each result. Two results that Mathlib does not contain are proved
-there as well: Birkhoff's pointwise ergodic theorem, and the part of the theorem of Misiurewicz and
-Szlenk that is needed for \cref{thm:entropy}.
+\texttt{sorry} and use only the standard axioms of Lean. The file \texttt{README.md} lists the Lean name of each result. Two results that
+Mathlib does not contain are proved there as well: Birkhoff's pointwise ergodic theorem, and the parts of the theorems on horseshoes and on
+monotone pieces that are needed for \cref{thm:entropy}. The numerical bounds are proved in exact rational arithmetic.
 
-Not formalised are the remark on the variational principle, the decimal values of $a$, $b$ and
-$A(a)A(b)$ at $\cstar$ (enclosed by \texttt{certify.py}), and the observations in \cref{sec:numerics}. In Mathlib $\ln 0=0$, so in the Lean
-files $f_c(0)=0$; orbits that hit the singularity are recorded by the value $0$.
+The formal proofs follow the arguments given here, with a few exceptions. In Step~5 of the proof of \cref{thm:attractor} Lean shows that $\ln|f'|$ is $\nu$-integrable, and it bounds $\lambda$ from below along the
+orbits. In \cref{thm:lifetime} the size of the hole is estimated with explicit constants. Not formalised are the two remarks, the decimal values of $a$, $b$ and
+$A(a)A(b)$ at $\cstar$, and the observations in \cref{sec:numerics}. In Mathlib $\ln 0=0$, so in the Lean
+files $f_c(0)=0$; orbits of $f$ that hit the singularity are recorded by the value $0$.
 
-\section*{Code and disclosure}\label{sec:disclosure}
+\emph{Scripts.} The Python scripts are in the directory \texttt{scripts}. Independently of Lean, \texttt{certify.py} encloses the constants of this note with
+interval arithmetic, and \texttt{certify\_expansion.py} does the same for the inequalities in \cref{app:expansion}. The other scripts are described in
+\texttt{README.md}.
 
-The Python scripts are in the directory \texttt{scripts} and are described in \texttt{README.md}. The author
-came across the map $e^{x}\ln|x|$ some years ago while experimenting with iterated functions, and
-his script was the starting point of this note. The parameter $c$, the question of what causes the crisis, the proofs, the Lean code, the computations and the text of this
-draft were produced with the AI system Claude (Anthropic) in dialogue with the author. No human
+\emph{Use of AI.} The author came across the map $e^{x}\ln|x|$ some years ago while experimenting with iterated functions, and
+his script was the starting point of this note. The parameter $c$, the question of what causes the crisis, the proofs, the Lean code, the computations
+and the text of this draft were produced with the AI system Claude (Anthropic) in dialogue with the author. No human
 expert has reviewed this note yet.
 
 \appendix
@@ -734,78 +809,78 @@ expert has reviewed this note yet.
 
 We use the notation of~\eqref{eq:Sprime}. This formula follows from
 \[
-  \Bigl|\frac{d\tau}{dt}\Bigr|=\tau\Bigl(\frac1\Lambda-u\Bigr)\Bigl|1-\frac{1}{t\ln t}\Bigr|,
+  \Bigl|\frac{d\tau}{dt}\Bigr|=\tau\Bigl(\frac1{L(|u|)}-u\Bigr)\Bigl|1-\frac{1}{t\ln t}\Bigr|,
   \qquad
   \frac{dy}{dt}=\frac{b}{2\,t^{3/2}(t-b)^{1/2}} .
 \]
-In both cases below we reduce the claim to an inequality in one variable at $c=\cstar$. These inequalities
-are certified by interval arithmetic in \texttt{certify\_expansion.py}, and proved in Lean in exact rational
-arithmetic.
+The points $t=b$, $t=1$ and $t=\infty$ are covered by taking limits, because the bounds below are uniform. So let $t>b$ and $t\ne1$.
 
 \subsection*{The case $t>1$}
-Let $D$ and $\Lambda_*$ be as in the proof of \cref{lem:LY}, so $\Lambda=\Lambda_*+D$ and $D\ge0$. The
-function $u\ln(1/u)$ increases on $(0,1/e)$ and $0<u\le v$, so $\frac1\Lambda-u\ge(1-v\Lambda_*)/\Lambda$. From
-$b\ge\beta=c\,e^{v}\Lambda_*$ we get $\tau-b\le c\,e^{v}D$, and $\tau\le c\,e^{v}\Lambda$. With $t-b>t-1$
+We use $D$ from~\eqref{eq:D}. The function $u\,L(u)$ increases on $(0,1/e)$ and $0<u\le v$, so $\frac1{L(u)}-u\ge(1-v\,L(v))/L(u)$. From
+$b\ge\beta=c\,e^{v}L(v)$ we get $\tau-b\le c\,e^{v}D$, and $\tau\le c\,e^{v}L(u)$. With $t-b>t-1$
 this gives
 \[
-  |S'|^{2}\ge\frac{(1-v\Lambda_*)^{2}}{e^{2v}}\cdot
-  \frac{(t-1/\ln t)^{2}\,t\,(t-1)}{c^{2}(\Lambda_*+D)^{3}D} .
+  |S'|^{2}\ge\frac{(1-v\,L(v))^{2}}{e^{2v}}\cdot
+  \frac{(t-1/\ln t)^{2}\,t\,(t-1)}{c^{2}(L(v)+D)^{3}D} .
 \]
-As $c$ increases, $v\Lambda_*$ increases, and so does
-$c^{2}(\Lambda_*+D)^{3}$, whose derivative with respect to $\ln c$ has the sign of
-$2(\Lambda_*+D)-3$. So the bound is smallest at $c=\cstar$, where it depends on $t$ alone. There it is larger
-than $1.0406>1.019^{2}$ for all $t>1$ and larger than $4.15>2.02^{2}$ for $1.76\le t\le1.766$.
+As $c$ increases, $v$ and $v\,L(v)$ increase, so the first factor decreases. The denominator $c^{2}(L(v)+D)^{3}$
+increases, because its derivative with respect to $\ln c$ has the sign of $2(L(v)+D)-3$. So the bound is smallest at $c=\cstar$, where it depends on $t$ alone. There it is larger
+than $1.19>1.09^{2}$ for all $t>1$ and larger than $4.1>2.02^{2}$ for $1.76\le t\le1.766$.
+
+These two inequalities in one variable are proved in Lean and certified independently by interval arithmetic, with $1.203$ and $4.16$ as lower bounds. Three places need
+an extra argument.
+\begin{itemize}
+  \item \emph{Near $t_*$} both $D$ and $t-1/\ln t$ vanish. By Taylor's formula there are $\xi,\xi'$ between $t_*$ and $t$ with
+        \[
+          t-\frac1{\ln t}=(t-t_*)\Bigl(1+\frac1{\xi\ln^{2}\xi}\Bigr),\qquad
+          D=\frac{(t-t_*)^{2}}2\cdot\frac{1+\ln\xi'}{(\xi'\ln\xi')^{2}} .
+        \]
+        The factor $(t-t_*)^{2}$ cancels, and the rest is enclosed for $1.72\le t\le1.81$.
+  \item \emph{Near $1$} put $\varepsilon=t-1$. From $\frac1\varepsilon\le\frac1{\ln t}\le\frac{1+\varepsilon}\varepsilon$ one obtains a lower bound of the form
+        $\mathrm{const}/(\varepsilon\,(\mathrm{const}+\ln\frac1\varepsilon)^{4})$. It decreases in $\varepsilon$, so it suffices to evaluate it at $\varepsilon=10^{-3}$.
+  \item \emph{For $t\ge100$} we have $D<t$, $L(v)+D<t+0.1$ and $t-1/\ln t>t-0.22$. This gives a lower bound that increases with $t$.
+\end{itemize}
 
 \subsection*{The case $b<t<1$}
 Now $u=-U$ with $U=\varphi(t)\in(0,a)$ and $\tau=\varphi(U)$. By~\eqref{eq:logder},
 \[
-  P:=\frac{d\ln\tau}{d\ln t}=A(U)\,A(t) .
+  \Pi:=\frac{d\ln\tau}{d\ln t}=A(U)\,A(t),\qquad\text{and~\eqref{eq:Sprime} reads}\qquad
+  |S'|^{2}=\Pi^{2}\,\frac{t\,(t-b)}{\tau\,(\tau-b)} .
 \]
-We first show that $P$ is increasing. Then we remove the singularity of~\eqref{eq:Sprime} at $t=b$ by the mean value
-theorem, and finally we bound the result by a function of one variable.
+At $t=b$ the numerator and the denominator vanish. We remove this singularity by showing that $\tau$ is a convex function of $t$.
 
-\emph{Step 1: $P$ increases, and $P>1$.} Recall $E(t)=t\,A'(t)$. Since $\frac{d\ln U}{d\ln t}=-A(t)$,
+\emph{Step 1: $\tau$ is convex.} With $E(t)=t\,A'(t)$ as before,
 \[
-  \frac{d\ln P}{d\ln t}=\frac{E(t)}{A(t)}-A(t)\,\frac{E(U)}{A(U)}
+  \frac{d\ln\Pi}{d\ln t}=\frac{E(t)}{A(t)}-A(t)\,\frac{E(U)}{A(U)}
   =A(t)\Bigl(\frac{E(t)}{A(t)^{2}}-\frac{E(U)}{A(U)}\Bigr) .
 \]
-With $Z=1/L(t)$ we have $A(t)=t+Z$ and $E(t)=t+Z^{2}$, so the first quotient is larger than $(Z/(1+Z))^{2}$. In the
-same way
+With $z=1/L(t)$ we have $A(t)=t+z$ and $E(t)=t+z^{2}$, so the first quotient is larger than $(z/(1+z))^{2}$, which increases with
+$t$. In the same way the second one is at most $U\,L(U)+1/L(U)$, which increases with $U<1/e$. Now $t>b$ and $U<a$. By \cref{thm:cycle}, $b$ decreases and $a$
+increases with $c$. So both bounds are worst at $t=b$, $U=a$ and $c=\cstar$, and there their difference is larger than $0.70-0.32>0$. Hence $\Pi$ increases, and
+$\Pi\ge A(a)A(b)>1$ by \cref{lem:multiplier}. This gives
 \[
-  \frac{E(U)}{A(U)}\le U\ln\frac1U+\frac1{\ln(1/U)}\le a\ln\frac1a+\frac1{\ln(1/a)},
+  \tau''=\frac{d}{dt}\Bigl(\frac{\Pi\,\tau}{t}\Bigr)=\frac{\tau'}{t}\Bigl(\Pi-1+\frac{d\ln\Pi}{d\ln t}\Bigr)>0 .
 \]
-where the last step uses $U<a\le a(\cstar)<1/e$. As $c$ increases, $b$ decreases and $a$ increases. So the lower bound
-$(Z/(1+Z))^{2}$, which is smallest at $t=b$, and the upper bound are both worst at $c=\cstar$, and there the first
-exceeds the second. Hence $P$ increases, and $P\ge P(b)=A(a)A(b)>1$ by \cref{lem:multiplier}. In particular
-$\tau\ge t$.
 
-\emph{Step 2: the singularity at $t=b$.} Let $\Phi(t)=t^{3}(t-b)$. Then $\frac{dy}{dt}=\frac b2\,\Phi(t)^{-1/2}$, so
-$|S'|^{2}=\tau'(t)^{2}\,\Phi(t)/\Phi(\tau(t))$. Numerator and
-denominator vanish at $t=b$. By Cauchy's mean value theorem there is $\xi\in(b,t)$ with
+\emph{Step 2: the singularity at $t=b$.} Since $\tau(b)=b$, convexity gives
+$\tau-b\le(t-b)\,\tau'(t)=(t-b)\,\Pi\,\tau/t$. Hence
 \[
-  |S'|^{2}=\frac{2\tau''\Phi+\tau'\Phi'}{\Phi'(\tau)}\Big|_{\xi}
-  \ge\frac{\tau'\Phi'}{\Phi'(\tau)}\Big|_{\xi},
+  |S'|^{2}\ge\Pi\,\frac{t^{2}}{\tau^{2}} .
 \]
-because $\tau''>0$, as $P>1$ increases. With $\tau'=P\tau/\xi$ and $\Phi'(t)=t^{2}(4t-3b)$ this becomes
-\[
-  |S'|^{2}\ge\frac{P\,\xi\,(4\xi-3b)}{\tau\,(4\tau-3b)}\ge\frac{P\,\xi^{2}}{\tau\,(4\tau-3\xi)} .
-\]
-The last step holds because the quotient decreases in $b$, as $\tau\ge\xi$, and because $b\le\xi$.
 
-\emph{Step 3: one variable.} From now on $P$, $\tau$, $U$ and $\Lambda=\ln(1/U)$ are taken at $\xi$. Let
-$Z=1/L(\xi)$, so $\xi=e^{-1/Z}$ and $Z\ge Z_b:=1/L(b)$. We bound $P$ from below and $\tau$ from above.
+\emph{Step 3: one variable.} We have $A(U)>1/L(U)$ and $\tau=c\,e^{-U}L(U)<c\,L(U)$. Moreover, $L(U)=t+\ln\frac1c+\ln z<1+\ln\frac1c+\ln z$. So
+\[
+  |S'|^{2}\ge\frac{t^{2}A(t)}{c^{2}L(U)^{3}}\ge\frac{t^{2}\,(t+z)}{c^{2}\,(1+\ln\frac1c+\ln z)^{3}} .
+\]
+For fixed $t$ the denominator increases with $c$, because $2-3/(1+\ln\frac1c+\ln z)>0$. So we may take $c=\cstar$, for all $t\in[b(\cstar),1)$. There $t>0.8257$
+and $z>5.22$. Put $w=\ln(z/5.22)\ge0$ and use
+$e^{w}\ge1+w+\frac12w^{2}+\frac16w^{3}$:
+\begin{align*}
+  t^{2}(t+z)&>0.68\,(0.82+5.22\,e^{w})>4.10+3.54\,w+1.77\,w^{2}+0.59\,w^{3},\\
+  1.2\,c^{2}\bigl(1+\ln\tfrac1c+\ln z\bigr)^{3}&<0.0516\,(4.226+w)^{3}<3.90+2.77\,w+0.66\,w^{2}+0.06\,w^{3} .
+\end{align*}
+Each coefficient in the first line is larger than the one below it. Hence $|S'|^{2}>1.2>1.09^{2}$. \qed
 
-The equations~\eqref{eq:cab} give $\ln\frac1a=b\,e^{a}/c$ and
-\[
-  \ln Z_b-\ln\frac1c=\frac{b\,e^{a}}{c}-b-2\ln\frac1c\ge b(\cstar)\Bigl(\frac1c-1\Bigr)-2\ln\frac1c>0 .
-\]
-So $\ln\frac1c\le\ln Z$, and $\Lambda=\xi+\ln\frac1c+\ln Z\le1+2\ln Z$. Since $A(U)\ge1/\Lambda$,
-\[
-  P=A(U)A(\xi)\ge\frac{\xi+Z}{1+2\ln Z} .
-\]
-For $\tau$ we have $\tau=c\,e^{-U}\Lambda\le c\,(1+\ln\frac1c+\ln Z)$, and this bound increases with $c$. Inserting
-both bounds with $c=\cstar$ into the result of Step~2 leaves a function of $Z\ge Z_b(\cstar)$ alone, which is
-larger than $1.06>1.019^{2}$. \qed
 \begin{thebibliography}{9}
 
 \bibitem{CA08}
@@ -825,6 +900,13 @@ C.~Grebogi, E.~Ott and J.~A. Yorke,
 Phys. Rev. Lett. \textbf{57} (1986), 1284--1287.
 \href{https://doi.org/10.1103/PhysRevLett.57.1284}{doi:10.1103/PhysRevLett.57.1284}.
 
+\bibitem{KL09}
+G.~Keller and C.~Liverani,
+\emph{Rare events, escape rates and quasistationarity: some exact formulae},
+J. Stat. Phys. \textbf{135} (2009), 519--534.
+\href{https://doi.org/10.1007/s10955-009-9747-8}{doi:10.1007/s10955-009-9747-8},
+\href{https://arxiv.org/abs/0810.2229}{arXiv:0810.2229}.
+
 \bibitem{KK91}
 T.~Kawabe and Y.~Kondo,
 \emph{Fractal transformation of the one-dimensional chaos produced by logarithmic map},
@@ -843,6 +925,12 @@ The mathlib Community,
 Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs (CPP 2020), 367--381.
 \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
 
+\bibitem{Milnor85}
+J.~Milnor,
+\emph{On the concept of attractor},
+Commun. Math. Phys. \textbf{99} (1985), 177--195.
+\href{https://doi.org/10.1007/BF01212280}{doi:10.1007/BF01212280}.
+
 \bibitem{MS80}
 M.~Misiurewicz and W.~Szlenk,
 \emph{Entropy of piecewise monotone mappings},
@@ -854,6 +942,12 @@ G.~Pianigiani and J.~A. Yorke,
 \emph{Expanding maps on sets which are almost invariant: decay and chaos},
 Trans. Amer. Math. Soc. \textbf{252} (1979), 351--366.
 \href{https://doi.org/10.2307/1998093}{doi:10.2307/1998093}.
+
+\bibitem{Ruette17}
+S.~Ruette,
+\emph{Chaos on the interval},
+University Lecture Series \textbf{67}, Amer. Math. Soc., Providence, RI, 2017.
+\href{https://arxiv.org/abs/1504.03001}{arXiv:1504.03001}.
 
 \bibitem{Sajid20}
 M.~Sajid,

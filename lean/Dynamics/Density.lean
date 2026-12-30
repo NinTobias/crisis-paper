@@ -141,7 +141,8 @@ theorem contraction {η : ℝ → ℝ} (hη : Rate η) (hP : Pos S η) (hh : S.q
   have hC0 : 0 ≤ C := by rw [hC]; positivity
   obtain ⟨B, hBdef⟩ : ∃ B, B = 4 * C + 1 := ⟨_, rfl⟩
   have hB : 0 < B := by linarith
-  obtain ⟨n, κ, h₀, hκ, hh₀, hmin⟩ := minor G.r1 hη B (δ₀ := 1 / 4) ⟨by norm_num, by norm_num⟩
+  obtain ⟨n, h₀, hh₀, hmin'⟩ := minor G.r1 B
+  obtain ⟨κ, hκ, hmin⟩ := hmin' hη (δ₀ := 1 / 4) ⟨by norm_num, by norm_num⟩
   obtain ⟨n₁, hn₁⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / 4 by norm_num) hθ1
   have hCe : θ * C + 2 * θ / ρ = C := by rw [hC]; field_simp; ring
   have hstep : ∀ φ, Cone B φ → Cone B (S.P φ) := fun φ hφ =>
@@ -387,7 +388,8 @@ theorem exists_density {η : ℝ → ℝ} (hη : Rate η) (hP : Pos S η) (hh : 
     have := abs_nonpos_iff.mp h2; linarith
   refine ⟨h, n1, n3, fun x hx => ?_, hmass, fun B' φ hφ => ?_⟩
   · -- positivity
-    obtain ⟨n₀, κ, h₀, hκ, hh₀, hmin⟩ := minor G.r1 hη B (δ₀ := 1 / 4) ⟨by norm_num, by norm_num⟩
+    obtain ⟨n₀, h₀, hh₀, hmin'⟩ := minor G.r1 B
+    obtain ⟨κ, hκ, hmin⟩ := hmin' hη (δ₀ := 1 / 4) ⟨by norm_num, by norm_num⟩
     obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / 4 by norm_num) G.r1
     obtain ⟨l, hl, hl'⟩ := G.near_cyl (x := 1 / 2) ⟨by norm_num, by norm_num⟩ n
     have h1 := hl' x (Ioo_subset_Icc_self hx)

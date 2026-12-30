@@ -21,10 +21,8 @@ lemma measurable_Fm (i : Idx w t₀ cs cm) : Measurable (Fm i) :=
   measurable_eta.comp ((((measurable_f i.c).comp ((measurable_f i.c).comp measurable_neg)).neg).comp
     measurable_xi)
 
-lemma a_lt_beta (i : Idx w t₀ cs cm) : i.a < beta w i.c := by
-  obtain ⟨s, Fs, -⟩ := existsUnique_fixed i.sub.hc
-  exact (Fs.between i.sub.hc i.sub.H).1.trans
-    (fixed_lt_beta i.sub.W i.sub.T0 i.sub.hc i.sub.lt_c1 Fs)
+lemma Idx.a_lt_beta (i : Idx w t₀ cs cm) : i.a < beta w i.c :=
+  Crisis.a_lt_beta i.sub.W i.sub.T0 i.sub.hc i.sub.lt_c1 i.sub.H
 
 lemma beta_le_tau (i : Idx w t₀ cs cm) (ht : 1 < t) : beta w i.c ≤ tau w i.c t := by
   have h0 := one_lt_winv i.sub.W

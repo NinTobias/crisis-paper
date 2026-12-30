@@ -203,14 +203,14 @@ lemma speed_right_of (S : Sub w t₀ cs c a b) (ht : 1 < t) {ρ : ℝ} (hρ : 0 
 
 /-- **Proposition 9, `t > 1`.** -/
 theorem speed_right (S : Sub w t₀ cs c a b) (ht : 1 < t) :
-    1.0405 * (tau w c t * (tau w c t - b)) ≤
+    1.19 * (tau w c t * (tau w c t - b)) ≤
       (1 / Lam w c t - uu c t) ^ 2 * rr t ^ 2 * (t * (t - b)) := by
   refine speed_right_of S ht (by norm_num) (le_trans ?_ (ineq1 S.W ht))
   have hD := Dt_nonneg S.W ht
   have : (3.9039 + Dt w t) ^ 3 ≤ (3.9045 + Dt w t) ^ 3 := by gcongr; norm_num
   have : 0 ≤ (3.9045 + Dt w t) ^ 3 * Dt w t := by positivity
-  calc 1.0405 * (0.0528 * (3.9039 + Dt w t) ^ 3 * Dt w t)
-      ≤ 1.0405 * (0.0528 * (3.9045 + Dt w t) ^ 3 * Dt w t) := by gcongr
+  calc 1.19 * (0.0528 * (3.9039 + Dt w t) ^ 3 * Dt w t)
+      ≤ 1.19 * (0.0528 * (3.9045 + Dt w t) ^ 3 * Dt w t) := by gcongr
     _ ≤ _ := by linarith
 
 /-- Near the critical point the expansion is stronger. -/

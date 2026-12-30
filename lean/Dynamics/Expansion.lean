@@ -13,11 +13,11 @@ namespace Crisis
 variable {w t₀ cs a b c t : ℝ}
 
 /-- **Proposition 9.** Let `0 < c ≤ c*` and let `x = -t < -b` with `T x < -b`, `x ≠ -1` and
-`x ≠ x*`. In the coordinate `y` the derivative of the second iterate exceeds `1.019` in absolute
+`x ≠ x*`. In the coordinate `y` the derivative of the second iterate exceeds `1.09` in absolute
 value, and `2.02` when `t` is in the neighbourhood `[1.76, 1.766]` of `|x*|`. -/
 theorem expansion (S : Sub w t₀ cs c a b) (ht : b < t) (h1 : t ≠ 1) (hw : t ≠ 1 / w)
     (hT : f c (f c (-t)) < -b) :
-    ∃ s', HasDerivAt (fun y => eta b (-f c (f c (-xi b y)))) s' (eta b t) ∧ 1.019 < |s'| ∧
+    ∃ s', HasDerivAt (fun y => eta b (-f c (f c (-xi b y)))) s' (eta b t) ∧ 1.09 < |s'| ∧
       (t ∈ Icc 1.76 1.766 → 2.02 < |s'|) := by
   let i : Idx w t₀ cs c := ⟨c, a, b, S, le_rfl⟩
   have hb : 0 < b := i.b_pos
@@ -44,7 +44,7 @@ theorem expansion (S : Sub w t₀ cs c a b) (ht : b < t) (h1 : t ≠ 1) (hw : t 
     have : g * |d| * (t ^ 2 * eta b t) ≤ G * |d| * (t ^ 2 * eta b t) := by gcongr
     linarith
   rcases lt_or_gt_of_ne h1 with h | h
-  · obtain ⟨k1, k2⟩ := fin (gL c b t) (Tm' w c t) 0.981 (by norm_num) (hasDerivAt_Tm_lt i ht.le h) (by
+  · obtain ⟨k1, k2⟩ := fin (gL c b t) (Tm' w c t) 0.917 (by norm_num) (hasDerivAt_Tm_lt i ht.le h) (by
       have := gt_mul_left i ⟨ht, h⟩
       rw [Tm', if_pos h]
       have e : Tm c t = phi c (phi c t) := Tm_lt i t
@@ -54,7 +54,7 @@ theorem expansion (S : Sub w t₀ cs c a b) (ht : b < t) (h1 : t ≠ 1) (hw : t 
     have hτ' : b < tau w c t := by rw [← e]; exact hτ
     have he : gR w c b t * |Tm' w c t| * (t ^ 2 * eta b t) = Tm c t ^ 2 * eta b (Tm c t) := by
       rw [Tm', if_neg (not_lt.mpr h.le), e]; exact gt_mul_right i h hw
-    obtain ⟨k1, k2⟩ := fin _ _ 0.981 (by norm_num) (hasDerivAt_Tm_gt i h) he
+    obtain ⟨k1, k2⟩ := fin _ _ 0.917 (by norm_num) (hasDerivAt_Tm_gt i h) he
       ((gR_le i h hw hτ').trans (by norm_num))
     refine ⟨_, k1, lt_of_lt_of_le (by norm_num) k2, fun hm => ?_⟩
     obtain ⟨-, k3⟩ := fin _ _ 0.4939 (by norm_num) (hasDerivAt_Tm_gt i h) he

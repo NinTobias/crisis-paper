@@ -192,7 +192,7 @@ lemma bad_left (W : IsOmega w) (T0 : IsT0 t₀) (hcs : cs ∈ Ioo 0 (c1 t₀)) (
   change (f c)^[2 * (n + 1)] (-xi b y) ∈ Icc (-b) (-beta w c) at h1
   rw [hxy] at h1
   have h2 : (f c)^[2 * (n + 1)] x ∈ Ioo (-b) (-a) := by
-    have := a_lt_beta i
+    have := i.a_lt_beta
     change a < beta w c at this
     exact ⟨lt_of_le_of_ne h1.1 (Ne.symm (k2' _).2), by linarith [h1.2]⟩
   exact bad_iterate _ (fun h => h (tendsto_fixed_all T0 hc (hlt.trans hcs.2) Fs H h2)) hx

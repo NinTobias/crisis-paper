@@ -22,7 +22,7 @@ namespace IsSys
 variable {i : Idx w t₀ cs cm} {S : Sys} {t₁ t₂ : ℝ} (R : IsSys i S t₁ t₂)
 include R
 
-lemma hit_eq {θ ρ : ℝ} (G : Good S 0.981 θ ρ) {n : ℕ} {y : ℝ} (hy : y ∈ Surv S (Fm i) n)
+lemma hit_eq {θ ρ : ℝ} (G : Good S 0.917 θ ρ) {n : ℕ} {y : ℝ} (hy : y ∈ Surv S (Fm i) n)
     (hy' : y ∉ Surv S (Fm i) (n + 1)) (h1 : ∀ n, (f i.c)^[n] (-xi i.b y) ≠ -1)
     (h2 : ∀ n, (f i.c)^[n] (-xi i.b y) ≠ -i.b) :
     hit i.c i.a i.b (-xi i.b y) = 2 * ∑' k, (Surv S (Fm i) k).indicator (fun _ => (1 : ℝ≥0∞)) y := by
@@ -40,7 +40,7 @@ lemma hit_eq {θ ρ : ℝ} (G : Good S 0.981 θ ρ) {n : ℕ} {y : ℝ} (hy : y 
   apply le_antisymm
   · have h3 := R.exit hy hy' (h1 _)
     have h4 : (f i.c)^[2 * (n + 1)] (-xi i.b y) ∈ Ioo (-i.b) (-i.a) :=
-      ⟨lt_of_le_of_ne h3.1 (Ne.symm (h2 _)), by linarith [h3.2, a_lt_beta i]⟩
+      ⟨lt_of_le_of_ne h3.1 (Ne.symm (h2 _)), by linarith [h3.2, i.a_lt_beta]⟩
     refine (iInf₂_le (2 * (n + 1)) h4).trans (le_of_eq ?_)
     push_cast; ring
   · refine le_iInf₂ fun m hm => ?_
@@ -126,7 +126,7 @@ theorem lifetime_bounds (W : IsOmega w) (T0 : IsT0 t₀) (hcs : cs ∈ Ioo 0 (c1
     have h1 : 2 * 0.995 / ρ / 0.005 * 0.005 = 2 * 0.995 / ρ := by field_simp
     have h2 : 0 < 2 / (v - u) := by positivity
     rw [hB]; nlinarith
-  obtain ⟨h₀, D₁, D₂, hh₀, hD₁, hD₂, hlife⟩ := Transfer.lifetime (r := 0.981) (θ := 0.995) (ρ := ρ)
+  obtain ⟨h₀, D₁, D₂, hh₀, hD₁, hD₂, hlife⟩ := Transfer.lifetime (r := 0.917) (θ := 0.995) (ρ := ρ)
     (by norm_num) hη hB0 hB1 (δ₀ := 0.1) ⟨by norm_num, by norm_num⟩
   set K' := K + 20 with hK'
   set A := eta bs m₂ with hA

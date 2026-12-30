@@ -11,14 +11,14 @@ Formal proofs for the note `paper/crisis.tex`. Correspondence with the paper:
 
 * Theorem 1: `existsUnique_fixed`, `IsFixed.hasDerivAt`, `IsFixed.attracting_iff`
 * Lemma 2: `R_strictMonoOn`; Lemma 3: `multiplier_gt_one`
-* Theorem 4: `exists_cycle`, `IsCycle.unique`, `IsCycle.repelling`, `no_cycle`, and `continuousOn_b`,
-  `IsB.strictAntiOn`, `tendsto_b_zero`, `tendsto_b_c1` for the function `b(c)`
+* Theorem 4: `exists_cycle`, `IsCycle.unique`, `IsCycle.repelling`, `no_cycle`, and `IsB.hasDerivAt`,
+  `IsB.continuousOn_deriv`, `IsB.hasDerivAt_a`, `tendsto_b_zero`, `tendsto_b_c1` for `a(c)` and `b(c)`
 * Corollary 5: `tendsto_fixed_all`
-* Theorem 6: `existsUnique_crisis`, `K_invariant`, `K_not_tendsto`, `not_K_invariant`, `crit_tendsto`;
-  `main` collects the central statements with all constants quantified inside
+* Theorem 6: `existsUnique_crisis`, `beta_strictMono`, `beta_lt_one`, `K_not_tendsto`, `a_lt_beta`,
+  `crit_tendsto`; the parts about the extension `fhat` are in `CrisisAbove.lean`
 
-Theorem 7 is in `CrisisEntropy.lean`, the digits of Table 1 are in `CrisisDigits.lean`, and Section 6
-is in the directory `Dynamics`.
+Theorem 7 is in `CrisisEntropy.lean`, the digits of Section 8 are in `CrisisDigits.lean`, Section 6 is
+in the directory `Dynamics`, and the main theorem of the introduction is in `MainTheorem.lean`.
 
 Convention: in Mathlib `Real.log 0 = 0`, so `f c 0 = 0`. Orbits that hit the singularity `0`
 therefore stay at `0`; the paper leaves them out.
@@ -982,6 +982,143 @@ theorem continuousOn_b (ht : IsT0 t₀) (hB : IsB t₀ B) : ContinuousOn B (Ioo 
     rw [e] at this
     exact this.trans (hy2.trans_le (min_le_left _ _))
 
+/-- A continuous solution `y = B x` of `G (x, y) = 0` is differentiable where `∂G/∂y ≠ 0`. -/
+lemma hasDerivAt_of_implicit {G : ℝ × ℝ → ℝ} {x p q : ℝ} (hB : ContinuousAt B x) (hq : q ≠ 0)
+    (hG : HasFDerivAt G (p • ContinuousLinearMap.fst ℝ ℝ ℝ + q • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (x, B x)) (h0 : ∀ᶠ z in 𝓝 x, G (z, B z) = 0) : HasDerivAt B (-p / q) x := by
+  have hq' := abs_pos.mpr hq
+  have hc : Tendsto (fun z => (z, B z)) (𝓝 x) (𝓝 (x, B x)) :=
+    (continuousAt_id.prodMk hB).tendsto
+  have h1 := hG.isLittleO.comp_tendsto hc
+  rw [hasDerivAt_iff_isLittleO, Asymptotics.isLittleO_iff]
+  intro ε hε
+  -- `δ` is chosen such that the error term can be absorbed
+  obtain ⟨M, hM⟩ : ∃ M, M = 2 * |p / q| + 2 := ⟨_, rfl⟩
+  have hM0 : 0 < M := by rw [hM]; positivity
+  obtain ⟨δ, hδ⟩ : ∃ δ, δ = min (1 / 2) (ε / M) := ⟨_, rfl⟩
+  have hδ0 : 0 < δ := by rw [hδ]; exact lt_min (by norm_num) (by positivity)
+  have hδ1 : δ ≤ 1 / 2 := by rw [hδ]; exact min_le_left _ _
+  have hδ2 : δ * M ≤ ε := by
+    rw [← le_div_iff₀ hM0, hδ]; exact min_le_right _ _
+  filter_upwards [(Asymptotics.isLittleO_iff.mp h1) (mul_pos hq' hδ0), h0] with z hz hz0
+  have hx0 := h0.self_of_nhds
+  simp only [Function.comp, hz0, hx0, sub_self, zero_sub, norm_neg, Prod.mk_sub_mk,
+    add_apply, smul_apply, ContinuousLinearMap.coe_fst',
+    ContinuousLinearMap.coe_snd', smul_eq_mul, Real.norm_eq_abs, Prod.norm_mk] at hz ⊢
+  obtain ⟨u, hu⟩ : ∃ u, u = z - x := ⟨_, rfl⟩
+  obtain ⟨v, hv⟩ : ∃ v, v = B z - B x := ⟨_, rfl⟩
+  rw [← hu, ← hv] at hz ⊢
+  have e : p * u + q * v = q * (v - u * (-p / q)) := by field_simp; ring
+  rw [e, abs_mul, mul_assoc] at hz
+  have h2 := le_of_mul_le_mul_left hz hq'
+  have h3 : max |u| |v| ≤ |u| + |v| := max_le (by linarith [abs_nonneg v]) (by linarith [abs_nonneg u])
+  have h4 : |v| ≤ |v - u * (-p / q)| + |u| * |p / q| := by
+    have := abs_add_le (v - u * (-p / q)) (u * (-p / q))
+    rw [sub_add_cancel, abs_mul u, neg_div, abs_neg] at this
+    rwa [neg_div]
+  have h5 : |v - u * (-p / q)| ≤ δ * (|u| + |v|) := h2.trans (by gcongr)
+  have h6 : |v| ≤ (2 * |p / q| + 1) * |u| := by
+    have : δ * (|u| + |v|) ≤ 1 / 2 * (|u| + |v|) := by gcongr
+    linarith
+  calc |v - u * (-p / q)| ≤ δ * (|u| + (2 * |p / q| + 1) * |u|) := h5.trans (by gcongr)
+    _ = δ * M * |u| := by rw [hM]; ring
+    _ ≤ ε * |u| := by gcongr
+
+/-- **Theorem 4**: `b(c)` is differentiable with negative derivative. -/
+theorem IsB.hasDerivAt (ht : IsT0 t₀) (hB : IsB t₀ B) (hc : c ∈ Ioo 0 (c1 t₀))
+    (H : IsCycle c a (B c)) :
+    HasDerivAt B (-(B c * (1 - A a) / (c * (A a * A (B c) - 1)))) c ∧
+      -(B c * (1 - A a) / (c * (A a * A (B c) - 1))) < 0 := by
+  have hc0 := hc.1
+  obtain ⟨hat, htb⟩ := H.around ht
+  have ha0 := H.a_pos
+  have hb0 := ht.pos.trans htb
+  have hb1 := H.b_lt_one
+  have ha1 := hat.trans ht.lt_one
+  have hA := multiplier_gt_one ha0 hat htb hb1 ht.A_eq H.h_eq
+  have hAa : A a < 1 := by
+    rw [← ht.A_eq]; exact A_strictMonoOn ⟨ha0, ha1⟩ ⟨ht.pos, ht.lt_one⟩ hat
+  have hra := r_pos ha0 ha1
+  have hrb := r_pos hb0 hb1
+  have e1 := H.eq_a
+  have e2 := H.eq_b
+  have hpos : 0 < B c * (1 - A a) / (c * (A a * A (B c) - 1)) :=
+    div_pos (mul_pos hb0 (by linarith)) (mul_pos hc0 (by linarith))
+  refine ⟨?_, by linarith⟩
+  have hcont : ContinuousAt B c :=
+    (continuousOn_b ht hB).continuousAt (Ioo_mem_nhds hc.1 hc.2)
+  have d1 : HasFDerivAt (fun z : ℝ × ℝ => F z.1 z.2)
+      ((r a * (1 - A a) * r (B c)) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+        (r (B c) * (A a * A (B c) - 1)) • ContinuousLinearMap.snd ℝ ℝ ℝ) (c, B c) := by
+    have k1 : HasFDerivAt (fun z : ℝ × ℝ => r z.2)
+        ((-(r (B c) * A (B c) / B c)) • ContinuousLinearMap.snd ℝ ℝ ℝ) (c, B c) :=
+      HasDerivAt.comp_hasFDerivAt (c, B c) (hasDerivAt_r hb0 hb1) hasFDerivAt_snd
+    have k2 := (hasFDerivAt_fst (𝕜 := ℝ) (p := (c, B c))).mul k1
+    have k3 := HasDerivAt.comp_hasFDerivAt (c, B c) (f := fun z : ℝ × ℝ => z.1 * r z.2)
+      (h₂ := h) (h₂' := r a * (1 - A a)) (by simp only [e1]; exact hasDerivAt_h ha0 ha1) k2
+    have k4 := HasDerivAt.comp_hasFDerivAt (c, B c) (hasDerivAt_h hb0 hb1)
+      (hasFDerivAt_snd (𝕜 := ℝ) (p := (c, B c)))
+    refine HasFDerivAt.congr_fderiv (k3.sub k4) ?_
+    ext
+    · simp
+    · simp
+      have hbn := hb0.ne'
+      have : r a * (1 - A a) * (c * (r (B c) * A (B c) / B c)) = r (B c) * (1 - A a) * A (B c) := by
+        rw [← e2]; have := hra.ne'; have := hc0.ne'; field_simp
+      linarith
+  have key := hasDerivAt_of_implicit (B := B) hcont (mul_pos hrb (by linarith)).ne' d1 (by
+    filter_upwards [Ioo_mem_nhds hc.1 hc.2] with z hz
+    obtain ⟨a', H'⟩ := hB z hz
+    exact H'.zero)
+  refine key.congr_deriv ?_
+  have h1 : A a * A (B c) - 1 ≠ 0 := by linarith
+  have h2 := hrb.ne'
+  rw [neg_div, neg_inj, div_eq_div_iff (by positivity) (by positivity)]
+  linear_combination (1 - A a) * r (B c) * (A a * A (B c) - 1) * e2
+
+/-- **Theorem 4**: `a(c) = φ(b(c))` is differentiable with positive derivative. -/
+theorem IsB.hasDerivAt_a (ht : IsT0 t₀) (hB : IsB t₀ B) (hc : c ∈ Ioo 0 (c1 t₀)) :
+    ∃ d > 0, HasDerivAt (fun c => c * r (B c)) d c := by
+  obtain ⟨a, H⟩ := hB c hc
+  obtain ⟨h1, h2⟩ := hB.hasDerivAt ht hc H
+  have hb0 := H.a_pos.trans H.a_lt_b
+  have hr := r_pos hb0 H.b_lt_one
+  have hA := A_pos hb0 H.b_lt_one
+  have h3 := (hasDerivAt_id c).mul ((hasDerivAt_r hb0 H.b_lt_one).comp c h1)
+  refine ⟨_, ?_, h3⟩
+  have h4 : 0 < r (B c) * A (B c) / B c := by positivity
+  have h5 := mul_pos hc.1 (mul_pos_of_neg_of_neg (neg_lt_zero.mpr h4) h2)
+  simp only [id, one_mul, Function.comp]
+  linarith
+
+/-- **Theorem 4**: the derivative of `b(c)` is continuous. -/
+theorem IsB.continuousOn_deriv (ht : IsT0 t₀) (hB : IsB t₀ B) :
+    ContinuousOn (deriv B) (Ioo 0 (c1 t₀)) := by
+  have cB := continuousOn_b ht hB
+  have e : ∀ c ∈ Ioo 0 (c1 t₀), deriv B c =
+      -(B c * (1 - A (c * r (B c))) / (c * (A (c * r (B c)) * A (B c) - 1))) := by
+    intro c hc
+    obtain ⟨a, H⟩ := hB c hc
+    rw [(hB.hasDerivAt ht hc H).1.deriv, H.eq_a]
+  refine ContinuousOn.congr ?_ e
+  intro c hc
+  obtain ⟨a, H⟩ := hB c hc
+  have hb0 := H.a_pos.trans H.a_lt_b
+  have c1' : ContinuousAt B c := cB.continuousAt (Ioo_mem_nhds hc.1 hc.2)
+  have c2 : ContinuousAt (fun c => r (B c)) c := ContinuousAt.comp (g := r) (continuousAt_r hb0) c1'
+  have c3 : ContinuousAt (fun c => c * r (B c)) c := continuousAt_id.mul c2
+  have c4 : ContinuousAt (fun c => A (B c)) c :=
+    ContinuousAt.comp (g := A) (hasDerivAt_A hb0 H.b_lt_one).continuousAt c1'
+  have c5 : ContinuousAt (fun c => A (c * r (B c))) c := by
+    refine ContinuousAt.comp (g := A) ?_ c3
+    rw [H.eq_a]; exact (hasDerivAt_A H.a_pos (H.a_lt_b.trans H.b_lt_one)).continuousAt
+  have hne : c * (A (c * r (B c)) * A (B c) - 1) ≠ 0 := by
+    rw [H.eq_a]
+    have := multiplier_gt_one H.a_pos (H.around ht).1 (H.around ht).2 H.b_lt_one ht.A_eq H.h_eq
+    exact (mul_pos hc.1 (by linarith)).ne'
+  exact ((c1'.mul (continuousAt_const.sub c5)).div
+    (continuousAt_id.mul ((c5.mul c4).sub continuousAt_const)) hne).neg.continuousWithinAt
+
 /-- **Theorem 4**: `b(c) → 1` as `c → 0`. -/
 theorem tendsto_b_zero (ht : IsT0 t₀) (hB : IsB t₀ B) : Tendsto B (𝓝[>] 0) (𝓝 1) := by
   have h01 : Ioo 0 (c1 t₀) ∈ 𝓝[>] (0 : ℝ) := Ioo_mem_nhdsGT (c1_pos ht)
@@ -1373,37 +1510,33 @@ lemma b_le_beta (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : 0 < cs) (C : 
     linarith
   · subst h; exact (C.cycle_eq W ht hcs H).ge
 
-lemma fixed_lt_beta (W : IsOmega w) (ht : IsT0 t₀) (hc : 0 < c) (hc1 : c < c1 t₀) {s : ℝ}
-    (S : IsFixed c s) : s < beta w c := by
+/-- `β(c) > a(c)`, so for `c < c*` the point `f²(x*) = -β(c)` lies in the basin `(-b, -a)`. -/
+lemma a_lt_beta (W : IsOmega w) (ht : IsT0 t₀) (hc : 0 < c) (hc1 : c < c1 t₀)
+    (H : IsCycle c a b) : a < beta w c := by
   have hk := kap_pos W
   have hk2 := kap_lt W
-  have hst : s < t₀ := (S.lt_t0_iff ht hc).mpr hc1
-  have h1 : 1 ≤ r t₀ := by
-    have e := c1_mul_r ht
-    have h2 : c1 t₀ ≤ t₀ := by
-      unfold c1
-      have h3 : (1 - t₀) * exp t₀ ≤ 1 := by
-        calc (1 - t₀) * exp t₀ ≤ exp (-t₀) * exp t₀ := by
-              gcongr; exact one_sub_le_exp_neg t₀
-          _ = 1 := by rw [← exp_add]; simp
-      have := ht.pos
-      nlinarith
-    have h3 := c1_pos ht
-    by_contra hcon; push Not at hcon
-    nlinarith
-  have h2 : r t₀ < r s := r_strictAnti S.pos hst ht.lt_one
-  have h3 : kap w * c < s := by rw [← S.eq]; nlinarith
-  have h4 : L s < L (kap w * c) := by
-    unfold L; linarith [log_lt_log (by positivity : 0 < kap w * c) h3]
-  have hLs := L_pos S.pos S.lt_one
-  have h5 : 1 ≤ exp (kap w * c) := one_le_exp (by positivity)
-  have h6 : exp (-s) ≤ 1 := exp_le_one_iff.mpr (by linarith [S.pos])
-  calc s = c * (exp (-s) * L s) := S.eq.symm
-    _ ≤ c * (1 * L s) := by gcongr
+  have hc4 := c1_lt ht
+  have hv : 0 < kap w * c := by positivity
+  have hv1 : kap w * c ≤ 0.0339 := by nlinarith
+  have hLv : 2 ≤ L (kap w * c) := by
+    have e : L (kap w * c) = L (kap w) + L c := by
+      unfold L; rw [log_mul hk.ne' hc.ne']; ring
+    linarith [two_le_L_kap W, L_pos hc (by linarith)]
+  have hvt : kap w * c < t₀ := by
+    by_contra hcon
+    have h1 := A_strictMonoOn.monotoneOn ⟨ht.pos, ht.lt_one⟩ ⟨hv, by linarith⟩ (not_lt.mp hcon)
+    rw [ht.A_eq] at h1
+    have h2 : 1 / L (kap w * c) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hLv
+    unfold A at h1; linarith
+  have hvb := hvt.trans (H.around ht).2
+  have h4 : L b < L (kap w * c) := by unfold L; linarith [log_lt_log hv hvb]
+  have hLb := L_pos (hv.trans hvb) H.b_lt_one
+  have h5 : 1 ≤ exp (kap w * c) := one_le_exp hv.le
+  have h6 : exp (-b) ≤ 1 := exp_le_one_iff.mpr (by linarith)
+  calc a = c * (exp (-b) * L b) := H.eq_a.symm
+    _ ≤ c * (1 * L b) := by gcongr
     _ < c * (1 * L (kap w * c)) := by gcongr
-    _ ≤ c * (exp (kap w * c) * L (kap w * c)) := by
-        have : 0 < L (kap w * c) := hLs.trans h4
-        gcongr
+    _ ≤ c * (exp (kap w * c) * L (kap w * c)) := by gcongr
     _ = beta w c := by unfold beta; ring
 
 /-- The set `K` of the paper. -/
@@ -1502,32 +1635,13 @@ theorem crit_tendsto (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : cs < c1 
     Tendsto (fun n => (f c)^[n] (-(1 / w))) atTop (𝓝 (-s)) := by
   have hc1 := hlt.trans hcs
   obtain ⟨a, b, H⟩ := exists_cycle ht hc hc1
-  have key := tendsto_fixed ht hc hc1 S H (x := beta w c)
-    ⟨fixed_lt_beta W ht hc hc1 S, beta_lt_b W ht hcs C hc hlt H⟩
+  have key := tendsto_fixed_all ht hc hc1 S H (x := -beta w c)
+    ⟨by linarith [beta_lt_b W ht hcs C hc hlt H], by linarith [a_lt_beta W ht hc hc1 H]⟩
   rw [← tendsto_add_atTop_iff_nat 2]
   refine key.congr fun n => ?_
   rw [Function.iterate_add_apply, ← f_f_crit W hc]; rfl
 
-/-- **Theorem 6 (2)**: for `c < c*` the set `K` is not invariant: the critical value `κ c ∈ K`
-is mapped to `-β(c) ∈ (-b, -s)`. -/
-theorem not_K_invariant (W : IsOmega w) (ht : IsT0 t₀) {cs : ℝ} (hcs : cs < c1 t₀)
-    (C : IsCrisis w cs) (hc : 0 < c) (hlt : c < cs) (H : IsCycle c a b) :
-    ∃ x ∈ K w c a b, f c x ∉ K w c a b ∧ f c x ≠ 0 := by
-  obtain ⟨s, S, -⟩ := existsUnique_fixed hc
-  have h1 := beta_lt_b W ht hcs C hc hlt H
-  have h2 := fixed_lt_beta W ht hc (hlt.trans hcs) S
-  have h3 := S.between hc H
-  have h4 := S.pos
-  have hk := kap_pos W
-  refine ⟨kap w * c, Or.inr ⟨by positivity, le_rfl⟩, ?_, ?_⟩
-  · rw [f_kap W hc]
-    rintro ((h | h) | h)
-    · linarith [mem_Iic.mp h]
-    · linarith [h.1]
-    · linarith [h.1]
-  · rw [f_kap W hc]; linarith
-
-/-! ### Existence of `t₀` and the main result -/
+/-! ### Existence of `t₀` -/
 
 theorem exists_t0 : ∃! t₀, IsT0 t₀ := by
   have hd : ContinuousOn A (Icc 0.1 0.5) := fun x hx =>
@@ -1557,20 +1671,6 @@ theorem exists_t0 : ∃! t₀, IsT0 t₀ := by
   intro t' H
   exact A_strictMonoOn.injOn ⟨H.pos, H.lt_one⟩ ⟨by linarith [ht.1], by linarith [ht.2]⟩
     (by rw [H.A_eq, e])
-
-/-- **Main result**, with all constants quantified inside. -/
-theorem main : ∃ t₀ w cs : ℝ, IsT0 t₀ ∧ IsOmega w ∧ cs ∈ Ioo 0 (c1 t₀) ∧ IsCrisis w cs ∧
-    (∀ c ∈ Ioo 0 (c1 t₀), IsCrisis w c → c = cs) ∧
-    (∀ c ∈ Ioo 0 cs, ∀ s, IsFixed c s →
-      Tendsto (fun n => (f c)^[n] (-(1 / w))) atTop (𝓝 (-s))) ∧
-    (∀ c ∈ Ico cs (c1 t₀), ∀ s a b, IsFixed c s → IsCycle c a b → ∀ x ∈ K w c a b,
-      ¬ Tendsto (fun n => (f c)^[n] x) atTop (𝓝 (-s))) := by
-  obtain ⟨t₀, ht, -⟩ := exists_t0
-  obtain ⟨w, W, -⟩ := exists_omega
-  obtain ⟨cs, ⟨hcs, C⟩, hu⟩ := existsUnique_crisis W ht
-  exact ⟨t₀, w, cs, ht, W, hcs, C, fun c hc Cc => hu c ⟨hc, Cc⟩,
-    fun c hc s S => crit_tendsto W ht hcs.2 C hc.1 hc.2 S,
-    fun c hc s a b S H x hx => K_not_tendsto W ht hcs.1 C hc.1 hc.2 H S hx⟩
 
 end
 

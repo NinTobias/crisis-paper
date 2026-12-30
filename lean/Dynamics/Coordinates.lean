@@ -114,7 +114,7 @@ structure BrData (b p q : ℝ) (τ τ' gt : ℝ → ℝ) : Prop where
   surj : ∀ x > b, ∃ y ∈ Ioo p q, τ (xi b y) = x
   g1 : ∀ y ∈ Ioo p q, gt (xi b y) * |τ' (xi b y)| * (xi b y ^ 2 * eta b (xi b y)) =
     τ (xi b y) ^ 2 * eta b (τ (xi b y))
-  g2 : ∀ y ∈ Ioo p q, gt (xi b y) ≤ 0.981
+  g2 : ∀ y ∈ Ioo p q, gt (xi b y) ≤ 0.917
   g3 : ∀ y ∈ Ioo p q, 0 < gt (xi b y)
 
 namespace BrData
@@ -152,16 +152,16 @@ lemma g_mul : ∀ y ∈ Ioo p q, |s' b τ τ' y| * gt (xi b y) = 1 := by
     div_eq_one_iff_eq (by positivity), ← B.g1 y hy]
   ring
 
-lemma low : ∀ y ∈ Ioo p q, 1 ≤ 0.981 * |s' b τ τ' y| := by
+lemma low : ∀ y ∈ Ioo p q, 1 ≤ 0.917 * |s' b τ τ' y| := by
   intro y hy
   have h1 := B.g_mul hb y hy
   have h2 := B.g2 y hy
   calc 1 = |s' b τ τ' y| * gt (xi b y) := h1.symm
-    _ ≤ |s' b τ τ' y| * 0.981 := by gcongr
+    _ ≤ |s' b τ τ' y| * 0.917 := by gcongr
     _ = _ := mul_comm _ _
 
 lemma inv_mono (h : ∀ y ∈ Ioo p q, 0 ≤ τ' (xi b y)) :
-    ∃ σ, Inv (fun y => eta b (τ (xi b y))) (s' b τ τ') p q 0.981 p q σ := by
+    ∃ σ, Inv (fun y => eta b (τ (xi b y))) (s' b τ τ') p q 0.917 p q σ := by
   refine exists_inv_mono B.hpq (B.deriv hb) (fun y hy => ?_) (by norm_num) (B.maps hb) (B.onto hb)
   have h1 := B.low hb y hy
   rwa [abs_of_nonneg] at h1
@@ -171,7 +171,7 @@ lemma inv_mono (h : ∀ y ∈ Ioo p q, 0 ≤ τ' (xi b y)) :
   unfold s'; positivity
 
 lemma inv_anti (h : ∀ y ∈ Ioo p q, τ' (xi b y) ≤ 0) :
-    ∃ σ, Inv (fun y => eta b (τ (xi b y))) (s' b τ τ') p q 0.981 q p σ := by
+    ∃ σ, Inv (fun y => eta b (τ (xi b y))) (s' b τ τ') p q 0.917 q p σ := by
   refine exists_inv_anti B.hpq (B.deriv hb) (fun y hy => ?_) (by norm_num) (B.maps hb) (B.onto hb)
   have h1 := B.low hb y hy
   rwa [abs_of_nonpos] at h1

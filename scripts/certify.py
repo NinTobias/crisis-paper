@@ -63,15 +63,15 @@ assert c1.a > mpf("0.248871817846781") and c1.b < mpf("0.248871817846782")
 print("c1 in 0.248871817846781 + [0, 1e-15]")
 
 
-def H(c):
-    """h(c r(beta)) - h(beta) with beta = beta(c); it vanishes exactly at the crisis."""
+def G(c):
+    """h(phi(beta)) - h(beta) with beta = beta(c), as in Section 8; it vanishes exactly at the crisis."""
     beta = c * iv.exp(kappa * c) * L(kappa * c)
     a = c * iv.exp(-beta) * L(beta)
     assert beta.a > t.b and beta.b < 1 and a.a > 0 and a.b < t.a      # t0 < beta < 1, 0 < a < t0
     return h(a) - h(beta)
 
 
-cstar = enclose(H, 2073314231848433764952324, 25)
+cstar = enclose(G, 2073314231848433764952324, 25)
 print("c* in 0.2073314231848433764952324 + [0, 1e-25]")
 
 # the 2-cycle {-a, -b} at c*, where b = beta(c*), and its multiplier A(a) A(b)

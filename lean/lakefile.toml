@@ -8,4 +8,4 @@ rev = "v4.33.0"
 
 [[lean_lib]]
 name = "Crisis"
-roots = ["Crisis", "EntropyTools", "CrisisEntropy", "CrisisDigits", "Dynamics", "CheckAxioms"]
+roots = ["Crisis", "EntropyTools", "CrisisEntropy", "CrisisAbove", "CrisisDigits", "Dynamics", "MainTheorem", "CheckAxioms"]

@@ -245,19 +245,21 @@ lemma Cone.half {B : ℝ} {φ : ℝ → ℝ} (h : Cone B φ) {ℓ : ℕ} (hℓ :
       nlinarith
     nlinarith
 
-/-- **Lemma 11 (1)** (minorisation). The constants depend only on `r`, `η`, `B` and `δ₀`. -/
-theorem minor (hr1 : r < 1) {η : ℝ → ℝ} (hη : Rate η) (B : ℝ) {δ₀ : ℝ}
-    (hδ : δ₀ ∈ Ioc (0 : ℝ) (1 / 2)) :
-    ∃ (n : ℕ) (κ h₀ : ℝ), 0 < κ ∧ 0 < h₀ ∧ ∀ (S : Sys) (θ ρ : ℝ), Good S r θ ρ → Pos S η →
-      S.p 2 - S.q 1 ≤ h₀ → ∀ φ, Cone B φ → ∀ y ∈ Icc δ₀ (1 - δ₀),
-        κ * mass φ ≤ (S.P^[n] φ) y := by
+/-- **Lemma 11 (1)** (minorisation). The number `n` of steps and the bound `h₀` for the hole depend
+only on `r` and `B`, the constant `κ` also on `δ₀` and `η`. -/
+theorem minor (hr1 : r < 1) (B : ℝ) :
+    ∃ (n : ℕ) (h₀ : ℝ), 0 < h₀ ∧ ∀ {η : ℝ → ℝ}, Rate η → ∀ {δ₀ : ℝ}, δ₀ ∈ Ioc (0 : ℝ) (1 / 2) →
+      ∃ κ : ℝ, 0 < κ ∧ ∀ (S : Sys) (θ ρ : ℝ), Good S r θ ρ → Pos S η →
+        S.p 2 - S.q 1 ≤ h₀ → ∀ φ, Cone B φ → ∀ y ∈ Icc δ₀ (1 - δ₀),
+          κ * mass φ ≤ (S.P^[n] φ) y := by
   obtain ⟨ℓ, hℓ, hℓ0⟩ : ∃ ℓ : ℕ, 2 * B < ℓ ∧ 0 < ℓ := by
     obtain ⟨m, hm⟩ := exists_nat_gt (2 * B)
     exact ⟨m + 1, by push_cast; linarith, Nat.succ_pos m⟩
   have hl : (0 : ℝ) < ℓ := by exact_mod_cast hℓ0
   obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / (8 * ℓ) by positivity) hr1
+  refine ⟨n, 1 / (8 * ℓ), by positivity, fun {η} hη {δ₀} hδ => ?_⟩
   have hlow := low_pos hη n δ₀ hδ
-  refine ⟨n, low η n δ₀ / 2, 1 / (8 * ℓ), by positivity, by positivity, ?_⟩
+  refine ⟨low η n δ₀ / 2, by positivity, ?_⟩
   intro S θ ρ G hP hh φ hφ y hy
   obtain ⟨j, hj, hj'⟩ := hφ.half hℓ hℓ0
   have hjl : (j + 1 : ℝ) ≤ ℓ := by exact_mod_cast hj
@@ -471,7 +473,8 @@ theorem lifetime (hr1 : r < 1) {η : ℝ → ℝ} (hη : Rate η)
         Summable (fun k => mass (S.P^[k] φ)) ∧
         C₁ * mass φ / (S.p 2 - S.q 1) ≤ ∑' k, mass (S.P^[k] φ) ∧
         ∑' k, mass (S.P^[k] φ) ≤ C₂ * mass φ / (S.p 2 - S.q 1) := by
-  obtain ⟨n, κ, h₁, hκ, hh₁, hmin⟩ := minor hr1 hη B hδ
+  obtain ⟨n, h₁, hh₁, hmin'⟩ := minor hr1 B
+  obtain ⟨κ, hκ, hmin⟩ := hmin' hη hδ
   have hg : 0 < B - θ * B - 2 * θ / ρ := by linarith
   refine ⟨min h₁ ((B - θ * B - 2 * θ / ρ) / (B * (B + 1) + 1)), 1 / (B + 1), 1 / κ,
     lt_min hh₁ (by positivity), by positivity, by positivity, ?_⟩

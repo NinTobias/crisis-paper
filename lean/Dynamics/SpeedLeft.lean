@@ -66,54 +66,6 @@ lemma cs_eq : ∃ s, 0 ≤ s ∧ c = cs * exp (-s) ∧ L c = L cs + s := by
       exp_log S.hcs.1]
     have := S.hcs.1; field_simp
 
-/-- `ln (1/c) ≤ ln (1/L(b))`. -/
-lemma L_b_le : L b ≤ c := by
-  have hb := S.b_ge
-  have hb0 : 0 < b := by linarith
-  have hLb := L_pos hb0 S.H.b_lt_one
-  have ha := S.H.a_pos
-  have h1 : L a = b * exp a / c := by
-    have := S.H.eq_b; unfold r at this
-    rw [← this]
-    have := S.hc
-    field_simp
-    rw [mul_assoc, ← exp_add]; simp
-  have h2 : a = c * exp (-b) * L b := by
-    have := S.H.eq_a; unfold r at this; rw [← this]; ring
-  have h3 : L a = L c + b + L (L b) := by
-    conv_lhs => rw [h2]
-    rw [L_mul (mul_pos S.hc (exp_pos _)) hLb, L_mul S.hc (exp_pos _), L_exp_neg]
-  obtain ⟨s, hs0, hs, hs'⟩ := S.cs_eq
-  have h4 : b * exp a / c ≥ 0.82576 * (1 + s) / 0.20733143 + (b - 0.82576) := by
-    have e1 : b / c ≤ b * exp a / c := by
-      have := S.hc
-      gcongr
-      exact le_mul_of_one_le_right hb0.le (one_le_exp ha.le)
-    have e2 : (1 + s) / 0.20733143 ≤ 1 / c := by
-      have hc := S.hc
-      rw [div_le_div_iff₀ (by norm_num) hc, hs]
-      have e3 : (1 + s) * exp (-s) ≤ 1 := by
-        rw [exp_neg, ← div_eq_mul_inv, div_le_one (exp_pos _)]; linarith [add_one_le_exp s]
-      have := S.num.hi
-      calc (1 + s) * (cs * exp (-s)) = cs * ((1 + s) * exp (-s)) := by ring
-        _ ≤ cs * 1 := by have := S.hcs.1; gcongr
-        _ ≤ _ := by linarith
-    have e4 : 1 ≤ 1 / c := le_trans (by rw [le_div_iff₀ (by norm_num)]; linarith) e2
-    have e5 : b / c = 0.82576 * (1 / c) + (b - 0.82576) * (1 / c) := by ring
-    have e6 : (b - 0.82576) * 1 ≤ (b - 0.82576) * (1 / c) := by gcongr
-    have e7 : 0.82576 * ((1 + s) / 0.20733143) ≤ 0.82576 * (1 / c) := by gcongr
-    have e8 : 0.82576 * (1 + s) / 0.20733143 = 0.82576 * ((1 + s) / 0.20733143) := by ring
-    linarith
-  have hLcs := (L_cs S.num).2
-  have h5 : L c ≤ L (L b) := by
-    have e : 0.82576 * (1 + s) / 0.20733143 ≥ 3.982 * (1 + s) := by
-      rw [ge_iff_le, le_div_iff₀ (by norm_num)]; nlinarith
-    have hb1 := S.H.b_lt_one
-    linarith
-  unfold L at h5
-  have : log (-log b) ≤ log c := by linarith
-  exact (log_le_log_iff hLb S.hc).mp this
-
 lemma L_b_lt : L b ≤ 0.19153 := by
   have hb := S.b_ge
   apply L_le_of (by linarith)
@@ -144,14 +96,13 @@ structure Pt (c t : ℝ) : Prop where
   U0 : 0 < phi c t
   U1 : phi c t ≤ 0.022
   Lam : L (phi c t) = L c + t + L (L t)
-  Lc : L c ≤ L (L t)
 
 lemma Sub.pt (S : Sub w t₀ cs c a b) (h1 : b ≤ t) (h2 : t < 1) : Pt c t := by
   have hb := S.b_ge
   have h0 : 0 < t := by linarith
   have hLt := L_pos h0 h2
   have hLb : L t ≤ L b := neg_le_neg (log_le_log (by linarith) h1)
-  refine ⟨h2, hb.trans h1, hLt, hLb.trans S.L_b_lt, mul_pos S.hc (r_pos h0 h2), ?_, ?_, ?_⟩
+  refine ⟨h2, hb.trans h1, hLt, hLb.trans S.L_b_lt, mul_pos S.hc (r_pos h0 h2), ?_, ?_⟩
   · refine le_trans ?_ S.a_lt
     rw [← S.H.eq_a]
     rcases h1.lt_or_eq with h | h
@@ -159,7 +110,6 @@ lemma Sub.pt (S : Sub w t₀ cs c a b) (h1 : b ≤ t) (h2 : t < 1) : Pt c t := b
     · rw [h]; exact le_rfl
   · unfold phi r
     rw [L_mul S.hc (mul_pos (exp_pos _) hLt), L_mul (exp_pos _) hLt, L_exp_neg]; ring
-  · exact neg_le_neg (log_le_log hLt (hLb.trans S.L_b_le))
 
 namespace Pt
 
@@ -270,8 +220,7 @@ lemma PP_mono : MonotoneOn (PP c) (Ico b 1) := by
 lemma one_lt_PP (h1 : b ≤ t) (h2 : t < 1) : 1 < PP c t :=
   S.one_lt_PP_b.trans_le (S.PP_mono ⟨le_rfl, S.H.b_lt_one⟩ ⟨h1, h2⟩ h1)
 
-lemma le_phi2 (h1 : b ≤ t) (h2 : t < 1) : t ≤ phi c (phi c t) := by
-  have hb0 : 0 < b := by linarith [S.b_ge]
+lemma ratio_mono : MonotoneOn (fun s => phi c (phi c s) / s) (Ico b 1) := by
   have hd : ∀ s ∈ Ico b 1, HasDerivAt (fun s => phi c (phi c s) / s)
       (phi c (phi c s) * (PP c s - 1) / s ^ 2) s := by
     intro s hs
@@ -279,143 +228,136 @@ lemma le_phi2 (h1 : b ≤ t) (h2 : t < 1) : t ≤ phi c (phi c t) := by
     refine HasDerivAt.congr_deriv (Q.hasDerivAt_phi2.div (hasDerivAt_id s) Q.t_pos.ne') ?_
     have := Q.t_pos.ne'
     field_simp
-  have hm : MonotoneOn (fun s => phi c (phi c s) / s) (Ico b 1) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ico b 1)
-      (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
-      (fun s hs => (hd s (interior_subset hs)).differentiableAt.differentiableWithinAt)
-      (fun s hs => ?_)
-    have hs' := interior_subset hs
-    rw [(hd s hs').deriv]
-    have Q := S.pt hs'.1 hs'.2
-    have := S.one_lt_PP hs'.1 hs'.2
-    have : 0 < phi c (phi c s) := mul_pos S.hc (r_pos Q.U0 Q.U_lt)
-    have : 0 ≤ PP c s - 1 := by linarith
-    positivity
-  have := hm ⟨le_rfl, S.H.b_lt_one⟩ ⟨h1, h2⟩ h1
+  refine monotoneOn_of_deriv_nonneg (convex_Ico b 1)
+    (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
+    (fun s hs => (hd s (interior_subset hs)).differentiableAt.differentiableWithinAt)
+    (fun s hs => ?_)
+  have hs' := interior_subset hs
+  rw [(hd s hs').deriv]
+  have Q := S.pt hs'.1 hs'.2
+  have := S.one_lt_PP hs'.1 hs'.2
+  have : 0 < phi c (phi c s) := mul_pos S.hc (r_pos Q.U0 Q.U_lt)
+  have : 0 ≤ PP c s - 1 := by linarith
+  positivity
+
+lemma le_phi2 (h1 : b ≤ t) (h2 : t < 1) : t ≤ phi c (phi c t) := by
+  have hb0 : 0 < b := by linarith [S.b_ge]
+  have := S.ratio_mono ⟨le_rfl, S.H.b_lt_one⟩ ⟨h1, h2⟩ h1
   simp only [S.phi_phi_b, div_self hb0.ne'] at this
   rwa [one_le_div (by linarith)] at this
 
-/-- The key estimate, from `ineq2`. -/
+/-- `T` is convex on this branch, so it lies below its tangent: `τ(t) - b ≤ (t - b) τ'(t)`. -/
+lemma sub_le_tangent (h1 : b < t) (h2 : t < 1) :
+    phi c (phi c t) - b ≤ phi c (phi c t) * PP c t / t * (t - b) := by
+  have hb0 : 0 < b := by linarith [S.b_ge]
+  obtain ⟨s, hs, e⟩ := exists_hasDerivAt_eq_slope (fun s => phi c (phi c s))
+    (fun s => phi c (phi c s) * PP c s / s) h1
+    (fun s hs => (S.pt hs.1 (hs.2.trans_lt h2)).hasDerivAt_phi2.continuousAt.continuousWithinAt)
+    (fun s hs => (S.pt hs.1.le (hs.2.trans h2)).hasDerivAt_phi2)
+  simp only [S.phi_phi_b] at e
+  rw [eq_div_iff (by linarith)] at e
+  rw [← e]
+  have hs1 : s ∈ Ico b 1 := ⟨hs.1.le, hs.2.trans h2⟩
+  have ht1 : t ∈ Ico b 1 := ⟨h1.le, h2⟩
+  have k1 := S.ratio_mono hs1 ht1 hs.2.le
+  have k2 := S.PP_mono hs1 ht1 hs.2.le
+  have k3 := S.one_lt_PP hs1.1 hs1.2
+  have k4 : 0 ≤ phi c (phi c t) / t := by
+    have := S.le_phi2 h1.le h2; have : 0 < t := by linarith
+    apply div_nonneg <;> linarith
+  refine mul_le_mul_of_nonneg_right ?_ (by linarith)
+  calc phi c (phi c s) * PP c s / s = phi c (phi c s) / s * PP c s := by ring
+    _ ≤ phi c (phi c t) / t * PP c t := mul_le_mul k1 k2 (by linarith) k4
+    _ = _ := by ring
+
+/-- The estimate in one variable. -/
 lemma key_left (h1 : b ≤ t) (h2 : t < 1) :
-    1.04 * phi c (phi c t) * (4 * phi c (phi c t) - 3 * t) ≤ PP c t * t ^ 2 := by
+    1.2 * phi c (phi c t) ^ 2 ≤ PP c t * t ^ 2 := by
   have Q := S.pt h1 h2
-  have hτt := S.le_phi2 h1 h2
   have h0 := Q.t_pos
   obtain ⟨Z, hZ⟩ : ∃ Z, Z = 1 / L t := ⟨_, rfl⟩
-  have hZ5 : 5.22 < Z := by
-    rw [hZ, lt_div_iff₀ Q.Lt]; exact lt_of_le_of_lt (mul_le_mul_of_nonneg_left Q.Lt' (by norm_num)) (by norm_num)
-  have h3 := ineq2 hZ5
-  unfold Ineq2 at h3
-  have e1 : exp (-(1 / Z)) = t := by
-    rw [hZ, one_div_one_div]; unfold L; rw [neg_neg, exp_log h0]
+  have hZ5 : 5.22 ≤ Z := by
+    rw [hZ, le_div_iff₀ Q.Lt]
+    exact (mul_le_mul_of_nonneg_left Q.Lt' (by norm_num)).trans (by norm_num)
+  have hZ0 : 0 < Z := by linarith
   have e2 : log Z = L (L t) := by rw [hZ, one_div, log_inv]; rfl
-  rw [e1] at h3
+  -- `z = 5.22 e^s` with `s ≥ 0`
+  obtain ⟨s, hs⟩ : ∃ s, s = log (Z / 5.22) := ⟨_, rfl⟩
+  have hs0 : 0 ≤ s := by rw [hs]; exact log_nonneg (by rw [le_div_iff₀ (by norm_num)]; linarith)
+  have hs1 : log Z ≤ 1.6525 + s := by
+    have : log 5.22 ≤ 1.6525 := by
+      rw [log_le_iff_le_exp (by norm_num)]
+      have := exp_ge_of_check (16525 / 10000) 4 10 (522 / 100) (by decide +kernel)
+      push_cast at this; norm_num at this ⊢; linarith
+    rw [hs, log_div hZ0.ne' (by norm_num)]; linarith
+  have hZs : 5.22 * (1 + s + s ^ 2 / 2 + s ^ 3 / 6 + s ^ 4 / 24) ≤ Z := by
+    have : exp s = Z / 5.22 := by rw [hs, exp_log (by positivity)]
+    have h3 := exp_quartic hs0
+    rw [this, le_div_iff₀ (by norm_num)] at h3; linarith
   have hz0 : 0 ≤ log Z := log_nonneg (by linarith)
-  have hΛ : L (phi c t) ≤ 1 + 2 * log Z := by
-    rw [Q.Lam, e2]; linarith [Q.Lc]
   have hL0 : 0 < L (phi c t) := by linarith [Q.LU]
-  have hP : (t + Z) / (1 + 2 * log Z) ≤ PP c t := by
-    have e3 : A t = t + Z := by unfold A; rw [hZ]
-    have e4 : 1 / (1 + 2 * log Z) ≤ A (phi c t) := by
-      have : 1 / (1 + 2 * log Z) ≤ 1 / L (phi c t) := one_div_le_one_div_of_le hL0 hΛ
-      unfold A; linarith [Q.U0]
-    unfold PP; rw [e3]
-    calc (t + Z) / (1 + 2 * log Z) = 1 / (1 + 2 * log Z) * (t + Z) := by ring
-      _ ≤ _ := by gcongr
-  have hτ : phi c (phi c t) ≤ 0.20734 * (2.5736 + log Z) := by
-    obtain ⟨s, hs0, hs, hs'⟩ := S.cs_eq
+  -- the bound for `c² Λ³`
+  have hΛ : c ^ 2 * L (phi c t) ^ 3 ≤ 0.0429864 * (4.226 + s) ^ 3 := by
+    obtain ⟨r, hr0, hr, hr'⟩ := S.cs_eq
     have hcs := S.hcs.1
     have hLcs := L_cs S.num
-    calc phi c (phi c t) = c * (exp (-phi c t) * L (phi c t)) := rfl
-      _ ≤ c * (1 * L (phi c t)) := by
-          have := S.hc
-          have : exp (-phi c t) ≤ 1 := exp_le_one_iff.mpr (by linarith [Q.U0])
+    have h3 : L (phi c t) ≤ L cs + 1 + log Z + r := by rw [Q.Lam, e2]; linarith
+    calc c ^ 2 * L (phi c t) ^ 3 ≤ c ^ 2 * (L cs + 1 + log Z + r) ^ 3 := by gcongr
+      _ = cs ^ 2 * (exp (-r) ^ 2 * (L cs + 1 + log Z + r) ^ 3) := by rw [hr]; ring
+      _ ≤ cs ^ 2 * (L cs + 1 + log Z) ^ 3 := by
+          have := exp_neg_sq_mul_le (show 3 / 2 ≤ L cs + 1 + log Z by linarith) hr0
           gcongr
-      _ ≤ c * (1 * (L c + 1 + log Z)) := by
-          have := S.hc
-          gcongr; rw [Q.Lam, e2]; linarith
-      _ = cs * (exp (-s) * ((L cs + 1 + log Z) + s)) := by rw [hs', hs]; ring
-      _ ≤ cs * (L cs + 1 + log Z) := by
-          have := exp_neg_mul_le (show 1 ≤ L cs + 1 + log Z by linarith) hs0
-          gcongr
-      _ ≤ 0.20734 * (2.5736 + log Z) := by
+      _ ≤ 0.20733143 ^ 2 * (4.226 + s) ^ 3 := by
           have := S.num.hi
-          gcongr <;> linarith
-  have hτ0 : 0 < phi c (phi c t) := by linarith
-  have hpos : 0 < 1 + 2 * log Z := by linarith
+          have : 0 ≤ L cs + 1 + log Z := by linarith
+          exact mul_le_mul (by gcongr) (pow_le_pow_left₀ this (by linarith) 3) (by positivity)
+            (by positivity)
+      _ ≤ _ := by gcongr; norm_num
+  have hpoly : 1.2 * (0.0429864 * (4.226 + s) ^ 3) ≤ 0.82576 ^ 2 * (0.82576 + Z) := by
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left (add_le_add_right hZs _) (by norm_num))
+    ring_nf
+    have := pow_nonneg hs0 2; have := pow_nonneg hs0 3; have := pow_nonneg hs0 4
+    linarith
+  have hP : (t + Z) / L (phi c t) ≤ PP c t := by
+    have e3 : A t = t + Z := by unfold A; rw [hZ]
+    unfold PP; rw [e3, div_eq_mul_one_div, mul_comm]
+    have : 1 / L (phi c t) ≤ A (phi c t) := by unfold A; linarith [Q.U0]
+    gcongr
+  have hτ : phi c (phi c t) ≤ c * L (phi c t) := by
+    have h3 : exp (-phi c t) ≤ 1 := exp_le_one_iff.mpr (by linarith [Q.U0])
+    calc phi c (phi c t) = c * (exp (-phi c t) * L (phi c t)) := rfl
+      _ ≤ c * (1 * L (phi c t)) := by have := S.hc; gcongr
+      _ = _ := by ring
+  have hτ0 : 0 ≤ phi c (phi c t) := h0.le.trans (S.le_phi2 h1 h2)
   refine le_trans ?_ (mul_le_mul_of_nonneg_right hP (sq_nonneg t))
-  rw [div_mul_eq_mul_div, le_div_iff₀ hpos]
-  refine le_trans ?_ (h3.trans_eq (by ring))
-  have : 0 ≤ 4 * phi c (phi c t) - 3 * t := by linarith
-  gcongr
+  rw [div_mul_eq_mul_div, le_div_iff₀ hL0]
+  calc 1.2 * phi c (phi c t) ^ 2 * L (phi c t)
+      ≤ 1.2 * (c * L (phi c t)) ^ 2 * L (phi c t) := by gcongr
+    _ = 1.2 * (c ^ 2 * L (phi c t) ^ 3) := by ring
+    _ ≤ 1.2 * (0.0429864 * (4.226 + s) ^ 3) := by gcongr
+    _ ≤ 0.82576 ^ 2 * (0.82576 + Z) := hpoly
+    _ ≤ t ^ 2 * (t + Z) := by have := Q.t0; gcongr
+    _ = (t + Z) * t ^ 2 := by ring
 
 /-- **Proposition 9, `b < t < 1`.** -/
 theorem speed_left (h1 : b ≤ t) (h2 : t < 1) :
-    1.04 * (phi c (phi c t) * (phi c (phi c t) - b)) ≤ PP c t ^ 2 * (t * (t - b)) := by
-  have hb0 : 0 < b := by linarith [S.b_ge]
-  have hd : ∀ s ∈ Ico b 1, HasDerivAt
-      (fun s => (phi c (phi c s) * PP c s) ^ 2 * (s * (s - b)) -
-        1.04 * (phi c (phi c s) ^ 3 * (phi c (phi c s) - b)))
-      (2 * (phi c (phi c s) * PP c s) * (phi c (phi c s) * PP c s / s * PP c s +
-        phi c (phi c s) * ((A (phi c s) * E s - E (phi c s) * A s ^ 2) / s)) * (s * (s - b)) +
-        (phi c (phi c s) * PP c s) ^ 2 * (2 * s - b) -
-        1.04 * ((4 * phi c (phi c s) ^ 3 - 3 * b * phi c (phi c s) ^ 2) *
-          (phi c (phi c s) * PP c s / s))) s := by
-    intro s hs
-    have Q := S.pt hs.1 hs.2
-    have d1 := Q.hasDerivAt_phi2
-    have d2 := (d1.mul Q.hasDerivAt_PP).pow 2
-    have d3 := (hasDerivAt_id s).mul ((hasDerivAt_id s).sub_const b)
-    have d4 := (d1.pow 3).mul (d1.sub_const b)
-    refine HasDerivAt.congr_deriv ((d2.mul d3).sub (d4.const_mul 1.04)) ?_
-    simp only [id, Pi.mul_apply, Pi.pow_apply]; push_cast; ring
-  have hm : MonotoneOn (fun s => (phi c (phi c s) * PP c s) ^ 2 * (s * (s - b)) -
-        1.04 * (phi c (phi c s) ^ 3 * (phi c (phi c s) - b))) (Ico b 1) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ico b 1)
-      (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
-      (fun s hs => (hd s (interior_subset hs)).differentiableAt.differentiableWithinAt)
-      (fun s hs => ?_)
-    have hs' := interior_subset hs
-    rw [(hd s hs').deriv]
-    have Q := S.pt hs'.1 hs'.2
-    have k1 := S.key_left hs'.1 hs'.2
-    have k2 := S.one_lt_PP hs'.1 hs'.2
-    have k3 := S.le_phi2 hs'.1 hs'.2
-    have k4 := Q.PP_deriv_nonneg
-    have hs0 := Q.t_pos
-    have hsb : 0 ≤ s - b := by linarith [hs'.1]
-    generalize (A (phi c s) * E s - E (phi c s) * A s ^ 2) / s = P' at *
-    generalize PP c s = P at *
-    generalize phi c (phi c s) = τ at *
-    have hτ : 0 < τ := by linarith
-    have hP : 0 < P := by linarith
-    have e1 : 1.04 * τ * (4 * τ - 3 * b) ≤ P * s * (4 * s - 3 * b) := by
-      have e2 : s * (4 * τ - 3 * b) ≤ (4 * τ - 3 * s) * (4 * s - 3 * b) := by
-        nlinarith [mul_nonneg hsb (sub_nonneg.mpr k3)]
-      have e3 : 1.04 * τ * (s * (4 * τ - 3 * b)) ≤ P * s ^ 2 * (4 * s - 3 * b) :=
-        calc 1.04 * τ * (s * (4 * τ - 3 * b)) ≤ 1.04 * τ * ((4 * τ - 3 * s) * (4 * s - 3 * b)) := by
-              gcongr
-          _ = 1.04 * τ * (4 * τ - 3 * s) * (4 * s - 3 * b) := by ring
-          _ ≤ _ := by
-              have : 0 ≤ 4 * s - 3 * b := by linarith
-              gcongr
-      nlinarith
-    have e4 : 0 ≤ τ ^ 2 * P / s *
-        (2 * P ^ 2 * s * (s - b) + P * s * (2 * s - b) - 1.04 * τ * (4 * τ - 3 * b)) := by
-      apply mul_nonneg (by positivity)
-      have : P * s * (s - b) ≤ P ^ 2 * s * (s - b) := by
-        have : P ≤ P ^ 2 := by nlinarith
-        gcongr
-      nlinarith
-    have e5 : 0 ≤ 2 * (τ * P) * (τ * P') * (s * (s - b)) := by positivity
-    calc (0 : ℝ) ≤ _ + _ := add_nonneg e4 e5
-      _ = _ := by field_simp; ring
-  have h3 := hm ⟨le_rfl, S.H.b_lt_one⟩ ⟨h1, h2⟩ h1
-  simp only [S.phi_phi_b, sub_self, mul_zero] at h3
-  have hτ : 0 < phi c (phi c t) := by linarith [S.le_phi2 h1 h2]
-  have h4 : phi c (phi c t) ^ 2 * (1.04 * (phi c (phi c t) * (phi c (phi c t) - b))) ≤
-      phi c (phi c t) ^ 2 * (PP c t ^ 2 * (t * (t - b))) := by nlinarith
-  exact le_of_mul_le_mul_left h4 (by positivity)
+    1.2 * (phi c (phi c t) * (phi c (phi c t) - b)) ≤ PP c t ^ 2 * (t * (t - b)) := by
+  rcases h1.eq_or_lt with rfl | h
+  · rw [S.phi_phi_b]; simp
+  have h0 : 0 < t := by linarith [S.b_ge]
+  have k1 := S.sub_le_tangent h h2
+  have k2 := S.key_left h1 h2
+  have k3 := S.one_lt_PP h1 h2
+  have k4 := S.le_phi2 h1 h2
+  generalize phi c (phi c t) = τ at *
+  generalize PP c t = P at *
+  have hP : 0 < P := by linarith
+  have hτ : 0 < τ := by linarith
+  have hb : 0 < t - b := by linarith
+  calc 1.2 * (τ * (τ - b)) ≤ 1.2 * (τ * (τ * P / t * (t - b))) := by gcongr
+    _ = 1.2 * τ ^ 2 * (P * (t - b) / t) := by ring
+    _ ≤ P * t ^ 2 * (P * (t - b) / t) := by gcongr
+    _ = P ^ 2 * (t * (t - b)) := by field_simp
 
 end Sub
 

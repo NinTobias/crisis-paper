@@ -23,9 +23,8 @@ def digits(n, places):
 # Constants, proved in certify.py and in lean/CrisisDigits.lean.
 CS = digits(207331423184843, 15)                        # c*
 TS = digits(1763222834351896, 15)                       # t* = -x*
-KAPPA = iv.exp(-TS) / TS                                # kappa = Omega e^(-1/Omega), Omega = 1/t*
-V = KAPPA * CS                                          # v = kappa c*
-LAM = iv.log(one / V)                                   # ln(1/v)
+V = iv.exp(-TS) / TS * CS                               # v = Omega e^(-1/Omega) c*, Omega = 1/t*
+LAM = iv.log(one / V)                                   # L(v) = ln(1/v)
 B = CS * iv.exp(V) * LAM                                # b(c*) = beta(c*)
 A = CS * iv.exp(-B) * iv.log(one / B)                   # a(c*)
 M = TS + iv.log(TS)                                     # min of t - ln ln t
@@ -91,7 +90,9 @@ def G_near(t):
                  / ((LAM + iv.mpf([0, upper(D)])) ** 3 * second))
 
 
-target = upper(RHS)
+# The bound needed is G > 1.19 RHS, and the subdivision is fine enough for G > 1.203 RHS.
+need = upper(RHS)
+target = need * mpf("1.203")
 near = G_near(box(mpf("1.72"), mpf("1.81")))
 g1 = cover(G_far, mpf("1.001"), mpf("1.72"), mpf("0.002"), target)
 g2 = cover(G_far, mpf("1.81"), mpf(100), mpf("0.005"), target)
@@ -107,48 +108,48 @@ assert (LAM - M - iv.log(iv.log(iv.mpf(100)))).b < mpf("0.1") and (1 / iv.log(iv
 g3 = lower((1 - iv.mpf("0.22") / 100) ** 2 * (1 - iv.mpf(1) / 100) / (1 + iv.mpf("0.1") / 100) ** 3)
 worst = min(near, g0, g1, g2, g3)
 assert worst > target
-# The window around t*: there the same bound gives |S'|^2 > 2.02^2.
-window = cover(G_near, mpf("1.76"), mpf("1.766"), mpf("0.0002"), target * mpf("4.0805"))
-print("(I)   min G >", mp.nstr(worst, 6), " needed:", mp.nstr(target, 6),
-      " so |S'|^2 >", mp.nstr(worst / target, 5), "on X1 and X2,")
-print("      and |S'|^2 >", mp.nstr(window / target, 5), "for 1.76 <= t <= 1.766")
+# The window around t*: there the same bound gives |S'|^2 > 4.1 > 2.02^2.
+window = cover(G_near, mpf("1.76"), mpf("1.766"), mpf("0.0002"), need * mpf("4.16"))
+print("(I)   |S'|^2 >", mp.nstr(worst / need, 5), "on X1 and X2,")
+print("      and |S'|^2 >", mp.nstr(window / need, 5), "for 1.76 <= t <= 1.766")
 
 # ---------------------------------------------------------------------------------------------
-# (II)  s^2 (s + Z) / (1 + 2 ln Z) > tau (4 tau - 3 s), s = e^(-1/Z), tau = c*(1 + ln(1/c*) + ln Z),
-#       for Z >= Z* = 1/ln(1/b*).
+# (II)  t^2 (t + z) / (c*^2 (t + ln(1/c*) + ln z)^3) > 1.44, t = e^(-1/z), for z >= z* = 1/L(b*).
+#       The paper only needs 1.2 and proves it by hand from the weaker bound with 1 + ln(1/c*) + ln z.
 # ---------------------------------------------------------------------------------------------
 ZS = 1 / iv.log(1 / B)
-C0 = 1 + iv.log(1 / CS)
+LC = iv.log(1 / CS)
 
 
-def ratio(Z):
-    lo, hi = iv.mpf(Z.a), iv.mpf(Z.b)
-    s = iv.exp(-1 / lo)                                 # smallest s; it increases with Z
-    tau = CS * (C0 + iv.log(hi))
-    left = s**2 * (s + lo) / (1 + 2 * iv.log(hi))
-    right = tau * (4 * tau - 3 * s)
-    assert right.a > 0
-    return lower(left / right)
+def ratio(z):
+    lo, hi = iv.mpf(z.a), iv.mpf(z.b)
+    t0, t1 = iv.exp(-1 / lo), iv.exp(-1 / hi)           # t increases with z
+    return lower(t0**2 * (t0 + lo) / (CS**2 * (t1 + LC + iv.log(hi)) ** 3))
 
 
-r1 = cover(ratio, lower(ZS), mpf(100), mpf("0.002"), mpf(1))
-# Z >= 100: left >= 0.98 Z/(1 + 2 ln Z), right <= 4 c*^2 (C0 + ln Z)^2.  The quotient increases,
-# since its derivative with respect to ln Z has the sign of 1 - 2/(1 + 2 ln Z) - 2/(C0 + ln Z) > 0.
+r1 = cover(ratio, lower(ZS), mpf(100), mpf("0.0005"), mpf("1.44"))
+# z >= 100: t > 0.98, so the quotient exceeds 0.96 z / (c*^2 (1 + ln(1/c*) + ln z)^3), which increases
+# since 1 + ln(1/c*) + ln z > 3.
 l100 = iv.log(iv.mpf(100))
-assert (1 - 2 / (1 + 2 * l100) - 2 / (C0 + l100)).a > 0 and (iv.exp(-iv.mpf(2) / 100)).a > 0.98
-r2 = lower(98 / (1 + 2 * l100) / (4 * CS**2 * (C0 + l100) ** 2))
-assert min(r1, r2) > 1
-print("(II)  min of the quotient >", mp.nstr(min(r1, r2), 6))
+assert (1 + LC + l100).a > 3 and iv.exp(-iv.mpf(1) / 100).a > 0.98
+r2 = lower(iv.mpf(96) / (CS**2 * (1 + LC + l100) ** 3))
+assert min(r1, r2) >= mpf("1.44")
+print("(II)  |S'|^2 >", mp.nstr(min(r1, r2), 6), "on X3")
 
 # ---------------------------------------------------------------------------------------------
 # Single numbers used in the proof.
 # ---------------------------------------------------------------------------------------------
-x = 1 / CS
-q1 = B * (x - 1) - 2 * iv.log(x)                        # ln Z_b >= ln(1/c)
-assert q1.a > 0 and (B - 2 / x).a > 0
-z = 1 / iv.log(1 / A)                                   # K > 0
-q2 = (ZS / (1 + ZS)) ** 2 - (A * iv.log(1 / A) + z)
-assert q2.a > 0 and A.b < mpf(1) / 3
-print("(III) b*(1/c* - 1) - 2 ln(1/c*) =", mp.nstr(lower(q1), 5), "> 0")
-print("(IV)  (Z*/(1+Z*))^2 - a* ln(1/a*) - 1/ln(1/a*) =", mp.nstr(lower(q2), 5), "> 0")
+z = 1 / iv.log(1 / A)                                   # convexity of tau
+q1, q2 = (ZS / (1 + ZS)) ** 2, A * iv.log(1 / A) + z
+assert q1.a > mpf("0.70") and q2.b < mpf("0.32") and A.b < mpf(1) / 3
+print("(III) (z*/(1+z*))^2 =", mp.nstr(lower(q1), 5), "and a* L(a*) + 1/L(a*) =", mp.nstr(upper(q2), 5))
+# the constants in the last estimate
+assert B.a > mpf("0.8257") and ZS.a > mpf("5.22") and (iv.mpf("1.2") * CS**2).b < mpf("0.0516")
+assert (1 + LC + iv.log(iv.mpf("5.22"))).b < mpf("4.226")
+low = [iv.mpf("0.68") * x for x in (iv.mpf("0.82") + iv.mpf("5.22"), iv.mpf("5.22"),
+                                    iv.mpf("5.22") / 2, iv.mpf("5.22") / 6)]
+u = iv.mpf("4.226")
+high = [iv.mpf("0.0516") * x for x in (u**3, 3 * u**2, 3 * u, one)]
+assert mpf("0.8257") ** 2 > mpf("0.68")
+assert all(x.a > y.b for x, y in zip(low, high))
 print("all inequalities certified")

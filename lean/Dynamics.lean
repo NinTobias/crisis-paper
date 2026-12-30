@@ -2,6 +2,7 @@ import Dynamics.Expansion
 import Dynamics.BelowCrisis
 import Dynamics.Lifetime
 import Dynamics.Attractor
+import Dynamics.Milnor
 
 /-!
 # Section 6 of the paper
@@ -14,7 +15,7 @@ import Dynamics.Attractor
 * `Dynamics.Regular`, `Factors`, `Families`, `WeightRight`, `FineRight`, `FineLeft`, `Uniform`: the
   weights of the branches of `T` satisfy the hypotheses, with constants that are uniform in `c`.
 * `Dynamics.Birkhoff`: Birkhoff's ergodic theorem.
-* `Dynamics.InvariantMeasure`, `TypicalOrbits`, `Drift`, `Attractor`: Theorem 12.
+* `Dynamics.InvariantMeasure`, `TypicalOrbits`, `Drift`, `Attractor`, `Milnor`: Theorem 12.
 * `Dynamics.NullSets`, `Orbits`, `BelowCrisis`: Theorem 13.
 * `Dynamics.HoleSize`, `Lifetime`: Theorem 14.
 -/

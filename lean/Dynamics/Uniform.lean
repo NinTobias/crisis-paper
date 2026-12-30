@@ -225,7 +225,7 @@ theorem IsSys.pos {i : Idx w t₀ cs cm} {S : Sys} {t₁ t₂ : ℝ} (R : IsSys 
 /-- **Uniform constants**: one `ρ` and one rate function serve for all `c ∈ [cm, c*]`. -/
 theorem uniform (W : IsOmega w) (T0 : IsT0 t₀) (hcs : cs ∈ Ioo 0 (c1 t₀)) (hcm : cm ∈ Ioc 0 cs) :
     ∃ (ρ : ℝ) (η : ℝ → ℝ), 0 < ρ ∧ Rate η ∧ ∀ (i : Idx w t₀ cs cm) (S : Sys) (t₁ t₂ : ℝ),
-      IsSys i S t₁ t₂ → Good S 0.981 0.995 ρ ∧ Pos S η := by
+      IsSys i S t₁ t₂ → Good S 0.917 0.995 ρ ∧ Pos S η := by
   obtain ⟨bm', hbm', hb'⟩ := exists_bm (w := w) (cm := cm) T0 hcs hcm
   obtain ⟨bm, hbm, hb8, hb⟩ : ∃ bm < 1, 0.8 < bm ∧ ∀ i : Idx w t₀ cs cm, i.b ≤ bm :=
     ⟨max bm' 0.81, max_lt hbm' (by norm_num), lt_max_of_lt_right (by norm_num),

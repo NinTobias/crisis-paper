@@ -218,7 +218,7 @@ lemma PP_eq (i : Idx w t₀ cs cm) (ht : t ∈ O0 i) : PP i.c t =
 
 lemma one_lt_PP' (i : Idx w t₀ cs cm) (ht : t ∈ O0 i) : 1 < PP i.c t := i.sub.one_lt_PP ht.1.le ht.2
 
-lemma gL_le (i : Idx w t₀ cs cm) (ht : t ∈ O0 i) : gL i.c i.b t ≤ 0.981 := by
+lemma gL_le (i : Idx w t₀ cs cm) (ht : t ∈ O0 i) : gL i.c i.b t ≤ 0.917 := by
   have h1 := i.sub.speed_left ht.1.le ht.2
   have h2 := one_lt_PP' i ht
   have h3 := i.sub.le_phi2 ht.1.le ht.2
@@ -593,7 +593,7 @@ theorem fine_zero (hcm : 0 < cm) {bm : ℝ} (hbm : bm < 1) (hb82 : 0.8 < bm)
     (hb : ∀ i : Idx w t₀ cs cm, i.b ≤ bm) :
     ∃ ρ > 0, ∀ i : Idx w t₀ cs cm, FineE (ee i) (gL i.c i.b) (O0 i) 0.995 ρ :=
   fine_of_reg (Reg.glue (fun _ => ordConnected_Ioo) (fun i => i.mono_e.mono fun _ ht => ht.1.le)
-    ((1 + bm) / 2) (reg_near_b hcm hbm hb82) (reg_near_one hcm hbm hb)) (G := 0.981)
+    ((1 + bm) / 2) (reg_near_b hcm hbm hb82) (reg_near_one hcm hbm hb)) (G := 0.917)
     (by norm_num) (by norm_num) fun i _ ht => gL_le i ht
 
 end Crisis
