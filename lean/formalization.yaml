@@ -26,7 +26,7 @@ classification:
   msc2020: ["37E05", "37D45", "37A05", "37B40", "37G35"]
 
 sources:
-  - title: "The boundary crisis of the family c e^x ln|x| at c* = 0.2073..., with its attractor, entropy and transient lifetimes"
+  - title: "An exactly located boundary crisis in the family c e^x ln|x|"
     type: original-proof
     relationship: other
     authors:
