@@ -19,7 +19,7 @@ switches abruptly between chaos and a stable fixed point near $c = 0.2073$. The 
 
 - **Fixed point and 2-cycle.** For $c < c_1 \approx 0.248872$ the map has an attracting fixed point in $(-1,0)$ and exactly one 2-cycle there, which is repelling.
 - **The crisis.** The critical orbit lands on this 2-cycle at exactly one parameter, $c^{\ast} = 0.207331423184843\ldots$
-- **Above the crisis.** The chaotic region stays away from the basin of the fixed point. The distance shrinks to 0 as $c$ decreases to $c^{\ast}$.
+- **Above the crisis.** A trapping region that contains the critical orbit stays away from the basin of the fixed point. The distance shrinks to 0 as $c$ decreases to $c^{\ast}$.
 - **At the crisis.** There is a chaotic attractor (in the sense of Milnor). It carries an ergodic, absolutely continuous invariant measure with positive Lyapunov exponent, and its topological entropy is $\frac12\ln 3$.
 - **Below the crisis.** Almost every orbit converges to the fixed point or tends to $+\infty$. The mean lifetime of the chaotic transients is of exact order $(c^{\ast}-c)^{-1/2}$.
 
@@ -37,6 +37,7 @@ A good place to start is [`MainTheorem.lean`](lean/MainTheorem.lean), which stat
 | Corollary 5 (basin) | [`tendsto_fixed_all`](lean/Crisis.lean) |
 | Theorem 6 (crisis) | [`existsUnique_crisis`, `K_not_tendsto`, `a_lt_beta`, `crit_tendsto`](lean/Crisis.lean), [`Kbar_invariant`, `Kbar_not_invariant`](lean/CrisisAbove.lean) |
 | Theorem 6 (above the crisis) | [`trap_apart`, `trap_maps`, `trap_enter`, `trap_dist`](lean/CrisisAbove.lean) |
+| After Theorem 6 (critical orbit and 2-cycle) | [`crit_meets_iff`](lean/CrisisAbove.lean) |
 | Theorem 7 (entropy) | [`entropy_crisis`, `entropy_below`, `entropy_between`](lean/CrisisEntropy.lean) |
 | Proposition 9 (expansion) | [`expansion`](lean/Dynamics/Expansion.lean) |
 | Lemma 10 (Lasota–Yorke) | [`lasota_yorke`](lean/Dynamics/Transfer.lean), [`uniform`](lean/Dynamics/Uniform.lean) |
@@ -44,6 +45,7 @@ A good place to start is [`MainTheorem.lean`](lean/MainTheorem.lean), which stat
 | Theorem 12 (attractor) | [`attractor`](lean/Dynamics/Attractor.lean), [`milnor`](lean/Dynamics/Milnor.lean) |
 | Theorem 13 (below the crisis) | [`below_crisis`, `existsUnique_q`](lean/Dynamics/BelowCrisis.lean) |
 | Theorem 14 (lifetimes) | [`lifetime_bounds`](lean/Dynamics/Lifetime.lean) |
+| Lemma 15 (smooth factor) | [`reg_omL`, `reg_omR`, `reg_omI`](lean/Dynamics/FineRight.lean) |
 | Section 8 (digits) | [`crisis_digits`, `t0_digits`, `c1_digits`, `crit_digits`](lean/CrisisDigits.lean) |
 
 [`Dynamics.lean`](lean/Dynamics.lean) explains how the files behind Section 6 fit together. [`CheckAxioms.lean`](lean/CheckAxioms.lean) lists the axioms behind each result; only the three standard ones appear.

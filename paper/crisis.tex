@@ -22,7 +22,6 @@
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem*{remark*}{Remark}
 
-\newcommand{\R}{\mathbb{R}}
 \newcommand{\cstar}{c^{*}}
 \newcommand{\xcrit}{x_{*}}
 \newcommand{\Kbar}{\overline K}
@@ -43,8 +42,8 @@ We study the real one-parameter family $f_c(x)=c\,e^{x}\ln|x|$, which has a loga
 singularity and a single critical point. For $0<c<c_1\approx0.24887$ an attracting
 fixed point coexists with a repelling $2$-cycle that bounds its immediate basin. We prove that
 there is exactly one parameter $\cstar=0.207331423184843\ldots$ at which the critical orbit lands on this
-$2$-cycle, and that a boundary crisis takes place there. For $c>\cstar$ the chaotic region stays away from
-the basin, and the distance tends to $0$ as $c\downarrow\cstar$. At $\cstar$ there is a chaotic attractor,
+$2$-cycle, and that a boundary crisis takes place there. For $c>\cstar$ a trapping region that contains the
+critical orbit stays away from the basin, and the distance tends to $0$ as $c\downarrow\cstar$. At $\cstar$ there is a chaotic attractor,
 which carries an absolutely continuous invariant measure with positive Lyapunov exponent. Compactified, it
 has topological entropy $\frac12\ln3$. For $c<\cstar$ almost every orbit converges to the fixed point or to $+\infty$, and the
 mean lifetime of the chaotic transients is of exact order $(\cstar-c)^{-1/2}$. The key to these results is
@@ -88,10 +87,10 @@ lands on the $2$-cycle, and the following holds.
         and tends to $0$ as $c\downarrow\cstar$.
   \item \emph{At $\cstar$.} For $c=\cstar$ the set $K$ carries exactly one absolutely
         continuous $f$-invariant probability measure. It is ergodic and its Lyapunov exponent is positive. Together with the points
-        $-\infty$ and $0$, to which $f$ extends continuously, $K$ is an attractor.
+        $-\infty$ and $0$, to which $f$ extends continuously, $K$ is an attractor of the extended map.
   \item \emph{Below $\cstar$.} For $c<\cstar$ almost every orbit converges to $-s$ or tends to $+\infty$.
   \item \emph{Lifetime.} For $c<\cstar$ the mean number of steps before an orbit enters $(-b,-a)$ has the exact order
-        $(\cstar-c)^{-1/2}$ as $c\to\cstar$, for starting points that are uniformly distributed in a compact interval
+        $(\cstar-c)^{-1/2}$ as $c\uparrow\cstar$, for starting points that are uniformly distributed in a compact interval
         in $(-\infty,-b(\cstar))$.
 \end{enumerate}
 \end{maintheorem}
@@ -342,6 +341,10 @@ The distance of $K'$ from $[-b,-a]$ is the smaller one of $\beta-b$ and $a-\varp
 $c\downarrow\cstar$, because $\beta(\cstar)=b(\cstar)$ and all functions involved are continuous.
 \end{proof}
 
+The theorem also shows that $\cstar$ is the only parameter for which the critical orbit ever meets the $2$-cycle, at whatever time. If
+$c<\cstar$, it stays in $(-b,-a)$ from $f^{2}(\xcrit)$ on, because $f$ maps this interval onto itself, and $\xcrit<-1$ and $v>0$ do not
+belong to the cycle either. If $c>\cstar$, it stays in $K'$, which contains neither $-a$ nor $-b$.
+
 At $\cstar$ one finds $a=0.0173682734\ldots$, $b=0.8258678978\ldots$ and the multiplier
 $A(a)A(b)=1.598472\ldots$
 
@@ -402,6 +405,10 @@ contain $[-\infty,-1]=X_1\cup X_2$. This is a horseshoe with two intervals, and 
 The entropy does not come from the added points. By the variational principle it is the supremum of
 the entropies of ergodic $\hat f$-invariant probability measures. Such a measure either lives on the cycle
 $\{-\infty,0\}$ and has entropy $0$, or it is an invariant measure of $f$ itself.
+
+For $c>\cstar$ the entropy of $\hat f$ on $\Kbar$ lives on the set $K'$ of \cref{thm:crisis}(4). Every orbit in
+$\Kbar$ outside of $\{-a,-b\}$ enters $K'$ and stays there. So every ergodic measure on $\Kbar$ is carried by $K'$ or by the $2$-cycle
+$\{-a,-b\}$, and the latter has entropy $0$.
 \end{remark}
 
 \section{An expanding coordinate and its consequences}\label{sec:expansion}
@@ -516,20 +523,8 @@ smooth uniformly in $c$. With $D$ from~\eqref{eq:D} we have $g=\sqrt R\;\omega$,
   \omega=\frac{\sqrt{D}}{|t-1/\ln t|}\cdot\frac{\sqrt\tau}{(1/L(u)-u)\sqrt{t\,(t-b)}} .
 \]
 \begin{itemize}
-  \item \emph{The factor $\omega$.} We have $t-1/\ln t=t\,D'(t)$. At $t_*$ both $\sqrt D$ and $|D'|$ vanish to
-        first order, so their quotient is smooth there. Hence $\omega$ is smooth on $(1,\infty)$. For its behaviour at the ends we
-        write $\omega'/\omega$ as the sum of the logarithmic derivatives of the factors. Let $\varepsilon=t-1\to0$. Then
-        $D$ and $L(u)$ are $\ln\frac1\varepsilon+O(1)$, their derivatives are $O(1/\varepsilon)$, and $t-1/\ln t$ is of the exact order
-        $1/\varepsilon$. So $\omega=O(\varepsilon\ln^{2}\frac1\varepsilon)$ and $\omega'/\omega=O(1/\varepsilon)$, which
-        gives $\omega'=O(\ln^{2}\frac1\varepsilon)$. As $t\to\infty$, $D$ and $L(u)$ are $t+O(\ln t)$ with derivative
-        $1+O(1/t)$, and $u$ is exponentially small. The logarithmic derivatives of
-        $\sqrt D$, $(t-1/\ln t)^{-1}$, $\sqrt\tau$, $(1/L(u)-u)^{-1}$, $t^{-1/2}$ and $(t-b)^{-1/2}$ are
-        \[
-          \frac1{2t},\quad-\frac1t,\quad\frac1{2t},\quad\frac1t,\quad-\frac1{2t},\quad-\frac1{2t},
-        \]
-        each up to $O(t^{-2}\ln t)$. Their sum is $O(t^{-2}\ln t)$. So $\omega$ is bounded and $\omega'=O(t^{-2}\ln t)$. All constants
-        are uniform, because $c$ enters only through $b$ and through $L(v)=\ln\frac1c+\mathrm{const}$, which are bounded for
-        $c\in[\cmin,\cstar]$. So $\Var_Q\omega$ is uniformly small for short $Q$.
+  \item \emph{The factor $\omega$.} It is smooth at $t_*$ and at the ends of the hole, and $\Var_Q\omega$ is uniformly small for
+        short $Q$. This is \cref{lem:omega}.
   \item \emph{The factor $\sqrt R$.} By~\eqref{eq:D}, $\tau$ is a function of $D$. It is convex because $L(u)\ge L(v)>3.9$, and its value
         at $D=0$ is $\beta\le b$. So the slope $R=(\tau-b)/D$ increases with $D$. It tends to $c$ as
         $D\to\infty$. Hence $\sqrt R\le\sqrt c$, and $\sqrt R$ is monotone on each side of $t_*$. Outside any
@@ -722,9 +717,10 @@ surely. There are $\cmin<\cstar$ and constants $C_1,C_2>0$, which do not depend 
 
 \begin{proof}
 \emph{The hole.} We show that $|H|$ has the exact order $(\cstar-c)^{1/2}$. The function $b-\beta$ vanishes at $\cstar$. By \cref{thm:cycle} and~\eqref{eq:beta} it is
-continuously differentiable with negative derivative. So it has the exact order $\cstar-c$. The function $T$ has a nondegenerate maximum with value $-\beta$ at $\xcrit$, because
-$f''(\xcrit)\ne0$ and $f'(v)>0$. So $T(x)>-b$ means that $|x-\xcrit|$ is at most of the order $(b-\beta)^{1/2}$,
-and this order is exact. It now suffices to compare $\mathbb E\,N$ with $1/|H|$.
+continuously differentiable with negative derivative. So it has the exact order $\cstar-c$. The maximum of $T$ at $\xcrit$ has the value $-\beta$. It is nondegenerate, because
+$f''(\xcrit)\ne0$ and $f'(v)>0$. As $f_c$ depends smoothly on $c$, we have $T(x)=-\beta-\kappa(x,c)(x-\xcrit)^{2}$ near $\xcrit$ with a
+continuous function $\kappa>0$. So $T(x)>-b$ means that $|x-\xcrit|$ is less than a quantity of the exact order $(b-\beta)^{1/2}$,
+uniformly for $c$ near $\cstar$. It now suffices to compare $\mathbb E\,N$ with $1/|H|$.
 
 \emph{The mass.} For $c$ close to $\cstar$ we have $M\subset X$. Let $\rho_0$ be the density of $\eta(x)$,
 $\rho_k=\mathcal P^{k}\rho_0$ and $m_k=\int_J\rho_k$, the probability that the $S$-orbit does not enter $H$
@@ -805,15 +801,17 @@ and the text of this draft were produced with the AI system Claude (Anthropic) i
 expert has reviewed this note yet.
 
 \appendix
-\section{Proof of \texorpdfstring{\cref{prop:expansion}}{Proposition 9}}\label{app:expansion}
+\section{Calculations for \texorpdfstring{\cref{sec:expansion}}{Section 6}}\label{app:expansion}
 
-We use the notation of~\eqref{eq:Sprime}. This formula follows from
+We first prove \cref{prop:expansion} and then the lemma on $\omega$ that is used in the proof of \cref{lem:LY}. We use the notation
+of~\eqref{eq:Sprime}. This formula follows from
 \[
   \Bigl|\frac{d\tau}{dt}\Bigr|=\tau\Bigl(\frac1{L(|u|)}-u\Bigr)\Bigl|1-\frac{1}{t\ln t}\Bigr|,
   \qquad
   \frac{dy}{dt}=\frac{b}{2\,t^{3/2}(t-b)^{1/2}} .
 \]
-The points $t=b$, $t=1$ and $t=\infty$ are covered by taking limits, because the bounds below are uniform. So let $t>b$ and $t\ne1$.
+The points $t=b$, $t=1$, $t=\infty$ and, for $c=\cstar$, $t=t_*$ are covered by taking limits, because the bounds below are uniform. So let
+$t>b$ and $t\ne1$, and also $t\ne t_*$ if $c=\cstar$.
 
 \subsection*{The case $t>1$}
 We use $D$ from~\eqref{eq:D}. The function $u\,L(u)$ increases on $(0,1/e)$ and $0<u\le v$, so $\frac1{L(u)}-u\ge(1-v\,L(v))/L(u)$. From
@@ -879,7 +877,51 @@ $e^{w}\ge1+w+\frac12w^{2}+\frac16w^{3}$:
   t^{2}(t+z)&>0.68\,(0.82+5.22\,e^{w})>4.10+3.54\,w+1.77\,w^{2}+0.59\,w^{3},\\
   1.2\,c^{2}\bigl(1+\ln\tfrac1c+\ln z\bigr)^{3}&<0.0516\,(4.226+w)^{3}<3.90+2.77\,w+0.66\,w^{2}+0.06\,w^{3} .
 \end{align*}
-Each coefficient in the first line is larger than the one below it. Hence $|S'|^{2}>1.2>1.09^{2}$. \qed
+Each coefficient in the first line is larger than the one below it. Hence $|S'|^{2}>1.2>1.09^{2}$. This completes the proof
+of \cref{prop:expansion}. \qed
+
+\subsection*{The smooth factor of $g$}
+For $t>1$ we wrote $g=\sqrt R\,\omega$ in the proof of \cref{lem:LY}, with
+\[
+  \omega=\frac{\sqrt{D}}{|t-1/\ln t|}\cdot\frac{\sqrt\tau}{(1/L(u)-u)\sqrt{t\,(t-b)}} .
+\]
+
+\begin{lemma}\label{lem:omega}
+Let $0<\cmin\le\cstar$. The function $\omega$ is bounded, uniformly for $c\in[\cmin,\cstar]$. For every $\varepsilon>0$ there is $\ell>0$ such that
+$\Var_Q\omega\le\varepsilon$ for all $c\in[\cmin,\cstar]$ and all intervals $Q\subset I_1$ and $Q\subset I_2$ with $|Q|\le\ell$.
+\end{lemma}
+
+\begin{proof}
+\emph{Smoothness.} Since $t-1/\ln t=t\,D'(t)$, the first factor of $\omega$ is $\sqrt D/(t\,|D'|)$. At $t_*$ both $\sqrt D$ and $|D'|$
+vanish to first order, so their quotient is smooth and positive there. The other factors are smooth and positive for all $t>1$. The parameter $c$ enters
+only through $b\le b(\cmin)<1$ and through $L(v)=\ln\frac1c+\mathrm{const}$. So on every compact subinterval of $(1,\infty)$, $\omega$ and $\omega'$
+are bounded uniformly in $c$.
+
+\emph{Reduction to the ends.} We show that, uniformly in $c$,
+\begin{equation}\label{eq:omegaends}
+  \omega'=O\bigl(\ln^{2}\tfrac1{t-1}\bigr)\quad(t\to1),\qquad\qquad
+  \omega'=O(t^{-2}\ln t)\quad(t\to\infty) .
+\end{equation}
+Both bounds are integrable, so $\omega$ is bounded, and $\Var_Q\omega\le\int_Q|\omega'|\,dt$ is uniformly small if $Q$ is short in $1/t$. As in Step~1 of the
+proof of \cref{lem:LY}, this holds if $Q$ is short in $y$.
+
+To prove~\eqref{eq:omegaends} we write $\omega'/\omega$ as the sum of the logarithmic derivatives of the six factors
+\[
+  \sqrt D,\qquad \Bigl|t-\frac1{\ln t}\Bigr|^{-1},\qquad \sqrt\tau,\qquad \Bigl(\frac1{L(u)}-u\Bigr)^{-1},\qquad t^{-1/2},\qquad (t-b)^{-1/2} .
+\]
+
+\emph{The end $t=1$.} Let $\varepsilon=t-1$. Then $D$ and $L(u)$ are $\ln\frac1\varepsilon+O(1)$ with derivatives $O(1/\varepsilon)$, and
+$|t-1/\ln t|$ is of the exact order $1/\varepsilon$. Therefore $\omega=O(\varepsilon\ln^{2}\frac1\varepsilon)$. All six logarithmic derivatives are
+$O(1/\varepsilon)$. Multiplying gives the first bound.
+
+\emph{The end $t=\infty$.} Here $D$ and $L(u)$ are $t+O(\ln t)$ with derivatives $1+O(1/t)$, and $u$ is exponentially small. Up to terms of
+order $O(t^{-2}\ln t)$, the six logarithmic derivatives are
+\[
+  \frac1{2t},\qquad-\frac1t,\qquad\frac1{2t},\qquad\frac1t,\qquad-\frac1{2t},\qquad-\frac1{2t} .
+\]
+Their sum is $0$, so $\omega'/\omega=O(t^{-2}\ln t)$. Hence $\omega$ is bounded near $\infty$, and the second bound follows.
+\end{proof}
+
 
 \begin{thebibliography}{9}
 

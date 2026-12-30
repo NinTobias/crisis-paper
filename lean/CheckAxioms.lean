@@ -44,6 +44,7 @@ open Crisis
 #print axioms trap_maps
 #print axioms trap_enter
 #print axioms trap_dist
+#print axioms crit_meets_iff
 -- Theorem 7
 #print axioms continuous_fhat
 #print axioms entropy_crisis
@@ -59,6 +60,9 @@ open Crisis
 -- Lemmas 10 and 11
 #print axioms Transfer.Good.lasota_yorke
 #print axioms uniform
+#print axioms reg_omL
+#print axioms reg_omR
+#print axioms reg_omI
 #print axioms Transfer.minor
 #print axioms Transfer.Good.escape_cone
 -- Theorem 12

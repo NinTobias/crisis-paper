@@ -20,7 +20,9 @@ namespace Crisis
 
 /-- **Main Theorem.** -/
 theorem main_theorem : ∃ t₀ w cs : ℝ, IsT0 t₀ ∧ IsOmega w ∧ cs ∈ Ioo 0 (c1 t₀) ∧ IsCrisis w cs ∧
-    (∀ c ∈ Ioo 0 (c1 t₀), IsCrisis w c → c = cs) ∧
+    -- the critical orbit meets the 2-cycle, at whatever time, only for `c = c*`
+    (∀ c ∈ Ioo 0 (c1 t₀), ∀ a b, IsCycle c a b →
+      ((∃ n, (f c)^[n] (-(1 / w)) = -a ∨ (f c)^[n] (-(1 / w)) = -b) ↔ c = cs)) ∧
     -- fixed point, 2-cycle and basin
     (∀ c ∈ Ioo 0 (c1 t₀), ∃ s a b, IsFixed c s ∧ IsCycle c a b ∧ s ∈ Ioo a b ∧
       |deriv (f c) (-s)| < 1 ∧ 1 < deriv (fun x => f c (f c x)) (-b) ∧
@@ -53,8 +55,8 @@ theorem main_theorem : ∃ t₀ w cs : ℝ, IsT0 t₀ ∧ IsOmega w ∧ cs ∈ I
           ENNReal.ofReal (C₂ / √(cs - c))) := by
   obtain ⟨t₀, ht, -⟩ := exists_t0
   obtain ⟨w, W, -⟩ := exists_omega
-  obtain ⟨cs, ⟨hcs, C⟩, hu⟩ := existsUnique_crisis W ht
-  refine ⟨t₀, w, cs, ht, W, hcs, C, fun c hc Cc => hu c ⟨hc, Cc⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  obtain ⟨cs, ⟨hcs, C⟩, -⟩ := existsUnique_crisis W ht
+  refine ⟨t₀, w, cs, ht, W, hcs, C, fun c hc a b H => crit_meets_iff W ht hcs C hc H, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro c hc
     obtain ⟨s, S, -⟩ := existsUnique_fixed hc.1
     obtain ⟨a, b, H⟩ := exists_cycle ht hc.1 hc.2

@@ -6,7 +6,8 @@ import CrisisEntropy
 `Kbar_invariant` and `Kbar_not_invariant` say when `fhat c` maps `K̄ = [-∞, -b] ∪ [-a, v]` into
 itself. For `c > c*` the closed set `K' = [-∞, -β] ∪ [-φ(β), v]` is forward invariant (`trap_maps`),
 it has positive distance from `[-b, -a]` (`trap_apart`), every orbit in `K̄` except the 2-cycle itself
-enters it (`trap_enter`), and the distance tends to `0` as `c ↓ c*` (`trap_dist`).
+enters it (`trap_enter`), and the distance tends to `0` as `c ↓ c*` (`trap_dist`). Finally,
+`crit_meets_iff` says that the critical orbit meets the 2-cycle only for `c = c*`.
 -/
 
 open Set Filter Topology
@@ -239,5 +240,82 @@ theorem trap_dist (W : IsOmega w) (ht : IsT0 t₀) (hcs : cs ∈ Ioo 0 (c1 t₀)
     simpa only [e, sub_self] using this
   · have := c6.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi cs))
     simpa only [e, sub_self] using this
+
+/-! ### The critical orbit meets the 2-cycle for one parameter only -/
+
+/-- An orbit of `f c` either reaches the value `0` or agrees with the orbit of `fhat c`. -/
+lemma iterate_zero_or (c x : ℝ) (n : ℕ) :
+    (f c)^[n] x = 0 ∨ (fhat c)^[n] (x : EReal) = (((f c)^[n] x : ℝ) : EReal) := by
+  induction n with
+  | zero => exact Or.inr rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    by_cases h : (f c)^[n] x = 0
+    · left; rw [h]; simp [f]
+    · right; rw [ih.resolve_left h, fhat_coe h]
+
+/-- `f c` maps `(-b, -a)` into itself. -/
+lemma maps_basin (hc : 0 < c) (H : IsCycle c a b) :
+    MapsTo (f c) (Ioo (-b) (-a)) (Ioo (-b) (-a)) := by
+  intro x hx
+  have ha := H.a_pos
+  have h1 : a < -x := by linarith [hx.2]
+  have h2 : -x < b := by linarith [hx.1]
+  have e : f c x = -(c * r (-x)) := by have := f_neg c (-x); rwa [neg_neg] at this
+  have h3 := mul_lt_mul_of_pos_left (r_strictAnti ha h1 (h2.trans H.b_lt_one)) hc
+  have h4 := mul_lt_mul_of_pos_left (r_strictAnti (ha.trans h1) h2 H.b_lt_one) hc
+  rw [H.eq_b] at h3; rw [H.eq_a] at h4
+  rw [e]; exact ⟨by linarith, by linarith⟩
+
+/-- The critical orbit meets the 2-cycle, at whatever time, only for `c = c*`. -/
+theorem crit_meets_iff (W : IsOmega w) (ht : IsT0 t₀) (hcs : cs ∈ Ioo 0 (c1 t₀)) (C : IsCrisis w cs)
+    (hc : c ∈ Ioo 0 (c1 t₀)) (H : IsCycle c a b) :
+    (∃ n, (f c)^[n] (-(1 / w)) = -a ∨ (f c)^[n] (-(1 / w)) = -b) ↔ c = cs := by
+  have hw := one_lt_winv W
+  have ha := H.a_pos
+  have hab := H.a_lt_b
+  have hb1 := H.b_lt_one
+  constructor
+  · rintro ⟨n, hn⟩
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with h | h
+    · -- below: from the second step on the orbit is in `(-b, -a)`
+      have key : ∀ k, (f c)^[k + 2] (-(1 / w)) ∈ Ioo (-b) (-a) := by
+        intro k
+        rw [Function.iterate_add_apply]
+        refine (maps_basin hc.1 H).iterate k ?_
+        change f c (f c (-(1 / w))) ∈ _
+        rw [f_f_crit W hc.1]
+        exact ⟨by linarith [beta_lt_b W ht hcs.2 C hc.1 h H], by linarith [a_lt_beta W ht hc.1 hc.2 H]⟩
+      match n, hn with
+      | 0, hn => rcases hn with hn | hn <;> simp only [Function.iterate_zero, id] at hn <;> linarith
+      | 1, hn =>
+        have := mul_pos (kap_pos W) hc.1
+        rcases hn with hn | hn <;> rw [Function.iterate_one, f_crit W] at hn <;> linarith
+      | k + 2, hn =>
+        have := key k
+        rcases hn with hn | hn <;> rw [hn] at this
+        · exact lt_irrefl _ this.2
+        · exact lt_irrefl _ this.1
+    · -- above: the orbit stays in the trap
+      obtain ⟨h1, h2⟩ := trap_apart W ht hcs.1 C h hc.2 H
+      have hβ := beta_lt_one W hc.1 (hc.2.trans (c1_lt ht))
+      have h3 : ((-(1 / w) : ℝ) : EReal) ∈ Trap w c :=
+        Or.inl ⟨bot_le, EReal.coe_le_coe_iff.mpr (by linarith)⟩
+      have h4 := (trap_maps W ht hcs.1 C h hc.2 H).iterate n h3
+      have key : ∀ x : ℝ, a ≤ x → x ≤ b → ((-x : ℝ) : EReal) ∉ Trap w c := by
+        rintro x hx1 hx2 (hx | hx)
+        · linarith [EReal.coe_le_coe_iff.mp hx.2]
+        · linarith [EReal.coe_le_coe_iff.mp hx.1]
+      rcases iterate_zero_or c (-(1 / w)) n with h5 | h5
+      · rcases hn with hn | hn <;> rw [h5] at hn <;> linarith
+      · rw [h5] at h4
+        rcases hn with hn | hn <;> rw [hn] at h4
+        · exact key a le_rfl hab.le h4
+        · exact key b hab.le le_rfl h4
+  · rintro rfl
+    refine ⟨2, Or.inr ?_⟩
+    change f c (f c (-(1 / w))) = -b
+    rw [f_f_crit W hc.1, C.cycle_eq W ht hc.1 H]
 
 end Crisis
