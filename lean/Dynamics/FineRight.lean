@@ -1,8 +1,12 @@
-import Dynamics.WeightRight
+module
+
+public import Dynamics.WeightRight
 
 /-!
 # The two branches with `t > 1` are fine
 -/
+
+@[expose] public section
 
 open Real Set Transfer
 

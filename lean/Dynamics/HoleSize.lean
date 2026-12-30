@@ -1,8 +1,12 @@
-import Dynamics.Orbits
+module
+
+public import Dynamics.Orbits
 
 /-!
 # The length of the hole has the exact order `√(c* - c)`
 -/
+
+@[expose] public section
 
 open Real Set Transfer
 

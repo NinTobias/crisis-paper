@@ -1,8 +1,12 @@
-import Dynamics.FineRight
+module
+
+public import Dynamics.FineRight
 
 /-!
 # The branch with `b < t < 1` is fine
 -/
+
+@[expose] public section
 
 open Real Set Transfer
 
@@ -410,7 +414,7 @@ lemma dtau_bound (hcm : 0 < cm) {t₂ : ℝ} (h2 : t₂ < 1) : ∃ C, 0 ≤ C �
       have h9 : phi i.c (phi i.c t) = i.c * exp (-phi i.c t) * L (phi i.c t) := by unfold phi r; ring
       have h10 : i.c * exp (-phi i.c t) ≤ 1 := by
         have : exp (-phi i.c t) ≤ 1 := exp_le_one_iff.mpr (by linarith [Q.U0])
-        exact mul_le_one₀ i.c_lt_one.le (exp_pos _).le this
+        exact (mul_le_of_le_one_left (exp_pos _).le i.c_lt_one.le).trans this
       have h11 : L (phi i.c t) ≤ τ₂ := by
         rw [Q.Lam, hτ₂]
         have a1 := (le_abs_self _).trans ((i.Lc hcm).2.trans (le_abs_self _))
@@ -529,7 +533,7 @@ lemma reg_near_b (hcm : 0 < cm) {bm : ℝ} (hbm : bm < 1) (hb82 : 0.8 < bm) :
     have h5 : y - x ≤ |1 / y - 1 / x| := by
       rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (one_div_le_one_div_of_le hx0 hxy)),
         div_sub_div _ _ hx0.ne' hy0.ne', le_div_iff₀ (by positivity)]
-      have : x * y ≤ 1 := mul_le_one₀ hx.1.2.le hy0.le hy.1.2.le
+      have : x * y ≤ 1 := (mul_le_of_le_one_left hy0.le hx.1.2.le).trans hy.1.2.le
       nlinarith
     rw [abs_of_nonneg h3.1]
     calc _ ≤ C * (y - x) := h3.2

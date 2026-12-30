@@ -1,7 +1,9 @@
-import Crisis
-import EntropyTools
-import Mathlib.Topology.Instances.EReal.Lemmas
-import Mathlib.Topology.UniformSpace.OfCompactT2
+module
+
+public import Crisis
+public import EntropyTools
+public import Mathlib.Topology.Instances.EReal.Lemmas
+public import Mathlib.Topology.UniformSpace.OfCompactT2
 
 /-!
 # Theorem 7: topological entropy
@@ -15,6 +17,8 @@ carries exactly one compatible uniform structure, and `coverEntropy` is the topo
 * `entropy_below`: for `0 < c < c*` the entropy of `fhat c` on `[-∞, 1]` is at least `log 3 / 2`
 * `entropy_between`: for `c* ≤ c < c₁` the entropy on `K̄` lies in `[log 2 / 2, log 3 / 2]`
 -/
+
+@[expose] public section
 
 open Set Filter Topology Dynamics
 

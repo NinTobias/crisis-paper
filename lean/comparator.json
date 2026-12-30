@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "BoundaryCrisis.existsUnique_critical",
+    "BoundaryCrisis.continuous_fhat",
+    "BoundaryCrisis.cycle_iff",
+    "BoundaryCrisis.existsUnique_crisis",
+    "BoundaryCrisis.crisis_digits",
+    "BoundaryCrisis.above_crisis",
+    "BoundaryCrisis.distance_tendsto_zero",
+    "BoundaryCrisis.at_crisis",
+    "BoundaryCrisis.entropy_at_crisis",
+    "BoundaryCrisis.below_crisis",
+    "BoundaryCrisis.mean_lifetime"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

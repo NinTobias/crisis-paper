@@ -1,10 +1,14 @@
-import Dynamics.Transfer
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+module
+
+public import Dynamics.Transfer
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # The inverse branch of an expanding full branch
 -/
+
+@[expose] public section
 
 open Set MeasureTheory Filter Topology
 

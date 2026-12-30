@@ -1,8 +1,10 @@
-import Dynamics.Transfer
-import Mathlib.Topology.Order.ExtendFrom
-import Mathlib.Topology.UniformSpace.HeineCantor
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Dynamics.Transfer
+public import Mathlib.Topology.Order.ExtendFrom
+public import Mathlib.Topology.UniformSpace.HeineCantor
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Families of functions whose variation on short intervals is uniformly small
@@ -11,6 +13,8 @@ The members of a family `F i` are functions on sets `D i`. Lengths are measured 
 `e i`. The class is closed under sums, products and Lipschitz functions, and it contains bounded
 continuous monotone functions that do not depend on `i`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology
 
@@ -176,17 +180,17 @@ lemma of_mono (hm : ∀ i, MonotoneOn (F i) (D i) ∨ AntitoneOn (F i) (D i)) {M
   refine ⟨⟨fun i x => if MonotoneOn (F i) (D i) then F i x else -F i x, fun i x hx y hy hxy => ?_,
     fun ε hε => ?_⟩, M, hM, hb⟩
   · by_cases h : MonotoneOn (F i) (D i)
-    · simp only [h, if_true]
+    · simp only [h, ite_true]
       rw [abs_of_nonneg (sub_nonneg.mpr (h hx hy hxy))]
-    · simp only [h, if_false]
+    · simp only [h, ite_false]
       have := (hm i).resolve_left h hx hy hxy
       rw [abs_of_nonpos (by linarith)]; linarith
   · obtain ⟨ρ, hρ, h1⟩ := hc ε hε
     refine ⟨ρ, hρ, fun i x hx y hy hxy he => ?_⟩
     have := abs_le.mp (h1 i x hx y hy hxy he)
     by_cases h : MonotoneOn (F i) (D i)
-    · simp only [h, if_true]; linarith
-    · simp only [h, if_false]; linarith
+    · simp only [h, ite_true]; linarith
+    · simp only [h, ite_false]; linarith
 
 /-- The square root of a nonnegative monotone member. -/
 lemma sqrt_mono (h : Reg e D F) (h0 : ∀ i, ∀ x ∈ D i, 0 ≤ F i x)

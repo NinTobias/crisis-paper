@@ -1,5 +1,7 @@
-import Crisis
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import Crisis
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Certified digits
@@ -11,6 +13,8 @@ The section "Numerical bounds" was written by `scripts/generate_digits.py`; Lean
 * `crisis_digits`: `0.2073314231848433764952324 < c* < 0.2073314231848433764952325`
 * `t0_digits`, `c1_digits`, `crit_digits`: the other rows of Table 1
 -/
+
+@[expose] public section
 
 open Real Set Filter Topology
 
@@ -39,7 +43,7 @@ lemma exp_ge_of_check (q : ℚ) (m n : ℕ) (b : ℚ)
   have hm' : (m : ℝ) ≠ 0 := by positivity
   have hx : (0 : ℝ) ≤ (q : ℝ) / m := by positivity
   have h1 := sum_le_exp_of_nonneg hx n
-  have h2 : exp (q : ℝ) = exp ((q : ℝ) / m) ^ m := by rw [← exp_nat_mul]; congr 1; field_simp
+  have h2 : exp (q : ℝ) = exp ((q : ℝ) / m) ^ m := by rw [← exp_natCast_mul]; congr 1; field_simp
   have h3 : (b : ℝ) ≤ (∑ i ∈ Finset.range n, ((q : ℝ) / m) ^ i / i.factorial) ^ m := by
     exact_mod_cast hb
   rw [h2]
@@ -54,7 +58,7 @@ lemma exp_le_of_check (q : ℚ) (m n : ℕ) (b : ℚ)
   have hx : (0 : ℝ) ≤ (q : ℝ) / m := by positivity
   have hx1 : (q : ℝ) / m ≤ 1 := by exact_mod_cast h1
   have h3 := exp_bound' hx hx1 hn
-  have h2 : exp (q : ℝ) = exp ((q : ℝ) / m) ^ m := by rw [← exp_nat_mul]; congr 1; field_simp
+  have h2 : exp (q : ℝ) = exp ((q : ℝ) / m) ^ m := by rw [← exp_natCast_mul]; congr 1; field_simp
   have h4 : ((∑ i ∈ Finset.range n, ((q : ℝ) / m) ^ i / i.factorial)
       + ((q : ℝ) / m) ^ n / n.factorial * (n + 1) / n) ^ m ≤ (b : ℝ) := by exact_mod_cast hb
   rw [h2]

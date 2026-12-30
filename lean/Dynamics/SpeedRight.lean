@@ -1,8 +1,12 @@
-import Dynamics.Right
+module
+
+public import Dynamics.Right
 
 /-!
 # Proposition 9 for `t > 1`
 -/
+
+@[expose] public section
 
 open Real Set
 
@@ -34,7 +38,7 @@ lemma exp_neg_sq_mul_le {l s : ℝ} (hl : 3 / 2 ≤ l) (hs : 0 ≤ s) :
   calc exp (-s) ^ 2 * (l + s) ^ 3 ≤ exp (-s) ^ 2 * (l * exp (2 * s / 3)) ^ 3 := by gcongr
     _ = l ^ 3 * (exp (-s) ^ 2 * exp (2 * s / 3) ^ 3) := by ring
     _ = l ^ 3 := by
-      rw [← exp_nat_mul, ← exp_nat_mul, ← exp_add]; push_cast
+      rw [← exp_natCast_mul, ← exp_natCast_mul, ← exp_add]; push_cast
       rw [show 2 * -s + 3 * (2 * s / 3) = 0 by ring, exp_zero, mul_one]
 
 lemma uu_eq (W : IsOmega w) (ht : 1 < t) : uu c t = kap w * c * exp (-(Dt w t)) := by
@@ -173,7 +177,7 @@ lemma speed_right_of (S : Sub w t₀ cs c a b) (ht : 1 < t) {ρ : ℝ} (hρ : 0 
     linarith
   have hq0 : 0 ≤ (1 - v * l) / (l + D) := div_nonneg (by linarith) hLp.le
   have hev : exp v ^ 2 ≤ 1.04126 := by
-    rw [← exp_nat_mul]
+    rw [← exp_natCast_mul]
     have h6 : ((2 : ℕ) : ℝ) * v ≤ (40332 / 1000000 : ℚ) := by push_cast; linarith
     refine (exp_le_exp.mpr h6).trans ?_
     have := exp_le_of_check (40332 / 1000000) 1 8 (104126 / 100000) (by decide +kernel)

@@ -781,8 +781,9 @@ lists the other constants, which are enclosed in the same way.
 \section*{Formal verification, code and use of AI}\label{sec:disclosure}
 
 \emph{Lean.} All lemmas, propositions, theorems and corollaries of this note are proved formally in the directory
-\texttt{lean}, checked by Lean~4.33.0 with Mathlib~\cite{Mathlib20}. The proofs contain no
-\texttt{sorry} and use only the standard axioms of Lean. The file \texttt{README.md} lists the Lean name of each result. Two results that
+\texttt{lean}, checked by Lean~4.37.1 with Mathlib~\cite{Mathlib20}. The proofs contain no
+\texttt{sorry} and use only the standard axioms of Lean. The file \texttt{Challenge.lean} states the main results in about $200$ lines that
+depend only on Mathlib. So what is proved can be read without the proofs. The file \texttt{README.md} lists the Lean name of each result. Two results that
 Mathlib does not contain are proved there as well: Birkhoff's pointwise ergodic theorem, and the parts of the theorems on horseshoes and on
 monotone pieces that are needed for \cref{thm:entropy}. The numerical bounds are proved in exact rational arithmetic.
 

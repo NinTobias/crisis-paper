@@ -1,9 +1,13 @@
-import Dynamics.HoleSize
-import Dynamics.Density
+module
+
+public import Dynamics.HoleSize
+public import Dynamics.Density
 
 /-!
 # Theorem 14: the mean lifetime below the crisis
 -/
+
+@[expose] public section
 
 open Real Set Transfer MeasureTheory Filter Topology
 open scoped ENNReal

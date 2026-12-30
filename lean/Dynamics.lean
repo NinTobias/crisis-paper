@@ -1,8 +1,10 @@
-import Dynamics.Expansion
-import Dynamics.BelowCrisis
-import Dynamics.Lifetime
-import Dynamics.Attractor
-import Dynamics.Milnor
+module
+
+public import Dynamics.Expansion
+public import Dynamics.BelowCrisis
+public import Dynamics.Lifetime
+public import Dynamics.Attractor
+public import Dynamics.Milnor
 
 /-!
 # Section 6 of the paper

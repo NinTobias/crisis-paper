@@ -1,8 +1,12 @@
-import Dynamics.System
+module
+
+public import Dynamics.System
 
 /-!
 # Uniform constants for `c ∈ [cm, c*]`
 -/
+
+@[expose] public section
 
 open Real Set Transfer
 
@@ -141,7 +145,7 @@ theorem IsSys.pos {i : Idx w t₀ cs cm} {S : Sys} {t₁ t₂ : ℝ} (R : IsSys 
     have hO : t ∈ O0 i := ⟨htb, h1⟩
     have Q := i.pt hO
     have hP := one_lt_PP' i hO
-    rw [Tm', if_pos h1, ← Tm_lt i t, abs_of_pos (by positivity)] at hgmul
+    rw [Tm', ite_eq_left h1, ← Tm_lt i t, abs_of_pos (by positivity)] at hgmul
     have h3 : gt w i.c i.b t * PP i.c t * t * x = Tm i.c t * y := by
       have : gt w i.c i.b t * (Tm i.c t * PP i.c t / t) * (t ^ 2 * x) =
           Tm i.c t * (gt w i.c i.b t * PP i.c t * t * x) := by field_simp
@@ -199,7 +203,7 @@ theorem IsSys.pos {i : Idx w t₀ cs cm} {S : Sys} {t₁ t₂ : ℝ} (R : IsSys 
     have hq1 : 1 / Lam w i.c t - uu i.c t ≤ 1 := by
       have : 1 / Lam w i.c t ≤ 1 / 3.9 := by have := i.Lam_ge h1; gcongr
       linarith [i.uu_pos h1]
-    rw [Tm', if_neg (not_lt.mpr h1.le), ← hτ, abs_mul, abs_mul, abs_div, abs_of_pos hT0,
+    rw [Tm', ite_eq_right (not_lt.mpr h1.le), ← hτ, abs_mul, abs_mul, abs_div, abs_of_pos hT0,
       abs_of_pos ht0, abs_of_pos hq] at hgmul
     have h3 : gt w i.c i.b t * |rr t| * (1 / Lam w i.c t - uu i.c t) * t * x = Tm i.c t * y := by
       have : gt w i.c i.b t * (Tm i.c t * (|rr t| / t) * (1 / Lam w i.c t - uu i.c t)) * (t ^ 2 * x) =

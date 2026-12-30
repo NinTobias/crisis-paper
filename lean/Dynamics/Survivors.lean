@@ -1,8 +1,12 @@
-import Dynamics.Holes
+module
+
+public import Dynamics.Holes
 
 /-!
 # The iterated transfer operator and the set of points that survive `n` steps
 -/
+
+@[expose] public section
 
 open Set MeasureTheory Filter Topology
 

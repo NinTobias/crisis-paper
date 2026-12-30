@@ -1,8 +1,12 @@
-import Dynamics.System
+module
+
+public import Dynamics.System
 
 /-!
 # Proposition 9: the second iterate expands in the coordinate `y = √(1 - b/|x|)`
 -/
+
+@[expose] public section
 
 open Real Set Transfer
 
@@ -46,14 +50,14 @@ theorem expansion (S : Sub w t₀ cs c a b) (ht : b < t) (h1 : t ≠ 1) (hw : t 
   rcases lt_or_gt_of_ne h1 with h | h
   · obtain ⟨k1, k2⟩ := fin (gL c b t) (Tm' w c t) 0.917 (by norm_num) (hasDerivAt_Tm_lt i ht.le h) (by
       have := gt_mul_left i ⟨ht, h⟩
-      rw [Tm', if_pos h]
+      rw [Tm', ite_eq_left h]
       have e : Tm c t = phi c (phi c t) := Tm_lt i t
       rw [e]; exact this) (gL_le i ⟨ht, h⟩)
     exact ⟨_, k1, lt_of_lt_of_le (by norm_num) k2, fun hm => by linarith [hm.1]⟩
   · have e : Tm c t = tau w c t := Tm_gt i h
     have hτ' : b < tau w c t := by rw [← e]; exact hτ
     have he : gR w c b t * |Tm' w c t| * (t ^ 2 * eta b t) = Tm c t ^ 2 * eta b (Tm c t) := by
-      rw [Tm', if_neg (not_lt.mpr h.le), e]; exact gt_mul_right i h hw
+      rw [Tm', ite_eq_right (not_lt.mpr h.le), e]; exact gt_mul_right i h hw
     obtain ⟨k1, k2⟩ := fin _ _ 0.917 (by norm_num) (hasDerivAt_Tm_gt i h) he
       ((gR_le i h hw hτ').trans (by norm_num))
     refine ⟨_, k1, lt_of_lt_of_le (by norm_num) k2, fun hm => ?_⟩

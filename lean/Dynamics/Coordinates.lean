@@ -1,10 +1,14 @@
-import Dynamics.FineLeft
-import Dynamics.InverseBranch
-import CrisisEntropy
+module
+
+public import Dynamics.FineLeft
+public import Dynamics.InverseBranch
+public import CrisisEntropy
 
 /-!
 # The second iterate in the expanding coordinate
 -/
+
+@[expose] public section
 
 open Real Set Transfer
 

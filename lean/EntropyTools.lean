@@ -1,8 +1,10 @@
-import Mathlib.Dynamics.TopologicalEntropy.NetEntropy
-import Mathlib.Dynamics.TopologicalEntropy.Subset
-import Mathlib.Topology.UniformSpace.Compact
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Mathlib.Dynamics.TopologicalEntropy.NetEntropy
+public import Mathlib.Dynamics.TopologicalEntropy.Subset
+public import Mathlib.Topology.UniformSpace.Compact
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Two estimates for topological entropy
@@ -15,6 +17,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 `Dynamics.coverEntropy` is Mathlib's topological entropy (Bowen–Dinaburg).
 -/
+
+@[expose] public section
 
 open Set Filter Topology Uniformity UniformSpace Dynamics
 
@@ -46,12 +50,14 @@ theorem entropy_ge_of_onto {ι : Type*} [Fintype ι] [Nonempty ι] {P : ι → S
     (sub : ∀ i, P i ⊆ F) (onto : ∀ i, F ⊆ g^[N] '' P i) (hF : F.Nonempty) :
     ((Real.log (Fintype.card ι) / N : ℝ) : EReal) ≤ coverEntropy g F := by
   classical
-  have h1 : ∀ i j, ∃ V ∈ 𝓤 E, i ≠ j → Disjoint (⋃ x ∈ P i, ball x V) (⋃ x ∈ P j, ball x V) := by
+  have h1 : ∀ i j, ∃ V ∈ 𝓤 E, i ≠ j →
+      ∀ x ∈ P i, ∀ y ∈ P j, ∀ z, (x, z) ∈ V → (y, z) ∈ V → False := by
     intro i j
     by_cases hij : i = j
     · exact ⟨univ, univ_mem, fun h => absurd hij h⟩
     · obtain ⟨V, hV, h⟩ := (disj i j hij).exists_uniform_thickening (closed i).isCompact (closed j)
-      exact ⟨V, hV, fun _ => h⟩
+      exact ⟨Prod.swap ⁻¹' V, tendsto_swap_uniformity hV, fun _ x hx y hy z h1 h2 =>
+        Set.disjoint_left.mp h (mem_iUnion₂.mpr ⟨x, hx, h1⟩) (mem_iUnion₂.mpr ⟨y, hy, h2⟩)⟩
   choose V hV hdis using h1
   set W := ⋂ i, ⋂ j, V i j with hW
   have hWu : W ∈ 𝓤 E := iInter_mem.mpr fun i => iInter_mem.mpr fun j => hV i j
@@ -59,27 +65,25 @@ theorem entropy_ge_of_onto {ι : Type*} [Fintype ι] [Nonempty ι] {P : ι → S
   have key : ∀ n, ((Fintype.card ι ^ n : ℕ) : ℕ∞) ≤ netMaxcard g F W (N * n) := by
     intro n
     choose pt hptF hpt using exists_itinerary (g := g) sub onto hF n
-    have sep : ∀ v v', v ≠ v' → Disjoint (ball (pt v) (dynEntourage g W (N * n)))
-        (ball (pt v') (dynEntourage g W (N * n))) := by
+    have mem : ∀ x z, z ∈ (dynEntourage g W (N * n)).inv.ball x ↔
+        ∀ k < N * n, (g^[k] x, g^[k] z) ∈ W := fun x z => mem_dynEntourage
+    have sep : ∀ v v', v ≠ v' → Disjoint ((dynEntourage g W (N * n)).inv.ball (pt v))
+        ((dynEntourage g W (N * n)).inv.ball (pt v')) := by
       intro v v' hv
       obtain ⟨j, hj⟩ := Function.ne_iff.mp hv
       rw [Set.disjoint_left]
       intro z hz hz'
       have hlt : N * (j : ℕ) < N * n := Nat.mul_lt_mul_of_pos_left j.2 hN
-      have a1 := mem_ball_dynEntourage.mp hz _ hlt
-      have a2 := mem_ball_dynEntourage.mp hz' _ hlt
-      exact Set.disjoint_left.mp (hdis (v j) (v' j) hj)
-        (mem_iUnion₂.mpr ⟨_, hpt v j, ball_mono (hWV _ _) _ a1⟩)
-        (mem_iUnion₂.mpr ⟨_, hpt v' j, ball_mono (hWV _ _) _ a2⟩)
-    have hrefl : ∀ x n, x ∈ ball x (dynEntourage g W n) := by
-      intro x n
-      exact mem_ball_dynEntourage.mpr fun k _ => mem_ball_self _ hWu
+      exact hdis (v j) (v' j) hj _ (hpt v j) _ (hpt v' j) _ (hWV _ _ ((mem _ _).mp hz _ hlt))
+        (hWV _ _ ((mem _ _).mp hz' _ hlt))
+    have hrefl : ∀ x, x ∈ (dynEntourage g W (N * n)).inv.ball x :=
+      fun x => (mem x x).mpr fun k _ => refl_mem_uniformity hWu
     have hinj : Function.Injective pt := by
       intro v v' e
       by_contra hv
       have := sep v v' hv
       rw [e] at this
-      exact Set.disjoint_left.mp this (hrefl _ _) (hrefl _ _)
+      exact Set.disjoint_left.mp this (hrefl _) (hrefl _)
     have net : IsDynNetIn g F W (N * n) ((Finset.univ.image pt : Finset E) : Set E) := by
       constructor
       · intro x hx
@@ -105,7 +109,7 @@ theorem entropy_ge_of_onto {ι : Type*} [Fintype ι] [Nonempty ι] {P : ι → S
       = ((K * Real.log (Fintype.card ι) : ℝ) : EReal) := by
     rw [← EReal.coe_coe_eq_natCast, ← EReal.coe_mul]
     congr 1; push_cast; field_simp
-  rw [e1, EReal.exp_coe, Real.exp_nat_mul, Real.exp_log hm]
+  rw [e1, EReal.exp_coe, Real.exp_natCast_mul, Real.exp_log hm]
   calc ENNReal.ofReal ((Fintype.card ι : ℝ) ^ K)
       = (((Fintype.card ι ^ K : ℕ) : ℕ∞) : ENNReal) := by
         rw [ENNReal.ofReal_pow hm.le, ENNReal.ofReal_natCast]; simp
@@ -198,19 +202,19 @@ lemma exists_cuts {U : Set (E × E)} (hU : U ∈ 𝓤 E) :
     ∃ D : Finset E, ∀ x y, x ≤ y → (∀ d ∈ D, d ∉ Icc x y) → (x, y) ∈ U ∧ (y, x) ∈ U := by
   classical
   obtain ⟨V, hV, hVs, hVU⟩ := comp_symm_mem_uniformity_sets hU
-  have loc : ∀ x : E, ∃ N ∈ 𝓝 x, ∃ D : Finset E, N ⊆ ball x V ∧
+  have loc : ∀ x : E, ∃ N ∈ 𝓝 x, ∃ D : Finset E, N ⊆ {y | (x, y) ∈ V} ∧
       ∀ p ∈ N, ∀ q, p ≤ q → (∀ d ∈ D, d ∉ Icc p q) → q ∈ N := by
     intro x
-    have hS : ball x V ∈ 𝓝 x := ball_mem_nhds x hV
-    have hl : ∃ N1 ∈ 𝓝 x, (∀ y ∈ N1, y ≤ x → y ∈ ball x V) ∧ ∀ p ∈ N1, ∀ q, p ≤ q → q ∈ N1 := by
+    have hS : {y | (x, y) ∈ V} ∈ 𝓝 x := mem_nhds_left x hV
+    have hl : ∃ N1 ∈ 𝓝 x, (∀ y ∈ N1, y ≤ x → (x, y) ∈ V) ∧ ∀ p ∈ N1, ∀ q, p ≤ q → q ∈ N1 := by
       by_cases h : ∃ l, l < x
       · obtain ⟨l, hl, hs⟩ := exists_Ioc_subset_of_mem_nhds hS h
         exact ⟨Ioi l, Ioi_mem_nhds hl, fun y hy hyx => hs ⟨hy, hyx⟩,
           fun p hp q hpq => lt_of_lt_of_le hp hpq⟩
       · push Not at h
         exact ⟨univ, univ_mem, fun y _ hyx => by
-          rw [le_antisymm hyx (h y)]; exact mem_ball_self x hV, fun _ _ _ _ => mem_univ _⟩
-    have hr : ∃ N2 ∈ 𝓝 x, ∃ D : Finset E, (∀ y ∈ N2, x ≤ y → y ∈ ball x V) ∧
+          rw [le_antisymm hyx (h y)]; exact refl_mem_uniformity hV, fun _ _ _ _ => mem_univ _⟩
+    have hr : ∃ N2 ∈ 𝓝 x, ∃ D : Finset E, (∀ y ∈ N2, x ≤ y → (x, y) ∈ V) ∧
         ∀ p ∈ N2, ∀ q, p ≤ q → (∀ d ∈ D, d ∉ Icc p q) → q ∈ N2 := by
       by_cases h : ∃ u, x < u
       · obtain ⟨u, hu, hs⟩ := exists_Ico_subset_of_mem_nhds hS h
@@ -219,7 +223,7 @@ lemma exists_cuts {U : Set (E × E)} (hU : U ∈ 𝓤 E) :
         exact hd u (by simp) ⟨le_of_lt hp, not_lt.mp hq⟩
       · push Not at h
         exact ⟨univ, univ_mem, ∅, fun y _ hxy => by
-          rw [le_antisymm (h y) hxy]; exact mem_ball_self x hV, fun _ _ _ _ _ => mem_univ _⟩
+          rw [le_antisymm (h y) hxy]; exact refl_mem_uniformity hV, fun _ _ _ _ _ => mem_univ _⟩
     obtain ⟨N1, hN1, a1, b1⟩ := hl
     obtain ⟨N2, hN2, D, a2, b2⟩ := hr
     refine ⟨N1 ∩ N2, inter_mem hN1 hN2, D, fun y hy => ?_, fun p hp q hpq hd =>

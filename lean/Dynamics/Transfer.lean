@@ -1,11 +1,13 @@
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.GCongr
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.GCongr
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Transfer operators of piecewise expanding interval maps with three full branches
@@ -14,6 +16,8 @@ This file does not mention the family `f_c`. A map of `(0,1)` minus a hole `[q�
 three inverse branches `σ i : [0,1] → [p i, q i]` and the weights `g i = 1/|S'|`. The variation of a
 function is measured by a monotone function that dominates its increments.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 
@@ -78,22 +82,22 @@ lemma VB.glue {φ : ℝ → ℝ} {s : Set ℝ} {k V W : ℝ} (hk : k ∈ s) (h :
   refine ⟨fun x => if x ≤ k then K x else K k + (M x - M k), fun x hx y hy hxy => ?_, fun x hx => ?_⟩
   · by_cases hy1 : y ≤ k
     · have hx1 := hxy.trans hy1
-      simp only [hx1, hy1, if_true]; exact h1 x ⟨hx, hx1⟩ y ⟨hy, hy1⟩ hxy
+      simp only [hx1, hy1, ite_true]; exact h1 x ⟨hx, hx1⟩ y ⟨hy, hy1⟩ hxy
     · by_cases hx1 : x ≤ k
-      · simp only [hx1, hy1, if_true, if_false]
+      · simp only [hx1, hy1, ite_true, ite_false]
         have e1 := h1 x ⟨hx, hx1⟩ k hk1 hx1
         have e2 := k1 k hk2 y ⟨hy, (not_le.mp hy1).le⟩ (not_le.mp hy1).le
         calc |φ y - φ x| = |(φ y - φ k) + (φ k - φ x)| := by ring_nf
           _ ≤ _ := abs_add_le _ _
           _ ≤ _ := by linarith
-      · simp only [hx1, hy1, if_false]
+      · simp only [hx1, hy1, ite_false]
         have := k1 x ⟨hx, (not_le.mp hx1).le⟩ y ⟨hy, (not_le.mp hy1).le⟩ hxy
         linarith
   · by_cases hx1 : x ≤ k
-    · simp only [hx1, if_true]
+    · simp only [hx1, ite_true]
       have := h2 x ⟨hx, hx1⟩; have := k2 k hk2
       constructor <;> linarith
-    · simp only [hx1, if_false]
+    · simp only [hx1, ite_false]
       have hx2 : x ∈ s ∩ Ici k := ⟨hx, (not_le.mp hx1).le⟩
       have := h2 k hk1; have := k2 x hx2; have := k2 k hk2
       have := Dom.mono_le k1 hk2 hx2 (not_le.mp hx1).le

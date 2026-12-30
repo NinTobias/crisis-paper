@@ -1,8 +1,10 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The boundary crisis of `c eˣ ln|x|`
@@ -23,6 +25,8 @@ in the directory `Dynamics`, and the main theorem of the introduction is in `Mai
 Convention: in Mathlib `Real.log 0 = 0`, so `f c 0 = 0`. Orbits that hit the singularity `0`
 therefore stay at `0`; the paper leaves them out.
 -/
+
+@[expose] public section
 
 open Real Set Filter Topology
 
@@ -107,7 +111,7 @@ lemma t_mul_L_sq (h0 : 0 < t) (h1 : t < 1) : t * L t ^ 2 < 0.5414 := by
   have h2 : L t / 2 ≤ exp (L t / 2 - 1) := by linarith [add_one_le_exp (L t / 2 - 1)]
   have h3 : (L t / 2) ^ 2 ≤ exp (L t / 2 - 1) ^ 2 := pow_le_pow_left₀ (by positivity) h2 2
   have h4 : exp (L t / 2 - 1) ^ 2 = exp (L t) * exp (-2) := by
-    rw [← exp_nat_mul, ← exp_add]; congr 1; push_cast; ring
+    rw [← exp_natCast_mul, ← exp_add]; congr 1; push_cast; ring
   have h5 : exp (L t) = 1 / t := by
     unfold L; rw [exp_neg, exp_log h0, one_div]
   have h6 := exp_neg_two_lt
@@ -1346,7 +1350,7 @@ lemma c1_lt (ht : IsT0 t₀) : c1 t₀ < 1 / 4 := by
   have h0 := ht.pos
   have h2 : exp t₀ < 1.2987 := by
     have e1 : exp t₀ ≤ exp 0.26 := exp_le_exp.mpr h1.le
-    have e2 : exp (0.26 : ℝ) = exp 0.01 ^ 26 := by rw [← exp_nat_mul]; norm_num
+    have e2 : exp (0.26 : ℝ) = exp 0.01 ^ 26 := by rw [← exp_natCast_mul]; norm_num
     have e3 : exp (0.01 : ℝ) ≤ 1 / (1 - 0.01) :=
       exp_bound_div_one_sub_of_interval (by norm_num) (by norm_num)
     have e4 : exp (0.01 : ℝ) ^ 26 ≤ (1 / (1 - 0.01)) ^ 26 := pow_le_pow_left₀ (exp_pos _).le e3 26
@@ -1360,7 +1364,7 @@ lemma c1_lt (ht : IsT0 t₀) : c1 t₀ < 1 / 4 := by
 lemma omega_gt (W : IsOmega w) : 0.56 < w := by
   by_contra hcon; push Not at hcon
   have e1 : exp w ≤ exp 0.56 := exp_le_exp.mpr hcon
-  have e2 : exp (0.56 : ℝ) = exp 0.056 ^ 10 := by rw [← exp_nat_mul]; norm_num
+  have e2 : exp (0.56 : ℝ) = exp 0.056 ^ 10 := by rw [← exp_natCast_mul]; norm_num
   have e3 : exp (0.056 : ℝ) ≤ 1 / (1 - 0.056) :=
     exp_bound_div_one_sub_of_interval (by norm_num) (by norm_num)
   have e4 : exp (0.056 : ℝ) ^ 10 ≤ (1 / (1 - 0.056)) ^ 10 := pow_le_pow_left₀ (exp_pos _).le e3 10

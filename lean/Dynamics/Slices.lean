@@ -1,4 +1,6 @@
-import CrisisDigits
+module
+
+public import CrisisDigits
 
 /-!
 # The one-variable inequality behind Proposition 9 near `t = 1`
@@ -6,6 +8,8 @@ import CrisisDigits
 It is proved by covering the range of the variable by finitely many intervals. On each interval a
 rational inequality is checked by the kernel; the end `t → 1` is treated by Taylor's formula.
 -/
+
+@[expose] public section
 
 open Real Set
 

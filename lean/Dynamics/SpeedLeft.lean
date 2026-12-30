@@ -1,8 +1,12 @@
-import Dynamics.SpeedRight
+module
+
+public import Dynamics.SpeedRight
 
 /-!
 # Proposition 9 for `b < t < 1`
 -/
+
+@[expose] public section
 
 open Real Set
 

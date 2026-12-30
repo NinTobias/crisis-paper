@@ -1,6 +1,8 @@
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Dynamics.Ergodic.Ergodic
-import Mathlib.Dynamics.BirkhoffSum.Average
+module
+
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Dynamics.Ergodic.Ergodic
+public import Mathlib.Dynamics.BirkhoffSum.Average
 
 /-!
 # The pointwise ergodic theorem
@@ -8,6 +10,8 @@ import Mathlib.Dynamics.BirkhoffSum.Average
 Birkhoff's theorem for ergodic measure-preserving maps of a probability space, proved from the
 maximal ergodic inequality.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set Finset
 
@@ -80,7 +84,7 @@ lemma maximal (hT : MeasurePreserving T μ μ) (hg : Integrable g μ) (hm : Meas
   have h1 : ∀ x ∈ {x | 0 < maxSum T g n x}, maxSum T g n x - maxSum T g n (T x) ≤ g x := by
     intro x hx
     obtain ⟨k, hk, e⟩ := exists_eq_of_pos hx
-    rw [e, birkhoffSum_succ']
+    rw [e, birkhoffSum_succ', Pi.add_apply, Function.comp_apply]
     linarith [sum_le_maxSum (T := T) (g := g) hk.le (T x)]
   have h2 := setIntegral_mono_on (hM.sub hMT).integrableOn hg.integrableOn hs h1
   refine le_trans ?_ h2
@@ -120,23 +124,19 @@ lemma bddAbove_of_neg (hT : Ergodic T μ) (hg : Integrable g μ) (hm : Measurabl
       | zero => simp
       | succ n =>
         refine le_trans ?_ (le_max_right _ _)
-        simp only [birkhoffSum_succ']
+        simp only [birkhoffSum_succ', Pi.add_apply, Function.comp_apply]
         linarith [hM ⟨n, rfl⟩]
     · rintro ⟨M, hM⟩
       refine ⟨M - g x, ?_⟩
       rintro _ ⟨n, rfl⟩
       have := hM ⟨n + 1, rfl⟩
-      simp only [birkhoffSum_succ'] at this
+      simp only [birkhoffSum_succ', Pi.add_apply, Function.comp_apply] at this
       simp only; linarith
-  rcases hT.toPreErgodic.ae_empty_or_univ mB inv with h | h
+  rcases hT.toPreErgodic.ae_empty_or_univ mB.nullMeasurableSet (by rw [inv]) with h | h
   · exfalso
     -- the sums are unbounded almost everywhere, so the sets in `maximal` exhaust the space
     have h0 : ∀ᵐ x ∂μ, Tendsto (fun n => indicator {x | 0 < maxSum T g n x} g x) atTop (𝓝 (g x)) := by
-      filter_upwards [h] with x hx
-      have hx' : x ∉ B := by
-        intro hxB
-        have : (B x) = (∅ : Set α) x := hx
-        exact (this ▸ hxB : (∅ : Set α) x)
+      filter_upwards [eventuallyEqSet_empty.mp h] with x hx'
       have : ∃ n, 0 < birkhoffSum T g n x := by
         by_contra hcon
         push Not at hcon
@@ -167,9 +167,7 @@ lemma bddAbove_of_neg (hT : Ergodic T μ) (hg : Integrable g μ) (hm : Measurabl
       by_cases hx : x ∈ {x | 0 < maxSum T g n x}
       · rw [indicator_of_mem hx]
       · rw [indicator_of_notMem hx]; simp
-  · filter_upwards [h] with x hx
-    have : (B x) = (univ : Set α) x := hx
-    exact (this.symm ▸ (mem_univ x) : B x)
+  · exact eventuallyEqSet_univ.mp h
 
 lemma eventually_le (hT : Ergodic T μ) (hg : Integrable g μ) (hm : Measurable g) {ε : ℝ}
     (hε : 0 < ε) :

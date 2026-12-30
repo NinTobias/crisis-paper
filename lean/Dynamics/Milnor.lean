@@ -1,5 +1,7 @@
-import Dynamics.Attractor
-import CrisisAbove
+module
+
+public import Dynamics.Attractor
+public import CrisisAbove
 
 /-!
 # `K̄` is an attractor in the sense of Milnor
@@ -8,6 +10,8 @@ Milnor calls a closed set `A` an attractor of `F` if the set of points whose lim
 `A` has positive measure, and no strictly smaller closed set has the same such set up to measure
 zero. Here `F = fhat c*` acts on `[-∞, ∞]` and sizes are measured by Lebesgue measure on `ℝ`.
 -/
+
+@[expose] public section
 
 open Real Set MeasureTheory Filter Topology
 

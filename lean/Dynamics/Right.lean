@@ -1,4 +1,6 @@
-import Dynamics.Slices
+module
+
+public import Dynamics.Slices
 
 /-!
 # Proposition 9: the second iterate is expanding
@@ -6,6 +8,8 @@ import Dynamics.Slices
 `speed_right` and `speed_left` are the bounds `1.19 ≤ |S'|²` for `t = |x| > 1` and `1.2 ≤ |S'|²` for
 `b < t < 1`, multiplied out.
 -/
+
+@[expose] public section
 
 open Real Set
 

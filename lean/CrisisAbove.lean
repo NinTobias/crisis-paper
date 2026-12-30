@@ -1,4 +1,6 @@
-import CrisisEntropy
+module
+
+public import CrisisEntropy
 
 /-!
 # Theorem 6 for the compactified map
@@ -9,6 +11,8 @@ it has positive distance from `[-b, -a]` (`trap_apart`), every orbit in `K̄` ex
 enters it (`trap_enter`), and the distance tends to `0` as `c ↓ c*` (`trap_dist`). Finally,
 `crit_meets_iff` says that the critical orbit meets the 2-cycle only for `c = c*`.
 -/
+
+@[expose] public section
 
 open Set Filter Topology
 

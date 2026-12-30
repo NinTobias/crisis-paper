@@ -1,10 +1,14 @@
-import Dynamics.Uniform
-import Dynamics.Survivors
-import Dynamics.NullSets
+module
+
+public import Dynamics.Uniform
+public import Dynamics.Survivors
+public import Dynamics.NullSets
 
 /-!
 # Orbits of `f_c` and orbits in the coordinate `y`
 -/
+
+@[expose] public section
 
 open Real Set Transfer MeasureTheory Filter Topology
 

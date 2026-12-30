@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A boundary crisis in the family c e^x ln|x|"
+  description: >-
+    The one-parameter family f_c(x) = c e^x ln|x| on the real line has a logarithmic singularity and a
+    single critical point. For small c an attracting fixed point -s in (-1, 0) coexists with a repelling
+    2-cycle that bounds its immediate basin. The formalization proves that there is exactly one parameter
+    c* = 0.20733142318484337649... at which the orbit of the critical point meets this 2-cycle, and that a
+    boundary crisis in the sense of Grebogi, Ott and Yorke takes place there. For c > c* a trapping region
+    stays away from the basin, and its distance from the basin tends to 0 as c decreases to c*. At c* the
+    closure of the chaotic region is an attractor in the sense of Milnor. It carries exactly one absolutely
+    continuous invariant probability measure, which is ergodic and has a positive Lyapunov exponent, and
+    the topological entropy of the compactified map on it is (log 3)/2. For c < c* Lebesgue almost every
+    orbit converges to the fixed point or tends to infinity, and the mean lifetime of the chaotic transients
+    is of exact order (c* - c)^(-1/2).
+  authors:
+    - "Tobias Hellmann"
+  license: "MIT"
+  responsible_maintainers:
+    - "Tobias Hellmann"
+
+classification:
+  arxiv: ["math.DS"]
+  msc2020: ["37E05", "37D45", "37A05", "37B40", "37G35"]
+
+sources:
+  - title: "The boundary crisis of the family c e^x ln|x| at c* = 0.2073..., with its attractor, entropy and transient lifetimes"
+    type: original-proof
+    relationship: other
+    authors:
+      - "Tobias Hellmann"
+    location: "https://github.com/NinTobias/crisis-paper/blob/main/paper/crisis.pdf"
+    note: >-
+      The note paper/crisis.pdf in this repository and the formalization were written together. We are not
+      aware of earlier work on this family. The search covered the literature on logarithmic and other
+      singular interval maps that is cited in the introduction of the note; it cannot exclude that the
+      family was studied elsewhere.
+  - title: "Crises, sudden changes in chaotic attractors, and transient chaos"
+    type: paper
+    authors: ["Celso Grebogi", "Edward Ott", "James A. Yorke"]
+    id: "doi:10.1016/0167-2789(83)90126-4"
+    relationship: background
+    note: "Introduces boundary crises, and gives a heuristic argument for the exponent -1/2 of the mean lifetime."
+  - title: "On the concept of attractor"
+    type: paper
+    authors: ["John Milnor"]
+    id: "doi:10.1007/BF01212280"
+    relationship: background
+    note: "Source of the definition IsMilnorAttractor."
+  - title: "On the existence of invariant measures for piecewise monotonic transformations"
+    type: paper
+    authors: ["Andrzej Lasota", "James A. Yorke"]
+    id: "doi:10.1090/S0002-9947-1973-0335758-1"
+    relationship: background
+    note: "The proofs use an inequality of the type introduced there. It is proved in Dynamics/Transfer.lean for the situation at hand."
+  - title: "Entropy of piecewise monotone mappings"
+    type: paper
+    authors: ["Michał Misiurewicz", "Wiesław Szlenk"]
+    id: "doi:10.4064/sm-67-1-45-63"
+    relationship: background
+    note: "The upper bound for the entropy uses the part of their theorem that is proved in EntropyTools.lean."
+  - title: "Chaos on the interval"
+    type: book
+    authors: ["Sylvie Ruette"]
+    id: "arXiv:1504.03001"
+    relationship: background
+    note: "Reference for horseshoes and entropy; the bound that is needed is proved in EntropyTools.lean."
+  - title: "Fractal transformation of the one-dimensional chaos produced by logarithmic map"
+    type: paper
+    authors: ["T. Kawabe", "Y. Kondo"]
+    id: "doi:10.1143/ptp/85.4.759"
+    relationship: background
+    note: "Studies the related logarithmic map ln(a|x|), which has no critical point."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All lemmas, propositions, theorems and corollaries of the note are formalized. The eleven theorems in
+    Challenge.lean are its principal results. Not formalized are the two remarks, a few decimal values that
+    are given as illustration, and the numerical observations in Section 7 of the note.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude (Anthropic)"]
+      framework: "Claude app with a Linux workspace"
+      tool_setup: >-
+        Claude found the proofs, wrote the Lean code and the text of the note, and ran Lean, Lake and
+        Comparator in its workspace.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "cloud workspace"
+      prompting_notes: >-
+        A dialogue that started from the author's Python script for iterating e^x ln|x| and from the question
+        whether its apparently random values can be explained. The author asked for proofs, for their
+        formalization and for revisions of the note.
+  spend_usd: "subscription-based"
+  notes: >-
+    The author contributed the map without the parameter c, the first experiments and the questions. The
+    parameter c, the statements, the proofs, the Lean code and the text were produced by Claude in dialogue
+    with him.
+
+fidelity:
+  divergences: >-
+    Mathlib sets log 0 = 0, so f_c(0) = 0 in Lean, and an orbit that hits the singularity stays at 0. The note
+    leaves such orbits out; this affects only countably many starting points. The attracting fixed point, the
+    2-cycle and the lifetimes are stated through the positive numbers s, a, b, as in the note. The definition
+    of a crisis parameter in Challenge.lean allows the critical orbit to meet the 2-cycle after any number of
+    steps; the proof shows that this happens after two steps.
+
+review:
+  status: "agent-reviewed"
+  reviewers: []
+  notes: >-
+    Earlier versions of the note were revised after reviews by AI systems. No human expert has checked the
+    statements or the proofs, and the note has not been peer reviewed.
+
+alignment:
+  namespace: "BoundaryCrisis"
+  statements:
+    - source: "Main Theorem, first part; Theorems 1 and 4, Corollary 5"
+      lean: "BoundaryCrisis.cycle_iff"
+      module: "Challenge"
+      status: "proved"
+    - source: "Section 2, the critical point"
+      lean: "BoundaryCrisis.existsUnique_critical"
+      module: "Challenge"
+      status: "proved"
+    - source: "Section 4, the continuous extension"
+      lean: "BoundaryCrisis.continuous_fhat"
+      module: "Challenge"
+      status: "proved"
+    - source: "Main Theorem, uniqueness of c*; Theorem 6 and the paragraph after it"
+      lean: "BoundaryCrisis.existsUnique_crisis"
+      module: "Challenge"
+      status: "proved"
+    - source: "Section 8, digits of c*"
+      lean: "BoundaryCrisis.crisis_digits"
+      module: "Challenge"
+      status: "proved"
+    - source: "Main Theorem (1); Theorem 6 (4)"
+      lean: "BoundaryCrisis.above_crisis"
+      module: "Challenge"
+      status: "proved"
+    - source: "Main Theorem (1), the distance; Theorem 6 (4)"
+      lean: "BoundaryCrisis.distance_tendsto_zero"
+      module: "Challenge"
+      status: "proved"
+    - source: "Main Theorem (2); Theorem 12"
+      lean: "BoundaryCrisis.at_crisis"
+      module: "Challenge"
+      status: "proved"
+    - source: "Theorem 7 (1)"
+      lean: "BoundaryCrisis.entropy_at_crisis"
+      module: "Challenge"
+      status: "proved"
+    - source: "Main Theorem (3); Theorem 13"
+      lean: "BoundaryCrisis.below_crisis"
+      module: "Challenge"
+      status: "proved"
+    - source: "Main Theorem (4); Theorem 14"
+      lean: "BoundaryCrisis.mean_lifetime"
+      module: "Challenge"
+      status: "proved"
+
+acknowledgements: "The formalization builds on Lean 4 and Mathlib."

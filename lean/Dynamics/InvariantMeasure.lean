@@ -1,10 +1,14 @@
-import Dynamics.Orbits
-import Dynamics.Density
-import Dynamics.Birkhoff
+module
+
+public import Dynamics.Orbits
+public import Dynamics.Density
+public import Dynamics.Birkhoff
 
 /-!
 # Theorem 12 (1): the invariant measure at the crisis
 -/
+
+@[expose] public section
 
 open Real Set Transfer MeasureTheory Filter Topology
 open scoped ENNReal
@@ -127,7 +131,7 @@ lemma m0_inv : (m0 h).map (Fm i) = m0 h := by
 
 lemma mu_prob : IsProbabilityMeasure (muT i h) :=
   have := A.m0_prob
-  Measure.isProbabilityMeasure_map (measurable_mxi _).aemeasurable
+  inferInstanceAs (IsProbabilityMeasure ((m0 h).map _))
 
 omit A in
 lemma mu_apply {E : Set ℝ} (hE : MeasurableSet E) : muT i h E = m0 h ((fun y => -xi i.b y) ⁻¹' E) :=
@@ -144,22 +148,20 @@ lemma mu_inv : ((muT i h).map (f i.c)).map (f i.c) = muT i h := by
 
 lemma nu_prob : IsProbabilityMeasure (nuF i h) := by
   have := A.mu_prob
-  have : IsProbabilityMeasure ((muT i h).map (f i.c)) :=
-    Measure.isProbabilityMeasure_map (measurable_f _).aemeasurable
   refine ⟨?_⟩
   unfold nuF
-  rw [Measure.smul_apply, Measure.add_apply, measure_univ, measure_univ, smul_eq_mul,
+  rw [smul_apply, add_apply, measure_univ, measure_univ, smul_eq_mul,
     one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
 
 lemma nu_inv : MeasurePreserving (f i.c) (nuF i h) (nuF i h) := by
   refine ⟨measurable_f _, ?_⟩
   unfold nuF
-  rw [Measure.map_smul, Measure.map_add _ _ (measurable_f _), A.mu_inv, add_comm]
+  rw [Measure.map_smul _ (measurable_f _).aemeasurable, Measure.map_add _ _ (measurable_f _), A.mu_inv, add_comm]
 
 omit A in
 lemma nu_zero {E : Set ℝ} : nuF i h E = 0 ↔ muT i h E = 0 ∧ (muT i h).map (f i.c) E = 0 := by
   unfold nuF
-  rw [Measure.smul_apply, Measure.add_apply, smul_eq_mul, mul_eq_zero, add_eq_zero]
+  rw [smul_apply, add_apply, smul_eq_mul, mul_eq_zero, add_eq_zero]
   simp
 
 /-- `μ` lives on `(-∞, -b)`. -/
@@ -297,7 +299,7 @@ lemma nu_K : nuF i h (K w i.c i.a i.b)ᶜ = 0 := by
 
 /-- `ν` is ergodic. -/
 theorem nu_erg : Ergodic (f i.c) (nuF i h) := by
-  refine ⟨A.nu_inv, ⟨fun E hE hinv => ?_⟩⟩
+  refine .of_preimage_eq A.nu_inv fun E hE hinv => ?_
   set B : Set ℝ := (fun y => -xi i.b y) ⁻¹' E with hB
   have hBm : MeasurableSet B := measurable_mxi _ hE
   have hiter : ∀ x, f i.c (f i.c x) ∈ E ↔ x ∈ E := fun x => by
@@ -319,11 +321,9 @@ theorem nu_erg : Ergodic (f i.c) (nuF i h) := by
       change -xi i.b (Fm i y) ∈ E ↔ -xi i.b y ∈ E
       rw [(R.F_mem hy).2]; exact hiter _) with h1 | h1
   · have h2 := hz E hE hinv h1
-    rw [eventuallyConst_set']
-    exact Or.inl (ae_eq_empty.mpr h2)
+    exact eventuallyEmptyOrUniv_iff'.mpr <| Or.inl (ae_eq_empty.mpr h2)
   · have h2 := hz Eᶜ hE.compl (by rw [preimage_compl, hinv]) h1
-    rw [eventuallyConst_set']
-    exact Or.inr (ae_eq_univ.mpr h2)
+    exact eventuallyEmptyOrUniv_iff'.mpr <| Or.inr (ae_eq_univ.mpr h2)
 
 end AtCrisis
 

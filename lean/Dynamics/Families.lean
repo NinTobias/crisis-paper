@@ -1,8 +1,12 @@
-import Dynamics.Factors
+module
+
+public import Dynamics.Factors
 
 /-!
 # The weight `1/|S'|` for `t > 1`: uniform regularity
 -/
+
+@[expose] public section
 
 open Real Set Transfer
 
@@ -199,17 +203,17 @@ lemma Reg.glue {ι : Type*} {e : ι → ℝ → ℝ} {D : ι → Set ℝ} {F : �
     fun ε hε => ?_⟩, max M M', le_max_of_le_left hM, fun i x hx => ?_⟩
   · by_cases hy1 : y ≤ k
     · have hx1 := hxy.trans hy1
-      simp only [hx1, hy1, if_true]; exact k1 i x ⟨hx, hx1⟩ y ⟨hy, hy1⟩ hxy
+      simp only [hx1, hy1, ite_true]; exact k1 i x ⟨hx, hx1⟩ y ⟨hy, hy1⟩ hxy
     · have hy2 := not_le.mp hy1
       by_cases hx1 : x ≤ k
-      · simp only [hx1, hy1, if_true, if_false]
+      · simp only [hx1, hy1, ite_true, ite_false]
         have hkD := hk i x hx y hy hx1 hy2
         have e1 := k1 i x ⟨hx, hx1⟩ k ⟨hkD, mem_Iic.mpr le_rfl⟩ hx1
         have e2 := k1' i k ⟨hkD, mem_Ici.mpr le_rfl⟩ y ⟨hy, hy2.le⟩ hy2.le
         calc |F i y - F i x| = |(F i y - F i k) + (F i k - F i x)| := by ring_nf
           _ ≤ _ := abs_add_le _ _
           _ ≤ _ := by linarith
-      · simp only [hx1, hy1, if_false]
+      · simp only [hx1, hy1, ite_false]
         have := k1' i x ⟨hx, (not_le.mp hx1).le⟩ y ⟨hy, hy2.le⟩ hxy
         linarith
   · obtain ⟨ρ, hρ, r1⟩ := k2 (ε / 2) (by positivity)
@@ -218,17 +222,17 @@ lemma Reg.glue {ι : Type*} {e : ι → ℝ → ℝ} {D : ι → Set ℝ} {F : �
     have d1 := hd.trans (min_le_left _ _); have d2 := hd.trans (min_le_right _ _)
     by_cases hy1 : y ≤ k
     · have hx1 := hxy.trans hy1
-      simp only [hx1, hy1, if_true]
+      simp only [hx1, hy1, ite_true]
       linarith [r1 i x ⟨hx, hx1⟩ y ⟨hy, hy1⟩ hxy d1]
     · have hy2 := not_le.mp hy1
       by_cases hx1 : x ≤ k
-      · simp only [hx1, hy1, if_true, if_false]
+      · simp only [hx1, hy1, ite_true, ite_false]
         have hkD := hk i x hx y hy hx1 hy2
         have m1 := he i hx hkD hx1; have m2 := he i hkD hy hy2.le
         have e1 := r1 i x ⟨hx, hx1⟩ k ⟨hkD, mem_Iic.mpr le_rfl⟩ hx1 (by linarith)
         have e2 := r1' i k ⟨hkD, mem_Ici.mpr le_rfl⟩ y ⟨hy, hy2.le⟩ hy2.le (by linarith)
         linarith
-      · simp only [hx1, hy1, if_false]
+      · simp only [hx1, hy1, ite_false]
         linarith [r1' i x ⟨hx, (not_le.mp hx1).le⟩ y ⟨hy, hy2.le⟩ hxy d2]
   · rcases le_total x k with h | h
     · exact (m1 i x ⟨hx, h⟩).trans (le_max_left _ _)

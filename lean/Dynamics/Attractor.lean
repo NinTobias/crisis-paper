@@ -1,8 +1,12 @@
-import Dynamics.Drift
+module
+
+public import Dynamics.Drift
 
 /-!
 # Theorem 12 (2): the Lyapunov exponent
 -/
+
+@[expose] public section
 
 open Real Set Transfer MeasureTheory Filter Topology
 open scoped ENNReal

@@ -1,9 +1,13 @@
-import Dynamics.TypicalOrbits
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Dynamics.TypicalOrbits
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Integrability of `ln |f'|` with respect to the invariant measure
 -/
+
+@[expose] public section
 
 open Real Set Transfer MeasureTheory Filter Topology
 open scoped ENNReal
@@ -109,7 +113,8 @@ lemma lg_xi_le (i : Idx w t₀ cs cs) {p y : ℝ} (hp : i.b < p) (hy : y ∈ Ioo
     rw [this, abs_mul (i.b * (y + z) / ((1 - y ^ 2) * (1 - z ^ 2))), abs_of_pos hA]
     refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
     rw [le_div_iff₀ (by positivity)]
-    have h2 : (1 - y ^ 2) * (1 - z ^ 2) ≤ 1 := mul_le_one₀ (by nlinarith) d2.le (by nlinarith)
+    have h2 : (1 - y ^ 2) * (1 - z ^ 2) ≤ 1 := by
+      refine (mul_le_of_le_one_left d2.le ?_).trans ?_ <;> nlinarith
     have h3 : 0 < i.b * z := mul_pos hb m.1
     calc i.b * z * ((1 - y ^ 2) * (1 - z ^ 2)) ≤ i.b * z * 1 := by gcongr
       _ ≤ i.b * (y + z) := by nlinarith [mul_pos hb hy.1]

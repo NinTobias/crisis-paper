@@ -25,7 +25,9 @@ switches abruptly between chaos and a stable fixed point near $c = 0.2073$. The 
 
 ## Lean proofs
 
-A good place to start is [`MainTheorem.lean`](lean/MainTheorem.lean), which states the main theorem in one piece. The names link to the files.
+A good place to start is [`Challenge.lean`](lean/Challenge.lean). It states the main results in 200 lines that use only Mathlib, without the proofs. [`Solution.lean`](lean/Solution.lean) proves the same statements from the other files, and Lean's tool Comparator checks that the two match and that only the three standard axioms are used.
+
+The table shows where each result of the note is proved. The names link to the files.
 
 | Result in the note | Lean |
 |:---|:---|
@@ -48,7 +50,7 @@ A good place to start is [`MainTheorem.lean`](lean/MainTheorem.lean), which stat
 | Lemma 15 (smooth factor) | [`reg_omL`, `reg_omR`, `reg_omI`](lean/Dynamics/FineRight.lean) |
 | Section 8 (digits) | [`crisis_digits`, `t0_digits`, `c1_digits`, `crit_digits`](lean/CrisisDigits.lean) |
 
-[`Dynamics.lean`](lean/Dynamics.lean) explains how the files behind Section 6 fit together. [`CheckAxioms.lean`](lean/CheckAxioms.lean) lists the axioms behind each result; only the three standard ones appear.
+[`Dynamics.lean`](lean/Dynamics.lean) explains how the files behind Section 6 fit together. [`formalization.yaml`](lean/formalization.yaml) records sources, scope and the use of AI in the format of the [Palomar registry](https://palomar-registry.org).
 
 To check the proofs yourself, install [elan](https://github.com/leanprover/elan) and run:
 
@@ -56,7 +58,10 @@ To check the proofs yourself, install [elan](https://github.com/leanprover/elan)
 cd lean
 lake exe cache get
 lake build
+bash check.sh
 ```
+
+The last command needs Linux with `bubblewrap`. It lists the axioms behind each result and runs Comparator.
 
 ## Scripts
 

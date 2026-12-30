@@ -1,8 +1,12 @@
-import Dynamics.Holes
+module
+
+public import Dynamics.Holes
 
 /-!
 # The invariant density when there is no hole
 -/
+
+@[expose] public section
 
 open Set MeasureTheory Filter Topology
 
@@ -85,7 +89,7 @@ lemma VB.indicator (a b : ℝ) (s : Set ℝ) : VB ((Icc a b).indicator fun _ => 
   simp only [Set.indicator_apply, mem_Icc]
   rcases lt_or_ge x a with h1 | h1 <;> rcases le_or_gt x b with h2 | h2 <;>
     rcases lt_or_ge y a with h3 | h3 <;> rcases le_or_gt y b with h4 | h4 <;>
-    simp only [h1, h2, h3, h4, not_lt.mpr, not_le.mpr, if_true, if_false, and_true,
+    simp only [h1, h2, h3, h4, not_lt.mpr, not_le.mpr, ite_true, ite_false, and_true,
       and_false] <;> norm_num <;> linarith
 
 namespace Good
@@ -279,14 +283,14 @@ lemma L1_limit {u : ℕ → ℝ → ℝ} {M : ℝ} (hu : ∀ n, Nice (u n))
       exact integral_congr_Ioo zero_le_one fun x hx => by
         rw [hvu _ x hx, hvu _ x hx, Real.norm_eq_abs]
     have hfin : ∫⁻ x in Ioc (0 : ℝ) 1, ∑' n, ‖v (n + 1) x - v n x‖ₑ ≠ ⊤ := by
-      rw [lintegral_tsum fun n => (hint n).1.enorm]
+      rw [lintegral_tsum fun n => (hint n).1.eNorm]
       have : ∀ n, ∫⁻ x in Ioc (0 : ℝ) 1, ‖v (n + 1) x - v n x‖ₑ =
           ENNReal.ofReal (dist1 (u (n + 1)) (u n)) := fun n => by
-        rw [← hnorm n, ofReal_integral_norm_eq_lintegral_enorm (hint n)]
+        rw [← hnorm n, ofReal_integral_norm_eq_lintegral_eNorm (hint n)]
       simp only [this]
       rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => dist1_nonneg (hu _) (hu _)) hs]
       exact ENNReal.ofReal_ne_top
-    filter_upwards [ae_lt_top' (AEMeasurable.tsum fun n => (hint n).1.enorm) hfin]
+    filter_upwards [ae_lt_top' (AEMeasurable.tsum fun n => (hint n).1.eNorm) hfin]
       with x hx
     have h3 : Summable fun n => ‖v (n + 1) x - v n x‖ := by
       have := ENNReal.summable_toReal hx.ne
@@ -532,7 +536,7 @@ theorem invariant {h : ℝ → ℝ} (hh : S.q 1 = S.p 2) (hN : Nice h)
         ENNReal.ofReal c • volume.restrict (Ioc (0 : ℝ) 1) := by
       have : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) 1)) := ⟨by simp⟩
       refine Measure.ext_of_Iic _ _ fun a => ?_
-      rw [Measure.restrict_apply measurableSet_Iic, Measure.smul_apply,
+      rw [Measure.restrict_apply measurableSet_Iic, smul_apply,
         Measure.restrict_apply (measurableSet_Iic.inter hE), Measure.restrict_apply measurableSet_Iic]
       rcases le_or_gt a 0 with h0 | h0
       · have e1 : Iic a ∩ Ioc (0 : ℝ) 1 = ∅ := by
@@ -556,12 +560,12 @@ theorem invariant {h : ℝ → ℝ} (hh : S.q 1 = S.p 2) (hN : Nice h)
     rcases hc0.eq_or_lt with h0 | h0
     · left
       have h1 := congrArg (fun μ : Measure ℝ => μ univ) hmeas
-      simp only [← h0, ENNReal.ofReal_zero, zero_smul, Measure.coe_zero, Pi.zero_apply,
+      simp only [← h0, ENNReal.ofReal_zero, zero_smul, FunLike.coe_zero, Pi.zero_apply,
         Measure.restrict_apply MeasurableSet.univ, univ_inter, Measure.restrict_apply hE] at h1
       exact measure_mono_null (inter_subset_inter_right _ Ioo_subset_Ioc_self) h1
     · right
       have h1 := congrArg (fun μ : Measure ℝ => μ Eᶜ) hmeas
-      simp only [Measure.restrict_apply hE.compl, Measure.smul_apply, compl_inter_self,
+      simp only [Measure.restrict_apply hE.compl, smul_apply, compl_inter_self,
         measure_empty, smul_eq_mul] at h1
       have h2 := (mul_eq_zero.mp h1.symm).resolve_left (by
         rw [ENNReal.ofReal_eq_zero, not_le]; exact h0)

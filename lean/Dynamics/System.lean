@@ -1,9 +1,13 @@
-import Dynamics.Coordinates
-import Dynamics.Holes
+module
+
+public import Dynamics.Coordinates
+public import Dynamics.Holes
 
 /-!
 # The system of three branches for `0 < c ≤ c*`
 -/
+
+@[expose] public section
 
 open Real Set Transfer Filter Topology
 
@@ -46,13 +50,13 @@ lemma hasDerivAt_tau (i : Idx w t₀ cs cm) (ht : 1 < t) :
   field_simp; ring
 
 lemma hasDerivAt_Tm_gt (i : Idx w t₀ cs cm) (ht : 1 < t) : HasDerivAt (Tm i.c) (Tm' w i.c t) t := by
-  rw [Tm', if_neg (not_lt.mpr ht.le)]
+  rw [Tm', ite_eq_right (not_lt.mpr ht.le)]
   refine (hasDerivAt_tau i ht).congr_of_eventuallyEq ?_
   filter_upwards [isOpen_Ioi.mem_nhds ht] with s hs using Tm_gt i hs
 
 lemma hasDerivAt_Tm_lt (i : Idx w t₀ cs cm) (h1 : i.b ≤ t) (h2 : t < 1) :
     HasDerivAt (Tm i.c) (Tm' w i.c t) t := by
-  rw [Tm', if_pos h2]
+  rw [Tm', ite_eq_left h2]
   refine (i.sub.pt h1 h2).hasDerivAt_phi2.congr_of_eventuallyEq ?_
   exact Eventually.of_forall fun s => Tm_lt i s
 
@@ -245,9 +249,9 @@ lemma data0 : BrData i.b 0 (eta i.b 1) (Tm i.c) (Tm' w i.c) (gt w i.c i.b) := by
       rw [← h, Tm_lt, i.sub.phi_phi_b] at e'; linarith
     exact ⟨eta i.b t, ⟨(eta_memO hb h3).1, eta_lt hb h2 a1'⟩, by rw [xi_eta hb h2, e']⟩
   · have h := hm y hy
-    rw [gt, Tm', if_pos h.2, if_pos h.2, Tm_lt]; exact gt_mul_left i h
-  · rw [gt, if_pos (hm y hy).2]; exact gL_le i (hm y hy)
-  · rw [gt, if_pos (hm y hy).2]; exact gL_pos i (hm y hy)
+    rw [gt, Tm', ite_eq_left h.2, ite_eq_left h.2, Tm_lt]; exact gt_mul_left i h
+  · rw [gt, ite_eq_left (hm y hy).2]; exact gL_le i (hm y hy)
+  · rw [gt, ite_eq_left (hm y hy).2]; exact gL_pos i (hm y hy)
 
 lemma data1 {t₁ : ℝ} (h1 : 1 < t₁) (hO : OL i = Ioo 1 t₁) :
     BrData i.b (eta i.b 1) (eta i.b t₁) (Tm i.c) (Tm' w i.c) (gt w i.c i.b) := by
@@ -274,13 +278,13 @@ lemma data1 {t₁ : ℝ} (h1 : 1 < t₁) (hO : OL i = Ioo 1 t₁) :
     rw [hO] at h4
     exact ⟨eta i.b t, ⟨eta_lt hb hb1.le h4.1, eta_lt hb h2 h4.2⟩, by rw [xi_eta hb h2, e']⟩
   · have h := hm y hy
-    rw [gt, Tm', if_neg (not_lt.mpr h.1.le), if_neg (not_lt.mpr h.1.le), Tm_gt i h.1]
+    rw [gt, Tm', ite_eq_right (not_lt.mpr h.1.le), ite_eq_right (not_lt.mpr h.1.le), Tm_gt i h.1]
     exact gt_mul_right i h.1 h.2.1.ne
   · have h := hm y hy
-    rw [gt, if_neg (not_lt.mpr h.1.le)]
+    rw [gt, ite_eq_right (not_lt.mpr h.1.le)]
     exact (gR_le i h.1 h.2.1.ne h.2.2).trans (by norm_num)
   · have h := hm y hy
-    rw [gt, if_neg (not_lt.mpr h.1.le)]; exact gR_pos i h.1 h.2.1.ne h.2.2
+    rw [gt, ite_eq_right (not_lt.mpr h.1.le)]; exact gR_pos i h.1 h.2.1.ne h.2.2
 
 lemma data2 {t₂ : ℝ} (h2 : 1 / w ≤ t₂) (hO : OR i = Ioi t₂) :
     BrData i.b (eta i.b t₂) 1 (Tm i.c) (Tm' w i.c) (gt w i.c i.b) := by
@@ -308,13 +312,13 @@ lemma data2 {t₂ : ℝ} (h2 : 1 / w ≤ t₂) (hO : OR i = Ioi t₂) :
     rw [hO] at h5
     exact ⟨eta i.b t, ⟨eta_lt hb ht₂ h5, (eta_mem hb h4).2⟩, by rw [xi_eta hb h4, e']⟩
   · have h := hm y hy; have h1 := hm1 y hy
-    rw [gt, Tm', if_neg (not_lt.mpr h1.le), if_neg (not_lt.mpr h1.le), Tm_gt i h1]
+    rw [gt, Tm', ite_eq_right (not_lt.mpr h1.le), ite_eq_right (not_lt.mpr h1.le), Tm_gt i h1]
     exact gt_mul_right i h1 h.1.ne'
   · have h := hm y hy; have h1 := hm1 y hy
-    rw [gt, if_neg (not_lt.mpr h1.le)]
+    rw [gt, ite_eq_right (not_lt.mpr h1.le)]
     exact (gR_le i h1 h.1.ne' h.2).trans (by norm_num)
   · have h := hm y hy; have h1 := hm1 y hy
-    rw [gt, if_neg (not_lt.mpr h1.le)]; exact gR_pos i h1 h.1.ne' h.2
+    rw [gt, ite_eq_right (not_lt.mpr h1.le)]; exact gR_pos i h1 h.1.ne' h.2
 
 end data
 
@@ -353,13 +357,13 @@ theorem exists_isSys (i : Idx w t₀ cs cm) : ∃ S t₁ t₂, IsSys i S t₁ t�
     have h : xi i.b y ∈ O0 i := xi_mem i le_rfl hb1.le (by
       have e0 : eta i.b i.b = 0 := by unfold eta; rw [div_self hb.ne', sub_self, sqrt_zero]
       rwa [e0])
-    rw [Tm', if_pos h.2]
+    rw [Tm', ite_eq_left h.2]
     have := lt_tau_left i h; have := one_lt_PP' i h; have := (i.pt h).t_pos
     have : 0 < phi i.c (phi i.c (xi i.b y)) := by linarith
     positivity
   obtain ⟨σ₁, s1⟩ := (data1 i h1 o1).inv_anti hb fun y hy => by
     have h : xi i.b y ∈ OL i := by rw [o1]; exact xi_mem i hb1.le (by linarith) hy
-    rw [Tm', if_neg (not_lt.mpr h.1.le)]
+    rw [Tm', ite_eq_right (not_lt.mpr h.1.le)]
     have a1 := i.tau_pos h.1; have a2 := rr_neg W h.1 h.2.1; have a3 := q_pos i h.1
     have a4 : 0 < xi i.b y := by linarith [h.1]
     exact mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos a1.le
@@ -367,7 +371,7 @@ theorem exists_isSys (i : Idx w t₀ cs cm) : ∃ S t₁ t₂, IsSys i S t₁ t�
   obtain ⟨σ₂, s2⟩ := (data2 i h2 o2).inv_mono hb fun y hy => by
     have h : xi i.b y ∈ OR i := by rw [o2]; exact xi_mem' i (by linarith) hy
     have h3 := one_lt_OR i h
-    rw [Tm', if_neg (not_lt.mpr h3.le)]
+    rw [Tm', ite_eq_right (not_lt.mpr h3.le)]
     have a1 := i.tau_pos h3; have a2 := rr_pos W h.1; have a3 := q_pos i h3
     have a4 : 0 < xi i.b y := by linarith
     positivity
@@ -480,15 +484,15 @@ theorem good {ρ : ℝ} (hρ : 0 < ρ) (f0 : FineE (ee i) (gL i.c i.b) (O0 i) 0.
       · rw [R.p, R.q] at hy
         have e0 : eta i.b i.b = 0 := by unfold eta; rw [div_self hb.ne', sub_self, sqrt_zero]
         exact xi_mem i le_rfl hb1.le (by rw [e0]; exact hy)
-      · rw [gt, if_pos ht.2]
+      · rw [gt, ite_eq_left ht.2]
     · refine R.fine_of (O := OL i) (gg := gR w i.c i.b) (fun y hy => ?_) (fun t ht => ?_) f1
       · rw [R.p, R.q] at hy
         rw [R.o1]; exact xi_mem i hb1.le (by linarith [R.h1]) hy
-      · rw [gt, if_neg (not_lt.mpr ht.1.le)]
+      · rw [gt, ite_eq_right (not_lt.mpr ht.1.le)]
     · refine R.fine_of (O := OR i) (gg := gR w i.c i.b) (fun y hy => ?_) (fun t ht => ?_) f2
       · rw [R.p, R.q] at hy
         rw [R.o2]; exact xi_mem' i (by linarith [R.h2]) hy
-      · rw [gt, if_neg (not_lt.mpr (one_lt_OR i ht).le)]
+      · rw [gt, ite_eq_right (not_lt.mpr (one_lt_OR i ht).le)]
 
 /-- The forward map inverts the branches. -/
 lemma fwd (k : Fin 3) : ∀ y ∈ Ioo (0 : ℝ) 1, eta i.b (Tm i.c (xi i.b (S.σ k y))) = y := by

@@ -8,9 +8,17 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean
           leanchecker: true
+      - name: Allow the sandbox that Comparator uses
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Check axioms and compare Challenge.lean with Solution.lean
+        run: bash lean/check.sh

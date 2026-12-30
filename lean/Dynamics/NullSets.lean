@@ -1,10 +1,14 @@
-import CrisisEntropy
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
+module
+
+public import CrisisEntropy
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.Analysis.Calculus.FDeriv.Measurable
 
 /-!
 # Preimages of null sets under `f_c` are null sets
 -/
+
+@[expose] public section
 
 open Real Set MeasureTheory
 

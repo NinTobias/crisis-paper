@@ -1,8 +1,12 @@
-import Dynamics.Transfer
+module
+
+public import Dynamics.Transfer
 
 /-!
 # Covering, minorisation, and the decay of mass through the hole
 -/
+
+@[expose] public section
 
 open Set MeasureTheory Filter Topology
 
@@ -195,15 +199,15 @@ lemma Cone.half {B : ℝ} {φ : ℝ → ℝ} (h : Cone B φ) {ℓ : ℕ} (hℓ :
     have hx' := sub j hj hx
     constructor
     · by_cases h0 : j = 0
-      · simp only [k, h0, if_true]; exact (h2 x hx').1
-      · simp only [k, h0, hj.ne, if_false]
+      · simp only [k, h0, ite_true]; exact (h2 x hx').1
+      · simp only [k, h0, hj.ne, ite_false]
         refine h1.mono_le ⟨?_, hx.1.trans hx'.2⟩ hx' hx.1.le
         have : 0 < j := Nat.pos_of_ne_zero h0
         positivity
     · by_cases h0 : j + 1 = ℓ
-      · simp only [k, h0, if_true, hℓ0.ne', if_false]; exact (h2 x hx').2
+      · simp only [k, h0, ite_true, hℓ0.ne', ite_false]; exact (h2 x hx').2
       · have hj' : j + 1 < ℓ := lt_of_le_of_ne hj h0
-        simp only [k, h0, Nat.succ_ne_zero, if_false]
+        simp only [k, h0, Nat.succ_ne_zero, ite_false]
         push_cast
         refine h1.mono_le hx' ⟨hx'.1.trans hx.2, ?_⟩ hx.2.le
         rw [div_lt_one hl]; exact_mod_cast hj'

@@ -1,8 +1,12 @@
-import Dynamics.Families
+module
+
+public import Dynamics.Families
 
 /-!
 # Uniform regularity of the weight for `t > 1`
 -/
+
+@[expose] public section
 
 open Real Set Transfer
 

@@ -1,9 +1,13 @@
-import Dynamics.SpeedLeft
-import Dynamics.Regular
+module
+
+public import Dynamics.SpeedLeft
+public import Dynamics.Regular
 
 /-!
 # The parameter-free factors of the weight, for `t > 1`
 -/
+
+@[expose] public section
 
 open Real Set
 

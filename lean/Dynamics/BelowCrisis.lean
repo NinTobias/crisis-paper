@@ -1,8 +1,12 @@
-import Dynamics.Orbits
+module
+
+public import Dynamics.Orbits
 
 /-!
 # Theorem 13: below the crisis almost every orbit converges to the fixed point
 -/
+
+@[expose] public section
 
 open Real Set Transfer MeasureTheory Filter Topology
 

@@ -1,8 +1,12 @@
-import Dynamics.InvariantMeasure
+module
+
+public import Dynamics.InvariantMeasure
 
 /-!
 # Theorem 12: uniqueness and typical orbits
 -/
+
+@[expose] public section
 
 open Real Set Transfer MeasureTheory Filter Topology
 open scoped ENNReal

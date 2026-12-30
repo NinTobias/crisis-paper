@@ -1,4 +1,6 @@
-import Dynamics
+module
+
+public import Dynamics
 
 /-!
 # The main theorem of the introduction
@@ -11,6 +13,8 @@ It collects Theorems 1, 4, 6, 12, 13, 14 and Corollary 5. A good place to start 
 * `K` and `Kbar` are the chaotic region and its closure, `Trap` is the set `K'` of Theorem 6.
 * `hit c a b x` is the first time at which the orbit of `x` enters `(-b, -a)`.
 -/
+
+@[expose] public section
 
 open Real Set MeasureTheory Filter Topology
 
